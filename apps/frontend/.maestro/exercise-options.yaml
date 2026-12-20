@@ -12,7 +12,9 @@ appId: ${APP_ID}
     point: 92%,92%
 - tapOn: Library
 - tapOn:
-    id: segment-exercises
+    id: search-filter
+- tapOn:
+    id: filter-exercises
 - tapOn: '^Barbell Back Squat$'
 - assertVisible:
     id: exercise-options

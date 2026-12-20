@@ -17,6 +17,16 @@ export const resources = {
     translation: {
       share: { send: shareSendEn, receive: shareReceiveEn },
       common: {
+        searchAll: 'All',
+        filterMuscle: 'Muscles',
+        muscleSections: {
+          upper: 'Upper body',
+          arms: 'Arms',
+          lower: 'Lower body',
+        },
+        allCategories: 'All categories',
+        filterCategory: 'Filter by category',
+        showAllResults: 'Show all',
         appName: 'PUMPED',
         back: 'Go back',
         cancel: 'Cancel',
@@ -802,7 +812,6 @@ export const resources = {
         addWidget: 'Add Widget',
       },
       plan: {
-        browseWorkouts: 'Browse workouts',
         searchPlaceholder: 'Search by name or exercise',
         searchA11y: 'Search workouts by name or exercise',
         createA11y: 'Create workout',
@@ -1036,7 +1045,7 @@ export const resources = {
       },
       schedule: {
         title: 'Plan',
-        headerState: '{{done}} of {{planned}} done this week',
+        headerState: 'This week · {{done}} trained · {{planned}} planned',
         headerNoPlan: 'No plan active — pick one from Schedules',
         newTitle: 'New schedule',
         editTitle: 'Edit schedule',
@@ -1054,8 +1063,8 @@ export const resources = {
           noneTitle: 'No active schedule',
           noneBody: 'Activate a schedule to plan your week.',
         },
+        searchAll: 'Search plans',
         segments: {
-          active: 'Active',
           schedules: 'Schedules',
           periodization: 'Periodization',
         },
@@ -1349,6 +1358,7 @@ export const resources = {
         searchA11y: 'Search exercises',
         searchPlaceholder: 'Search name, muscle, or type',
         createA11y: 'Create exercise',
+        searchAll: 'Search library',
         segments: {
           workouts: 'Workouts',
           exercises: 'Exercises',
@@ -1732,11 +1742,6 @@ export const resources = {
         deleteEntryBody: '{{value}} on {{date}}',
         emptyList: 'No entries yet.\nTap + to add your first.',
       },
-      workoutPlaceholder: {
-        title: 'Premade workouts',
-        body: 'The premade workout library will be available here.',
-        backA11y: 'Back to plan',
-      },
       errors: {
         workoutAlreadyInProgress: 'A workout is already in progress',
         templateNotFound: 'Workout not found',
@@ -1766,6 +1771,16 @@ export const resources = {
     translation: {
       share: { send: shareSendDe, receive: shareReceiveDe },
       common: {
+        searchAll: 'Alle',
+        filterMuscle: 'Muskeln',
+        muscleSections: {
+          upper: 'Oberkörper',
+          arms: 'Arme',
+          lower: 'Unterkörper',
+        },
+        allCategories: 'Alle Kategorien',
+        filterCategory: 'Nach Kategorie filtern',
+        showAllResults: 'Alle anzeigen',
         appName: 'PUMPED',
         back: 'Zurück',
         cancel: 'Abbrechen',
@@ -2537,7 +2552,6 @@ export const resources = {
         addWidget: 'Widget hinzufügen',
       },
       plan: {
-        browseWorkouts: 'Workouts entdecken',
         searchPlaceholder: 'Nach Name oder Übung suchen',
         searchA11y: 'Workouts nach Name oder Übung durchsuchen',
         createA11y: 'Workout erstellen',
@@ -2784,7 +2798,7 @@ export const resources = {
       },
       schedule: {
         title: 'Plan',
-        headerState: '{{done}} von {{planned}} diese Woche erledigt',
+        headerState: 'Diese Woche · {{done}} trainiert · {{planned}} geplant',
         headerNoPlan: 'Kein Plan aktiv — wähle einen unter Zeitpläne aus',
         newTitle: 'Neuer Zeitplan',
         editTitle: 'Zeitplan bearbeiten',
@@ -2802,8 +2816,8 @@ export const resources = {
           noneTitle: 'Kein aktiver Zeitplan',
           noneBody: 'Aktiviere einen Zeitplan, um deine Woche zu planen.',
         },
+        searchAll: 'Pläne durchsuchen',
         segments: {
-          active: 'Aktiv',
           schedules: 'Zeitpläne',
           periodization: 'Periodisierung',
         },
@@ -3097,6 +3111,7 @@ export const resources = {
         title: 'Bibliothek',
         headerState: '{{workouts}} Workouts · {{exercises}} Übungen',
         kicker: 'Workouts · Übungen · Satztypen',
+        searchAll: 'Bibliothek durchsuchen',
         searchA11y: 'Übungen durchsuchen',
         searchPlaceholder: 'Nach Name, Muskel oder Typ suchen',
         createA11y: 'Übung erstellen',
@@ -3484,11 +3499,6 @@ export const resources = {
         deleteEntryBody: '{{value}} am {{date}}',
         emptyList:
           'Noch keine Einträge.\nTippe auf +, um deinen ersten hinzuzufügen.',
-      },
-      workoutPlaceholder: {
-        title: 'Vorgefertigte Workouts',
-        body: 'Die Bibliothek mit vorgefertigten Workouts wird hier verfügbar sein.',
-        backA11y: 'Zurück zum Plan',
       },
       errors: {
         workoutAlreadyInProgress: 'Es läuft bereits ein Workout',

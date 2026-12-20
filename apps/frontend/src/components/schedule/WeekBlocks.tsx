@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import { getWorkoutTemplateColor } from '@/components/workout/workoutTemplatePresentation';
-import type {
-  ScheduledTemplate,
-  WeekDay,
+import {
+  visibleWorkouts,
+  weekCounts,
+  type ScheduledTemplate,
+  type WeekDay,
 } from '@/screens/schedule/components/scheduleWeekModel';
 
 const MS_PER_DAY = 86_400_000;
@@ -107,11 +109,10 @@ export type WeekProgressCounts = {
   missed: number;
 };
 
-/** Done-of-planned for the week, with rest days left out of both sides. */
+/** Count all training days independently of scheduled days. */
 export function weekBlockProgress(days: WeekDay[]): WeekProgressCounts {
   return {
-    done: days.filter(day => day.status === 'done').length,
-    planned: days.filter(day => day.status !== 'rest').length,
+    ...weekCounts(days),
     skipped: days.filter(day => day.status === 'skipped').length,
     missed: days.filter(day => day.status === 'missed').length,
   };
@@ -204,8 +205,9 @@ type DayBlockProps = {
 
 function DayBlock({ day, palette }: DayBlockProps) {
   const { t, i18n } = useTranslation();
-  const template = day.templates[0];
-  const extra = day.templates.length - 1;
+  const workouts = visibleWorkouts(day);
+  const template = workouts[0];
+  const extra = workouts.length - 1;
   const skin = blockSkin(day.status, template, palette);
   // The day index is a local-midnight day count; rendering it back as a date
   // has to read the UTC fields or the label slips a day in western timezones.
@@ -214,9 +216,6 @@ function DayBlock({ day, palette }: DayBlockProps) {
     weekday: 'narrow',
     timeZone: 'UTC',
   });
-  // Only a genuine rest day empties out. A workout logged on an unplanned day
-  // has no template to draw, but it is still a day that was trained — leaving
-  // it blank would contradict the "done" count sitting right above the row.
   const rest = day.status === 'rest';
   const glyph = template?.icon ?? 'dumbbell';
 

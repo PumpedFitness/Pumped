@@ -6,7 +6,10 @@ import { shadows, colors } from '@pumped/ui/theme/tokens';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
 import { SwipeToDelete } from '@pumped/ui/clay/SwipeToDelete';
-import { SearchableLibrary } from '@/components/layout/SearchableLibrary';
+import {
+  SearchableLibrary,
+  type SearchGroupProps,
+} from '@/components/layout/SearchableLibrary';
 import { UsageBadge } from '@/components/feedback/UsageBadge';
 import { confirmUsageDelete } from '@/components/feedback/confirmUsageDelete';
 import type { UsageInfo } from '@/data/local/usageModel';
@@ -90,7 +93,7 @@ function SetTypeRow({ type, usage, onPress }: SetTypeRowProps) {
   );
 }
 
-export function SetTypeLibrary() {
+export function SetTypeLibrary(props: SearchGroupProps) {
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -127,6 +130,7 @@ export function SetTypeLibrary() {
 
   return (
     <SearchableLibrary
+      {...props}
       items={items}
       keyExtractor={type => type.id}
       getSearchText={type =>
@@ -134,7 +138,6 @@ export function SetTypeLibrary() {
       }
       renderItem={renderRow}
       namespace="setTypeLibrary"
-      stickySearch
       itemGap={10}
       createTestID="create_set_type"
       onCreate={() => openEditor()}

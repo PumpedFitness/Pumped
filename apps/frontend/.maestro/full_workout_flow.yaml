@@ -21,14 +21,15 @@ appId: ${APP_ID}
 # Tabs are tapped by label (the Android JS bar + CI). NOTE: on a local iOS 26
 # simulator the OS-native tab bar does not respond to XCUITest/WDA taps, so this
 # flow can't be driven through the tabs locally on iOS — run it on Android
-# (`bun run e2e:android`) or in CI. Library opens on the Workouts segment, so we
-# switch to the Exercises segment (segment-* testID) for create_exercise.
+# (`bun run e2e:android`) or in CI.
 - tapOn: 'Library'
 - waitForAnimationToEnd
 - assertVisible:
     id: 'screen-library'
 - tapOn:
-    id: 'segment-exercises'
+    id: search-filter
+- tapOn:
+    id: filter-exercises
 - tapOn:
     id: 'create_exercise'
 - assertVisible: 'e.g. Barbell Bench Press'
@@ -48,7 +49,10 @@ appId: ${APP_ID}
     id: 'screen-library'
 
 # ── 2. Create a workout template that uses it ─────────
-- tapOn: 'Workouts'
+- tapOn:
+    id: search-filter
+- tapOn:
+    id: filter-workouts
 - tapOn:
     id: 'create_workout'
 - assertVisible: 'Workout name'

@@ -10,6 +10,10 @@ appId: ${APP_ID}
 - tapOn:
     point: 92%,92%
 - tapOn: 'Library'
+- tapOn:
+    id: search-filter
+- tapOn:
+    id: filter-workouts
 - assertVisible:
     id: 'template-options-sample:template-push'
 - assertNotVisible: 'In active plan'

@@ -1,3 +1,4 @@
+import { weekCounts } from '@/screens/schedule/components/scheduleWeekModel';
 import { useMemo } from 'react';
 import { useTodayWorkout } from './useTodayWorkout';
 import { useWorkoutHistory } from './useWorkoutHistory';
@@ -113,13 +114,11 @@ export function useHomeWidgetData(): HomeWidgetData {
 
   const weekProgress = useMemo<WeekProgress | null>(() => {
     if (!week.hasActiveSchedule) return null;
-    const trainingDays = week.days.filter(day => day.status !== 'rest');
-    const done = trainingDays.filter(day => day.status === 'done').length;
-    const total = trainingDays.length;
+    const { done, planned: total } = weekCounts(week.days);
     return {
       done,
       total,
-      percent: total > 0 ? Math.round((done / total) * 100) : 0,
+      percent: total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0,
     };
   }, [week]);
 

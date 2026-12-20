@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
@@ -9,36 +9,29 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Button } from 'heroui-native';
 import { EmptyState } from '@pumped/ui/clay/EmptyState';
-import { SearchInput } from '@pumped/ui/forms/SearchInput';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
-import { TabBarInsetSpacer } from '@/components/layout/TabBarInsetSpacer';
 import { colors, motion } from '@pumped/ui/theme/tokens';
 
-type SearchableLibraryProps<T> = {
+import { SearchFilter } from './SearchFilter';
+
+const PREVIEW_SIZE = 3;
+
+export type SearchGroupProps = {
+  title: string;
+  searchQuery: string;
+  onResetScope: () => void;
+  onShowAll?: () => void;
+};
+
+type SearchableLibraryProps<T> = SearchGroupProps & {
   items: T[];
   keyExtractor: (item: T) => string;
   getSearchText: (item: T) => string;
   renderItem: (item: T) => ReactNode;
   onCreate: () => void;
-  /**
-   * i18n namespace holding the screen's strings. Resolves, relative to it:
-   * `searchPlaceholder`, `searchA11y`, `createA11y`, `empty.{title,body,createCta}`,
-   * and `noMatch.{title,body}`.
-   */
   namespace: string;
   createTestID?: string;
-  /** Override the default "no items yet" state. */
-  emptyState?: ReactNode;
-  /** Override the default "search excluded everything" state. */
-  noMatchState?: ReactNode;
-  /** Optional action rendered in the default no-match state. */
-  noMatchAction?: ReactNode;
-  /** Optional footer rendered below filtered results while a search is active. */
-  searchFooter?: ReactNode;
-  /** Scrolls above the search row (e.g. a hero card or "browse" action). */
-  header?: ReactNode;
-  /** Keep the search row pinned while only the list scrolls. */
-  stickySearch?: boolean;
+  getMuscles?: (item: T) => string[];
   /** Vertical spacing between list rows. */
   itemGap?: number;
 };
@@ -53,31 +46,33 @@ export function SearchableLibrary<T>({
   onCreate,
   namespace,
   createTestID,
-  emptyState,
-  noMatchState,
-  noMatchAction,
-  searchFooter,
-  header,
-  stickySearch = false,
+  title,
+  searchQuery,
+  onShowAll,
+  onResetScope,
+  getMuscles,
   itemGap = DEFAULT_ITEM_GAP,
 }: SearchableLibraryProps<T>) {
   const { t } = useTranslation();
-  const [searchQuery, setSearchQuery] = useState('');
-  const isSearching = searchQuery.trim().length > 0;
 
+  const [selected, setSelected] = useState<string[]>([]);
+  const muscles =
+    !onShowAll && getMuscles
+      ? [...new Set(items.flatMap(getMuscles))].sort((a, b) =>
+          a.localeCompare(b),
+        )
+      : [];
+  const checked = selected.filter(name => muscles.includes(name));
   // The namespace is a runtime value, so each composed key is asserted valid.
   const tk = (sub: string): string => t(`${namespace}.${sub}` as never);
 
-  const filtered = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
-    if (!normalizedQuery) {
-      return items;
-    }
-    return items.filter(item =>
-      getSearchText(item).toLocaleLowerCase().includes(normalizedQuery),
-    );
-  }, [items, searchQuery, getSearchText]);
-
+  const query = searchQuery.trim().toLocaleLowerCase();
+  const filtered = items.filter(
+    item =>
+      (!query || getSearchText(item).toLocaleLowerCase().includes(query)) &&
+      (!checked.length ||
+        getMuscles?.(item).some(name => checked.includes(name))),
+  );
   const defaultEmpty = (
     <EmptyState
       className="bg-surface-card"
@@ -103,24 +98,33 @@ export function SearchableLibrary<T>({
       bodyClassName="max-w-64"
       title={tk('noMatch.title')}
       body={tk('noMatch.body')}
-      action={noMatchAction}
     />
   );
 
-  const searchRow = (
-    <View className="flex-row gap-2">
-      <View className="flex-1">
-        <SearchInput
-          accessibilityLabel={tk('searchA11y')}
-          placeholder={tk('searchPlaceholder')}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
+  const visible = onShowAll ? filtered.slice(0, PREVIEW_SIZE) : filtered;
+  const heading = (
+    <View className="flex-row items-center gap-3">
+      <Text accessibilityRole="header" className="t-heading flex-1">
+        {title} <Text className="t-caption text-muted">{filtered.length}</Text>
+      </Text>
+
+      <Pressable
+        accessibilityRole="button"
+        testID={`${createTestID}-scope`}
+        onPress={() => {
+          setSelected([]);
+          (onShowAll ?? onResetScope)();
+        }}
+        hitSlop={6}
+      >
+        <Text className="t-label text-muted">
+          {onShowAll ? t('common.showAllResults') : t('common.allCategories')}
+        </Text>
+      </Pressable>
       <Button
         accessibilityLabel={tk('createA11y')}
         testID={createTestID}
-        className="h-[52px] w-[52px] rounded-full bg-accent p-0"
+        className="h-10 w-10 rounded-full bg-accent p-0"
         feedbackVariant="scale"
         onPress={onCreate}
       >
@@ -131,55 +135,54 @@ export function SearchableLibrary<T>({
 
   const list =
     filtered.length > 0
-      ? [
-          ...filtered.map(item => (
-            // One fluid removal: a deleted row keeps sliding off to the left
-            // (continuing the swipe), while the siblings glide up to close the gap
-            // over the same window — so the swipe, the slide-off, and the collapse
-            // read as a single motion. Durations/easing are matched on purpose.
-            <Animated.View
-              key={keyExtractor(item)}
-              layout={LinearTransition.duration(motion.base).easing(
-                Easing.inOut(Easing.cubic),
-              )}
-              entering={FadeIn.duration(motion.fast)}
-              exiting={SlideOutLeft.duration(motion.base).easing(
-                Easing.in(Easing.cubic),
-              )}
-            >
-              {renderItem(item)}
-            </Animated.View>
-          )),
-          isSearching && searchFooter ? (
-            <View key="search-footer">{searchFooter}</View>
-          ) : null,
-        ]
+      ? visible.map(item => (
+          // One fluid removal: a deleted row keeps sliding off to the left
+          // (continuing the swipe), while the siblings glide up to close the gap
+          // over the same window — so the swipe, the slide-off, and the collapse
+          // read as a single motion. Durations/easing are matched on purpose.
+          <Animated.View
+            key={keyExtractor(item)}
+            layout={LinearTransition.duration(motion.base).easing(
+              Easing.inOut(Easing.cubic),
+            )}
+            entering={FadeIn.duration(motion.fast)}
+            exiting={SlideOutLeft.duration(motion.base).easing(
+              Easing.in(Easing.cubic),
+            )}
+          >
+            {renderItem(item)}
+          </Animated.View>
+        ))
       : items.length === 0
-      ? emptyState ?? defaultEmpty
-      : noMatchState ?? defaultNoMatch;
-
-  const pinned = stickySearch ? (
-    <View className="bg-background px-5 pt-4">{searchRow}</View>
-  ) : null;
+      ? defaultEmpty
+      : defaultNoMatch;
 
   return (
-    <ScrollView
-      className="flex-1"
-      contentContainerClassName="pb-8"
-      stickyHeaderIndices={pinned ? [0] : undefined}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      {pinned}
-      <View className="gap-6 px-5 pt-4">
-        {header}
-        <View style={{ gap: itemGap }}>
-          {stickySearch ? null : searchRow}
-          {list}
+    <View style={{ gap: itemGap }}>
+      {heading}
+      {muscles.length > 0 && (
+        <View className="flex-row gap-2">
+          <SearchFilter
+            label={t('common.filterMuscle')}
+            testID="filter-by-muscle"
+            value={checked}
+            options={[
+              { value: 'all', label: t('common.searchAll') },
+              ...muscles.map(name => ({ value: name, label: name })),
+            ]}
+            onChange={choice =>
+              setSelected(
+                choice === 'all'
+                  ? []
+                  : checked.includes(choice)
+                  ? checked.filter(name => name !== choice)
+                  : [...checked, choice],
+              )
+            }
+          />
         </View>
-      </View>
-
-      <TabBarInsetSpacer />
-    </ScrollView>
+      )}
+      {list}
+    </View>
   );
 }

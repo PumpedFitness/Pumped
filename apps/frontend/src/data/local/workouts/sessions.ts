@@ -3,7 +3,7 @@
 // useCurrentWorkout). Writes notify table subscribers.
 
 import { randomUUID } from 'expo-crypto';
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, countDistinct, desc, eq, isNotNull } from 'drizzle-orm';
 import { i18n } from '@/i18n';
 import type { SetTypeId, WorkoutTemplateColor } from '@/data/local/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
@@ -50,6 +50,24 @@ export type SaveCompletedWorkoutInput = {
   picture?: string | null;
   sets: PerformedSetInput[];
 };
+
+// Count a movement once per finished workout, regardless of set count.
+export function exerciseWorkoutCounts() {
+  const rows = db
+    .select({
+      id: performedSets.exerciseId,
+      count: countDistinct(performedSets.workoutSessionId),
+    })
+    .from(performedSets)
+    .innerJoin(
+      workoutSessions,
+      eq(workoutSessions.id, performedSets.workoutSessionId),
+    )
+    .where(isNotNull(workoutSessions.endedAt))
+    .groupBy(performedSets.exerciseId)
+    .all();
+  return new Map(rows.map(row => [row.id, row.count]));
+}
 
 export function getWorkoutSession(
   sessionId: string,

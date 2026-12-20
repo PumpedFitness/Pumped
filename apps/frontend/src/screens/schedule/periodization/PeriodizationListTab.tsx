@@ -1,12 +1,15 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { SearchableLibrary } from '@/components/layout/SearchableLibrary';
+import {
+  SearchableLibrary,
+  type SearchGroupProps,
+} from '@/components/layout/SearchableLibrary';
 import { usePeriodizations } from '@/hooks/usePeriodizations';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { usePeriodizationDesign } from './PeriodizationDesignContext';
 import { PeriodizationRow } from './PeriodizationRow';
 
-export function PeriodizationListTab() {
+export function PeriodizationListTab(props: SearchGroupProps) {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { createDraft, editDraft } = usePeriodizationDesign();
@@ -19,6 +22,7 @@ export function PeriodizationListTab() {
 
   return (
     <SearchableLibrary
+      {...props}
       items={periodizations}
       keyExtractor={item => item.id}
       getSearchText={item => item.name}

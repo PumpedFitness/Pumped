@@ -1,12 +1,12 @@
 import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors, shadows } from '@pumped/ui/theme/tokens';
+import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { WorkoutAvatar } from '@/components/workout/WorkoutAvatar';
-import type { WeekDay } from './scheduleWeekModel';
+import { visibleWorkouts, type WeekDay } from './scheduleWeekModel';
 
 const MS_PER_DAY = 86_400_000;
-const AVATAR_SIZE = 34;
+const AVATAR_SIZE = 28;
 
 type ScheduleWeekStripProps = {
   days: WeekDay[];
@@ -33,13 +33,14 @@ function StatusBadge({ status }: { status: WeekDay['status'] }) {
 }
 
 function DayMark({ day }: { day: WeekDay }) {
-  const first = day.templates[0];
-  const extra = day.templates.length - 1;
+  const workouts = visibleWorkouts(day);
+  const first = workouts[0];
+  const extra = workouts.length - 1;
 
   if (!first) {
     // Rest day (or an empty future day): a quiet hollow dot.
     return (
-      <View className="h-[34px] w-[34px] items-center justify-center">
+      <View className="h-7 w-7 items-center justify-center">
         <View
           className={`h-2 w-2 rounded-full ${
             day.status === 'done' ? 'bg-moss' : 'bg-[#D7D4CF]'
@@ -72,7 +73,7 @@ function DayMark({ day }: { day: WeekDay }) {
 }
 
 function DayCell({ day }: { day: WeekDay }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const date = new Date(day.dayIndex * MS_PER_DAY);
   const letter = date.toLocaleDateString(i18n.language, {
     weekday: 'narrow',
@@ -84,7 +85,14 @@ function DayCell({ day }: { day: WeekDay }) {
 
   return (
     <View
-      className={`flex-1 items-center gap-1.5 rounded-[18px] py-2 ${
+      accessible
+      accessibilityLabel={[
+        `${letter} ${dayOfMonth}`,
+        t(`schedule.weekBlocks.status.${day.status}`),
+        ...visibleWorkouts(day).map(template => template.name),
+      ].join(', ')}
+      testID={`plan-week-${day.weekday}-${day.status}`}
+      className={`flex-1 items-center gap-1 rounded-[16px] py-1 ${
         day.isToday ? 'border border-accent bg-accent-soft' : ''
       }`}
     >
@@ -108,18 +116,11 @@ function DayCell({ day }: { day: WeekDay }) {
 }
 
 export function ScheduleWeekStrip({ days }: ScheduleWeekStripProps) {
-  const { t } = useTranslation();
   return (
-    <View className="gap-3">
-      <Text className="t-eyebrow text-muted">{t('schedule.week.title')}</Text>
-      <View
-        className="flex-row gap-1 rounded-[24px] bg-surface-card p-2"
-        style={shadows.card}
-      >
-        {days.map(day => (
-          <DayCell key={day.dayIndex} day={day} />
-        ))}
-      </View>
+    <View className="flex-row gap-1">
+      {days.map(day => (
+        <DayCell key={day.dayIndex} day={day} />
+      ))}
     </View>
   );
 }

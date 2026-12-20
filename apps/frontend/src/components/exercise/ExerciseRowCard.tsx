@@ -5,7 +5,8 @@ import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 
 type ExerciseRowCardProps = {
   name: string;
-  metadata: string;
+  metadata?: string;
+  compact?: boolean;
   onPress: () => void;
   /**
    * When provided the card renders as a checkbox row (selection variant);
@@ -22,6 +23,7 @@ type ExerciseRowCardProps = {
 export function ExerciseRowCard({
   name,
   metadata,
+  compact = false,
   onPress,
   selected,
   trailing,
@@ -36,29 +38,28 @@ export function ExerciseRowCard({
       testID={testID}
       accessibilityRole={isSelectable ? 'checkbox' : 'button'}
       accessibilityState={isSelectable ? { checked: selected } : undefined}
-      className={`min-h-20 flex-row items-center gap-3 rounded-[20px] border p-4 ${
+      className={`flex-row items-center gap-3 rounded-[20px] border ${
+        compact ? 'min-h-14 px-3 py-2' : 'min-h-20 p-4'
+      } ${
         selected
           ? 'border-accent bg-accent-soft'
           : 'border-border-hairline bg-surface-card'
       }${pressedClassName ? ` ${pressedClassName}` : ''}`}
       onPress={onPress}
     >
-      <View
-        className={`h-11 w-11 items-center justify-center rounded-[14px] ${
-          selected ? 'bg-accent' : 'bg-surface-sunk'
-        }`}
-      >
-        <ClayIcon
-          name={selected ? 'check' : 'dumbbell'}
-          size={21}
-          color={selected ? colors.accentInk : colors.ink2}
-          stroke={selected ? 2.4 : 1.75}
-        />
-      </View>
-
+      <ExerciseThumbnail selected={selected} compact={compact} />
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
-          <Text className="t-heading flex-1">{name}</Text>
+          <Text
+            numberOfLines={compact ? 2 : undefined}
+            className={
+              compact
+                ? 'text-[15px] font-bold text-foreground flex-1'
+                : 't-heading flex-1'
+            }
+          >
+            {name}
+          </Text>
           {badge}
         </View>
         {metadata ? (
@@ -70,5 +71,29 @@ export function ExerciseRowCard({
 
       {trailing}
     </Pressable>
+  );
+}
+
+type ExerciseThumbnailProps = Pick<
+  ExerciseRowCardProps,
+  'selected' | 'compact'
+>;
+
+function ExerciseThumbnail({ selected, compact }: ExerciseThumbnailProps) {
+  return (
+    <View
+      className={`${
+        compact ? 'h-9 w-9' : 'h-11 w-11'
+      } items-center justify-center rounded-[14px] ${
+        selected ? 'bg-accent' : 'bg-surface-sunk'
+      }`}
+    >
+      <ClayIcon
+        name={selected ? 'check' : 'dumbbell'}
+        size={21}
+        color={selected ? colors.accentInk : colors.ink2}
+        stroke={selected ? 2.4 : 1.75}
+      />
+    </View>
   );
 }

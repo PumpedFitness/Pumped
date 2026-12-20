@@ -3,8 +3,10 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Button } from 'heroui-native';
-import { SearchableLibrary } from '@/components/layout/SearchableLibrary';
+import {
+  SearchableLibrary,
+  type SearchGroupProps,
+} from '@/components/layout/SearchableLibrary';
 import { useUndoToast } from '@/components/feedback/UndoToast';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { useCurrentWorkout } from '@/hooks/useCurrentWorkout';
@@ -16,7 +18,10 @@ import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { openCurrentWorkout } from '@/navigation/openCurrentWorkout';
 import type { Schedule, SaveScheduleInput } from '@/types/schedule';
 import type { WorkoutTemplate } from '@/types/workout';
-import { WorkoutTemplateCard } from './WorkoutTemplateCard';
+import {
+  CompactWorkoutTemplateRow,
+  WorkoutTemplateCard,
+} from './WorkoutTemplateCard';
 import { LibrarySwipeRow } from './LibrarySwipeRow';
 import { useTemplateLibraryActions } from './useTemplateLibraryActions';
 
@@ -69,7 +74,7 @@ function scheduleToInput(schedule: Schedule): SaveScheduleInput {
   };
 }
 
-export function WorkoutsLibrary() {
+export function WorkoutsLibrary(props: SearchGroupProps) {
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -101,10 +106,10 @@ export function WorkoutsLibrary() {
     });
   };
 
-  const exerciseNames = useMemo(
+  const exercisesById = useMemo(
     () =>
       new Map(
-        exerciseOptions.map(exercise => [exercise.id, exercise.name] as const),
+        exerciseOptions.map(exercise => [exercise.id, exercise] as const),
       ),
     [exerciseOptions],
   );
@@ -138,20 +143,11 @@ export function WorkoutsLibrary() {
     }
   };
 
-  const browseWorkoutsAction = (
-    <Button
-      className="mt-1 rounded-full"
-      variant="secondary"
-      feedbackVariant="scale"
-      onPress={() => navigation.navigate('WorkoutPlaceholder')}
-    >
-      <Button.Label>{t('plan.browseWorkouts')}</Button.Label>
-    </Button>
-  );
-
+  const Row = props.onShowAll ? CompactWorkoutTemplateRow : WorkoutTemplateCard;
   return (
     <>
       <SearchableLibrary
+        {...props}
         items={templates}
         keyExtractor={template => template.id}
         getSearchText={template =>
@@ -159,7 +155,7 @@ export function WorkoutsLibrary() {
             template.name,
             template.description ?? '',
             ...template.exercises.map(
-              exercise => exerciseNames.get(exercise.exerciseId) ?? '',
+              exercise => exercisesById.get(exercise.exerciseId)?.name ?? '',
             ),
           ].join(' ')
         }
@@ -168,9 +164,9 @@ export function WorkoutsLibrary() {
             favorited={isFavorite(template.id)}
             onToggleFavorite={() => toggleFavorite(template.id)}
             onDelete={() => requestDelete(template)}
-            borderRadius={24}
+            borderRadius={props.onShowAll ? 20 : 24}
           >
-            <WorkoutTemplateCard
+            <Row
               template={template}
               onEdit={openEdit}
               onStart={startTemplate}
@@ -179,10 +175,14 @@ export function WorkoutsLibrary() {
           </LibrarySwipeRow>
         )}
         namespace="plan"
+        itemGap={10}
         createTestID="create_workout"
         onCreate={() => navigation.navigate('WorkoutTemplateEditor')}
-        noMatchAction={browseWorkoutsAction}
-        searchFooter={browseWorkoutsAction}
+        getMuscles={template =>
+          template.exercises.flatMap(
+            ex => exercisesById.get(ex.exerciseId)?.muscleGroupNames ?? [],
+          )
+        }
       />
       {popups}
     </>

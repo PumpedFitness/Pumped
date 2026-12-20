@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { useTableQuery } from '@/data/local/tableVersions';
 import { skippedDays } from '@/data/local/schema';
-import { localDayIndex } from '@/data/local/schedules/scheduleResolution';
+import type { Periodization } from '@/types/periodization';
 import { listSkippedDayIndexes } from '@/data/local/schedules/skippedDays';
 import {
+  completedByDay,
   buildEmbeddedPlanWeek,
   buildScheduleWeek,
   type ScheduleWeek,
@@ -17,10 +18,12 @@ import { periodizationWorkoutsForDay } from '@/data/local/periodizations/periodi
 type UseScheduleWeekResult = ScheduleWeek & {
   hasActiveSchedule: boolean;
   scheduleName: string | null;
+  activeScheduleId?: string;
+  activePeriodization: Periodization | null;
 };
 
 // The active schedule's current Monday–Sunday week, enriched with logged
-// (done) and skipped days, plus a tomorrow lookahead. Powers the Active tab.
+// (done) and skipped days, plus a tomorrow lookahead. Powers the Plan overview.
 export function useScheduleWeek(): UseScheduleWeekResult {
   const { activeSchedule, today } = useSchedules();
   const { activePeriodization } = usePeriodizations();
@@ -31,9 +34,9 @@ export function useScheduleWeek(): UseScheduleWeekResult {
     listSkippedDayIndexes(),
   );
 
-  const doneDayIndexes = useMemo(
-    () => new Set(workouts.map(workout => localDayIndex(workout.startedAt))),
-    [workouts],
+  const completed = useMemo(
+    () => completedByDay(workouts, today),
+    [workouts, today],
   );
 
   const week = useMemo(
@@ -45,14 +48,14 @@ export function useScheduleWeek(): UseScheduleWeekResult {
                 workout => workout.template,
               ),
             today,
-            doneDayIndexes,
+            completed,
             skippedDayIndexes,
           )
         : buildScheduleWeek(
             activeSchedule,
             templates,
             today,
-            doneDayIndexes,
+            completed,
             skippedDayIndexes,
           ),
     [
@@ -60,13 +63,15 @@ export function useScheduleWeek(): UseScheduleWeekResult {
       activeSchedule,
       templates,
       today,
-      doneDayIndexes,
+      completed,
       skippedDayIndexes,
     ],
   );
 
   return {
     ...week,
+    activeScheduleId: activeSchedule?.id,
+    activePeriodization,
     hasActiveSchedule: activeSchedule != null || activePeriodization != null,
     scheduleName: activePeriodization?.name ?? activeSchedule?.name ?? null,
   };

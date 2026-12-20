@@ -1,13 +1,19 @@
+import { useMemo } from 'react';
+import { exerciseWorkoutCounts } from '@/data/local/workouts/sessions';
+import { useTableQuery } from '@/data/local/tableVersions';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { SearchableLibrary } from '@/components/layout/SearchableLibrary';
+import {
+  SearchableLibrary,
+  type SearchGroupProps,
+} from '@/components/layout/SearchableLibrary';
 import { ExerciseRowCard } from '@/components/exercise/ExerciseRowCard';
 import { useUndoToast } from '@/components/feedback/UndoToast';
 import { UsageBadge } from '@/components/feedback/UsageBadge';
 import { confirmUsageDelete } from '@/components/feedback/confirmUsageDelete';
 import { useRepository } from '@/data/local/useRepository';
-import { exercises } from '@/data/local/schema';
+import { exercises, performedSets, workoutSessions } from '@/data/local/schema';
 import { useExerciseOptions } from '@/hooks/useExerciseOptions';
 import { useLocalFavorites } from '@/hooks/useLocalFavorites';
 import { useUsage } from '@/hooks/useUsage';
@@ -16,11 +22,22 @@ import type { ExerciseOption } from '@/types/exercise';
 import { IndexRowChevron } from './IndexRowChevron';
 import { LibrarySwipeRow } from './LibrarySwipeRow';
 
-export function ExerciseLibrary() {
+export function ExerciseLibrary(props: SearchGroupProps) {
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const exerciseOptions = useExerciseOptions();
+  const counts = useTableQuery(
+    [performedSets, workoutSessions],
+    exerciseWorkoutCounts,
+  );
+  const ranked = useMemo(
+    () =>
+      [...exerciseOptions].sort(
+        (a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0),
+      ),
+    [exerciseOptions, counts],
+  );
   const exerciseRepo = useRepository(exercises);
   const { isFavorite, toggleFavorite } = useLocalFavorites();
   const { showUndo } = useUndoToast();
@@ -49,20 +66,23 @@ export function ExerciseLibrary() {
     );
 
   const renderRow = (exercise: ExerciseOption) => {
-    const metadata = [...exercise.muscleGroupNames, exercise.typeName]
-      .filter(Boolean)
-      .join(' · ');
-
     return (
       <LibrarySwipeRow
         favorited={isFavorite(exercise.id)}
         onToggleFavorite={() => toggleFavorite(exercise.id)}
         onDelete={() => deleteExercise(exercise)}
-        borderRadius={24}
+        borderRadius={20}
       >
         <ExerciseRowCard
           name={exercise.name}
-          metadata={metadata}
+          compact={!!props.onShowAll}
+          metadata={
+            props.onShowAll
+              ? undefined
+              : [...exercise.muscleGroupNames, exercise.typeName]
+                  .filter(Boolean)
+                  .join(' · ')
+          }
           badge={
             <UsageBadge
               usage={usage.get(exercise.id)}
@@ -82,7 +102,9 @@ export function ExerciseLibrary() {
 
   return (
     <SearchableLibrary
-      items={exerciseOptions}
+      {...props}
+      items={ranked}
+      getMuscles={item => item.muscleGroupNames}
       keyExtractor={exercise => exercise.id}
       getSearchText={exercise =>
         [
@@ -94,7 +116,6 @@ export function ExerciseLibrary() {
       }
       renderItem={renderRow}
       namespace="library"
-      stickySearch
       itemGap={10}
       createTestID="create_exercise"
       onCreate={() => navigation.navigate('CreateExercise')}

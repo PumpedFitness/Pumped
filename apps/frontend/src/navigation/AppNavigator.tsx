@@ -13,7 +13,6 @@ import { CreateExerciseScreen } from '@/screens/library/create-exercise/CreateEx
 import { EditExerciseScreen } from '@/screens/library/edit-exercise/EditExerciseScreen';
 import { ExerciseSelectionScreen } from '@/screens/schedule/exercise-selection/ExerciseSelectionScreen';
 import { CurrentWorkoutScreen } from '@/screens/schedule/current-workout/CurrentWorkoutScreen';
-import { WorkoutPlaceholderScreen } from '@/screens/schedule/placeholder/WorkoutPlaceholderScreen';
 import { WorkoutTemplateEditorScreen } from '@/screens/library/template-editor/WorkoutTemplateEditorScreen';
 import { SetTypeEditorScreen } from '@/screens/library/set-type-editor/SetTypeEditorScreen';
 import { ScheduleEditorScreen } from '@/screens/schedule/schedule-editor/ScheduleEditorScreen';
@@ -87,7 +86,6 @@ export type RootStackParamList = {
   };
   CreateExercise: undefined;
   EditExercise: { exerciseId: string };
-  WorkoutPlaceholder: undefined;
   CsvImport: undefined;
   ImportHistory: undefined;
   ScanShare: undefined;
@@ -246,11 +244,6 @@ export function AppNavigator() {
           <Stack.Screen
             name="EditExercise"
             component={EditExerciseScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="WorkoutPlaceholder"
-            component={WorkoutPlaceholderScreen}
             options={{ animation: 'slide_from_right' }}
           />
           <Stack.Screen

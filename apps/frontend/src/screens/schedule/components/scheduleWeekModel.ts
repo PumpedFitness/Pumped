@@ -6,8 +6,9 @@
 import type { WorkoutTemplateColor } from '@/data/local/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type { Schedule } from '@/types/schedule';
-import type { WorkoutTemplate } from '@/types/workout';
+import type { WorkoutTemplate, WorkoutSession } from '@/types/workout';
 import {
+  localDayIndex,
   startOfWeek,
   templateIdsForDay,
   weekdayMon0,
@@ -36,6 +37,7 @@ export type WeekDay = {
   isPast: boolean;
   status: WeekDayStatus;
   templates: ScheduledTemplate[];
+  completed: ScheduledTemplate[];
 };
 
 export type TomorrowPlan = {
@@ -48,7 +50,41 @@ export type ScheduleWeek = {
   tomorrow: TomorrowPlan;
 };
 
-function toScheduledTemplate(template: WorkoutTemplate): ScheduledTemplate {
+export function weekCounts(days: WeekDay[]) {
+  return {
+    planned: days.filter(day => day.templates.length > 0).length,
+    done: days.filter(day => day.status === 'done').length,
+  };
+}
+
+type CompletedByDay = Map<number, ScheduledTemplate[]>;
+
+export function completedByDay(
+  workouts: Pick<
+    WorkoutSession,
+    'id' | 'startedAt' | 'name' | 'color' | 'icon' | 'picture'
+  >[],
+  today: number,
+) {
+  const result: CompletedByDay = new Map();
+  const monday = startOfWeek(today);
+  for (const workout of workouts) {
+    const day = localDayIndex(workout.startedAt);
+    if (day < monday || day >= monday + DAYS_PER_WEEK) continue;
+    const entries = result.get(day) ?? [];
+    entries.push(
+      toScheduledTemplate({ ...workout, color: workout.color ?? 'TERRACOTTA' }),
+    );
+    result.set(day, entries);
+  }
+  return result;
+}
+
+export function visibleWorkouts(day: WeekDay) {
+  return day.completed.length ? day.completed : day.templates;
+}
+
+function toScheduledTemplate(template: ScheduledTemplate): ScheduledTemplate {
   return {
     id: template.id,
     name: template.name,
@@ -60,7 +96,7 @@ function toScheduledTemplate(template: WorkoutTemplate): ScheduledTemplate {
 
 function buildPlanWeek(
   todayIndex: number,
-  doneDayIndexes: Set<number>,
+  completed: CompletedByDay,
   skippedDayIndexes: number[],
   templatesForDay: (dayIndex: number) => ScheduledTemplate[],
 ): ScheduleWeek {
@@ -76,11 +112,12 @@ function buildPlanWeek(
       isPast: dayIndex < todayIndex,
       status: dayStatus(
         dayTemplates,
-        doneDayIndexes.has(dayIndex),
+        completed.has(dayIndex),
         skipped.has(dayIndex),
         dayIndex < todayIndex,
       ),
       templates: dayTemplates,
+      completed: completed.get(dayIndex) ?? [],
     };
   });
 
@@ -97,14 +134,11 @@ function buildPlanWeek(
 export function buildEmbeddedPlanWeek(
   templatesForDay: (dayIndex: number) => WorkoutTemplate[],
   todayIndex: number,
-  doneDayIndexes: Set<number>,
+  completed: CompletedByDay,
   skippedDayIndexes: number[],
 ): ScheduleWeek {
-  return buildPlanWeek(
-    todayIndex,
-    doneDayIndexes,
-    skippedDayIndexes,
-    dayIndex => templatesForDay(dayIndex).map(toScheduledTemplate),
+  return buildPlanWeek(todayIndex, completed, skippedDayIndexes, dayIndex =>
+    templatesForDay(dayIndex).map(toScheduledTemplate),
   );
 }
 
@@ -145,7 +179,7 @@ export function buildScheduleWeek(
   schedule: Schedule | null,
   templates: WorkoutTemplate[],
   todayIndex: number,
-  doneDayIndexes: Set<number>,
+  completed: CompletedByDay,
   skippedDayIndexes: number[],
 ): ScheduleWeek {
   const templatesById = new Map(
@@ -158,7 +192,7 @@ export function buildScheduleWeek(
 
   return buildPlanWeek(
     todayIndex,
-    doneDayIndexes,
+    completed,
     skippedDayIndexes,
     templatesForDay,
   );
