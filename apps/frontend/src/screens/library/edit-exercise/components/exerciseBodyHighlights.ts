@@ -7,6 +7,7 @@ import { colors } from '@pumped/ui/theme/tokens';
 
 const MUSCLE_GROUP_NAME_KEYS = {
   Abs: 'abs',
+  Adductors: 'adductors',
   Back: 'back',
   Biceps: 'biceps',
   Calves: 'calves',

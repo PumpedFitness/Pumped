@@ -1,4 +1,15 @@
+import { standardMedia } from '@/data/local/seed/standardExercises';
 import type { ExerciseOption } from '@/types/exercise';
+
+export function exerciseSearchText(exercise: ExerciseOption) {
+  return [
+    exercise.name,
+    standardMedia(exercise)?.hevyName ?? '',
+    exercise.description ?? '',
+    exercise.typeName ?? '',
+    ...exercise.muscleGroupNames,
+  ].join(' ');
+}
 
 export function filterExercises(
   options: ExerciseOption[],
@@ -10,14 +21,6 @@ export function filterExercises(
   }
 
   return options.filter(exercise =>
-    [
-      exercise.name,
-      exercise.description ?? '',
-      exercise.typeName ?? '',
-      ...exercise.muscleGroupNames,
-    ]
-      .join(' ')
-      .toLocaleLowerCase()
-      .includes(normalized),
+    exerciseSearchText(exercise).toLocaleLowerCase().includes(normalized),
   );
 }

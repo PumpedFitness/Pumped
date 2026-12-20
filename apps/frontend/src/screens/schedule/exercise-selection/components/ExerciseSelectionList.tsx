@@ -71,7 +71,7 @@ export function ExerciseSelectionList({
             <ExerciseRowCard
               key={exercise.id}
               testID={`exercise-card-${exercise.name}`}
-              name={exercise.name}
+              exercise={exercise}
               metadata={metadata}
               selected={selection.activeIds.includes(exercise.id)}
               onPress={() => selection.toggle(exercise.id)}

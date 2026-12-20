@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { exerciseWorkoutCounts } from '@/data/local/workouts/sessions';
 import { useTableQuery } from '@/data/local/tableVersions';
+import { exerciseSearchText } from '@/components/exercise/exerciseFilter';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -74,7 +75,7 @@ export function ExerciseLibrary(props: SearchGroupProps) {
         borderRadius={20}
       >
         <ExerciseRowCard
-          name={exercise.name}
+          exercise={exercise}
           compact={!!props.onShowAll}
           metadata={
             props.onShowAll
@@ -106,14 +107,7 @@ export function ExerciseLibrary(props: SearchGroupProps) {
       items={ranked}
       getMuscles={item => item.muscleGroupNames}
       keyExtractor={exercise => exercise.id}
-      getSearchText={exercise =>
-        [
-          exercise.name,
-          exercise.description ?? '',
-          exercise.typeName ?? '',
-          ...exercise.muscleGroupNames,
-        ].join(' ')
-      }
+      getSearchText={exerciseSearchText}
       renderItem={renderRow}
       namespace="library"
       itemGap={10}

@@ -1,4 +1,10 @@
-import { Image, ScrollView, Text, View } from 'react-native';
+import {
+  type ImageSourcePropType,
+  Image,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BodyPartHighlighter } from '@/components/body';
 import { formatShortDate } from './exerciseFormat';
@@ -8,7 +14,7 @@ import {
 } from './exerciseBodyHighlights';
 
 type SummaryTabProps = {
-  picture: string | null;
+  picture: ImageSourcePropType | undefined;
   description: string | null;
   howTo: string | null;
   createdAt: number | undefined;
@@ -35,22 +41,29 @@ function MetaChip({ label, value }: MetaChipProps) {
 }
 
 type SummaryMediaProps = {
-  picture: string | null;
+  picture: ImageSourcePropType | undefined;
   muscleGroupNames: string[];
 };
 
 function SummaryMedia({ picture, muscleGroupNames }: SummaryMediaProps) {
   const { t } = useTranslation();
+  if (typeof picture === 'number') {
+    return (
+      <View className="aspect-square w-full max-w-[420px] self-center overflow-hidden rounded-[22px]">
+        <Image
+          source={picture}
+          className="h-full w-full"
+          resizeMode="contain"
+        />
+      </View>
+    );
+  }
   const highlights = buildBodyHighlights(muscleGroupNames);
 
   return (
     <View className="h-[210px] overflow-hidden rounded-[22px] bg-moss">
       {picture ? (
-        <Image
-          source={{ uri: picture }}
-          className="h-full w-full"
-          resizeMode="cover"
-        />
+        <Image source={picture} className="h-full w-full" resizeMode="cover" />
       ) : highlights.length > 0 ? (
         <View className="h-full w-full flex-row items-center justify-center gap-4">
           {(['front', 'back'] as const).map(view => (

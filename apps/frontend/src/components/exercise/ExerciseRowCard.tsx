@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { standardMedia } from '@/data/local/seed/standardExercises';
+import type { ExerciseOption } from '@/types/exercise';
+import { Image, Pressable, Text, View } from 'react-native';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 
 type ExerciseRowCardProps = {
-  name: string;
+  exercise: ExerciseOption;
   metadata?: string;
   compact?: boolean;
   onPress: () => void;
@@ -21,7 +23,7 @@ type ExerciseRowCardProps = {
 };
 
 export function ExerciseRowCard({
-  name,
+  exercise,
   metadata,
   compact = false,
   onPress,
@@ -47,7 +49,11 @@ export function ExerciseRowCard({
       }${pressedClassName ? ` ${pressedClassName}` : ''}`}
       onPress={onPress}
     >
-      <ExerciseThumbnail selected={selected} compact={compact} />
+      <ExerciseThumbnail
+        exercise={exercise}
+        selected={selected}
+        compact={compact}
+      />
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
           <Text
@@ -58,7 +64,7 @@ export function ExerciseRowCard({
                 : 't-heading flex-1'
             }
           >
-            {name}
+            {exercise.name}
           </Text>
           {badge}
         </View>
@@ -76,10 +82,17 @@ export function ExerciseRowCard({
 
 type ExerciseThumbnailProps = Pick<
   ExerciseRowCardProps,
-  'selected' | 'compact'
+  'exercise' | 'selected' | 'compact'
 >;
 
-function ExerciseThumbnail({ selected, compact }: ExerciseThumbnailProps) {
+function ExerciseThumbnail({
+  exercise,
+  selected,
+  compact,
+}: ExerciseThumbnailProps) {
+  const preview = exercise.picture
+    ? { uri: exercise.picture }
+    : standardMedia(exercise)?.thumbnail;
   return (
     <View
       className={`${
@@ -88,12 +101,20 @@ function ExerciseThumbnail({ selected, compact }: ExerciseThumbnailProps) {
         selected ? 'bg-accent' : 'bg-surface-sunk'
       }`}
     >
-      <ClayIcon
-        name={selected ? 'check' : 'dumbbell'}
-        size={21}
-        color={selected ? colors.accentInk : colors.ink2}
-        stroke={selected ? 2.4 : 1.75}
-      />
+      {preview && !selected ? (
+        <Image
+          source={preview}
+          className="h-full w-full rounded-[14px]"
+          resizeMode="contain"
+        />
+      ) : (
+        <ClayIcon
+          name={selected ? 'check' : 'dumbbell'}
+          size={21}
+          color={selected ? colors.accentInk : colors.ink2}
+          stroke={selected ? 2.4 : 1.75}
+        />
+      )}
     </View>
   );
 }

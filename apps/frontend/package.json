@@ -27,6 +27,7 @@
     "@expo/ui": "~56.0.16",
     "@gorhom/bottom-sheet": "^5.2.14",
     "@pumped/ui": "workspace:*",
+    "@react-native/assets-registry": "0.85.3",
     "@react-navigation/bottom-tabs": "^7.15.11",
     "@react-navigation/material-top-tabs": "^7.4.28",
     "@react-navigation/native": "^7.2.2",

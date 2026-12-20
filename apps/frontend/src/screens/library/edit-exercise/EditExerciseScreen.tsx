@@ -1,3 +1,4 @@
+import { standardMedia } from '@/data/local/seed/standardExercises';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -107,7 +108,11 @@ export function EditExerciseScreen({
       ) : null}
       {tab === 'summary' ? (
         <SummaryTab
-          picture={exercise.picture}
+          picture={
+            exercise.picture
+              ? { uri: exercise.picture }
+              : standardMedia(exercise)?.animation
+          }
           description={exercise.description}
           howTo={exercise.howTo}
           createdAt={exercise.createdAt}

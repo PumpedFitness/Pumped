@@ -1,5 +1,10 @@
+import {
+  exerciseImportIds,
+  hevyExerciseName,
+  normalizeExerciseName as normalizeName,
+} from '@/data/local/seed/standardExercises';
 import { randomUUID } from 'expo-crypto';
-import { and, asc, desc, eq, isNull, type InferSelectModel } from 'drizzle-orm';
+import { and, desc, eq, isNull, type InferSelectModel } from 'drizzle-orm';
 import { i18n } from '@/i18n';
 import type { WorkoutSetType } from '@/data/local/enums';
 import {
@@ -187,6 +192,7 @@ function parseImportedSet(
 ): ImportedSetDraft | null {
   const { aliases } = adapter;
   const exerciseName = getCsvValue(row, aliases.exerciseName).trim();
+  const note = getCsvValue(row, ['exercise_notes']);
   const workoutStartedAt = parseTimestamp(getCsvValue(row, aliases.startedAt));
   const reps = parseNumber(getCsvValue(row, aliases.reps));
 
@@ -202,7 +208,7 @@ function parseImportedSet(
     workoutEndedAt:
       parseTimestamp(getCsvValue(row, aliases.endedAt)) ?? undefined,
     workoutNotes: getCsvValue(row, aliases.workoutNotes).trim() || undefined,
-    exerciseName,
+    exerciseName: hevyExerciseName(exerciseName, note),
     setPosition:
       parseNumber(getCsvValue(row, aliases.setPosition)) ?? undefined,
     setType: normalizeSetType(getCsvValue(row, aliases.setType)),
@@ -245,17 +251,8 @@ function groupImportedSets(sets: ImportedSetDraft[]): ImportSessionDraft[] {
   }));
 }
 
-function normalizeName(name: string): string {
-  return name.trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function getExerciseIdsByName(): Map<string, string> {
-  const rows = db.select().from(exercises).orderBy(asc(exercises.name)).all();
-  return new Map(rows.map(row => [normalizeName(row.name), row.id]));
-}
-
 function buildExerciseImportPlan(names: string[], now: number) {
-  const idsByName = getExerciseIdsByName();
+  const idsByName = exerciseImportIds(db.select().from(exercises).all());
   const inserts = [...new Set(names.map(normalizeName))]
     .filter(name => name && !idsByName.has(name))
     .map(name => {

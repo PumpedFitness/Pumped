@@ -7,6 +7,8 @@ import type { db } from '@/data/local/database';
 import { exercises, exerciseTypes, muscleGroups } from '@/data/local/schema';
 import { EXERCISE_IDS, EXERCISE_TYPE_IDS, MUSCLE_GROUP_IDS } from './ids';
 
+import { additionalExercises, standardMedia } from './standardExercises';
+
 type LocalDatabase = typeof db;
 type ExerciseInsert = InferInsertModel<typeof exercises>;
 
@@ -21,7 +23,7 @@ const MUSCLE_GROUPS = BODY_HIGHLIGHTER_MUSCLE_GROUPS.map(group => ({
   name: group.name,
 }));
 
-const EXERCISES: Omit<ExerciseInsert, 'createdAt'>[] = [
+const starters: Omit<ExerciseInsert, 'createdAt'>[] = [
   exercise('benchPress', 'Barbell Bench Press', 'Flat barbell press.', [
     'chest',
     'shoulders',
@@ -74,7 +76,7 @@ const EXERCISES: Omit<ExerciseInsert, 'createdAt'>[] = [
     ['back', 'biceps'],
     EXERCISE_TYPE_IDS.bodyweight,
   ),
-  exercise('dumbbellCurl', 'Dumbbell Curl', 'Alternating elbow flexion.', [
+  exercise('dumbbellCurl', 'Dumbbell Curl', 'Standing two-arm dumbbell curl.', [
     'biceps',
     'forearms',
   ]),
@@ -128,6 +130,20 @@ function exercise(
   };
 }
 
+// Starter IDs are referenced directly by templates. For the other defaults,
+// reuse existing imports by name so their history stays attached.
+export function defaultExerciseCatalog(
+  existing: { id?: string; name: string }[] = [],
+) {
+  const present = new Set(
+    existing.map(row => standardMedia({ id: row.id ?? '', name: row.name })),
+  );
+  return [
+    ...starters,
+    ...additionalExercises.filter(item => !present.has(standardMedia(item))),
+  ];
+}
+
 export function seedExerciseCatalog(
   database: LocalDatabase,
   now: number,
@@ -142,9 +158,18 @@ export function seedExerciseCatalog(
     .values(MUSCLE_GROUPS.map(group => ({ ...group, createdAt: now })))
     .onConflictDoNothing()
     .run();
+  const existing = database
+    .select({ id: exercises.id, name: exercises.name })
+    .from(exercises)
+    .all();
   database
     .insert(exercises)
-    .values(EXERCISES.map(item => ({ ...item, createdAt: now })))
+    .values(
+      defaultExerciseCatalog(existing).map(item => ({
+        ...item,
+        createdAt: now,
+      })),
+    )
     .onConflictDoNothing()
     .run();
 }

@@ -76,6 +76,7 @@ export const BODY_HIGHLIGHTER_PALETTE = [
 
 export const MUSCLE_GROUP_BODY_PARTS = {
   abs: ['abs', 'obliques'],
+  adductors: ['adductors'],
   back: ['upper-back', 'lower-back'],
   biceps: ['biceps'],
   calves: ['calves'],
@@ -93,6 +94,7 @@ export type MuscleGroupBodyPartKey = keyof typeof MUSCLE_GROUP_BODY_PARTS;
 
 const MUSCLE_GROUP_LABELS = {
   abs: 'Abs',
+  adductors: 'Adductors',
   back: 'Back',
   biceps: 'Biceps',
   calves: 'Calves',

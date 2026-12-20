@@ -1,5 +1,7 @@
+import { standardMedia } from '@/data/local/seed/standardExercises';
 import { useState, useRef, useEffect } from 'react';
 import {
+  type ImageSourcePropType,
   Image,
   Pressable,
   ScrollView,
@@ -19,7 +21,7 @@ import { PickerRow } from './PickerRow';
 import { useExerciseDraft, type ExerciseToEdit } from './useExerciseDraft';
 
 type PictureSectionProps = {
-  picture: string | null;
+  picture: ImageSourcePropType | undefined;
   onPickImage: () => void;
 };
 
@@ -30,7 +32,7 @@ function PictureSection({ picture, onPickImage }: PictureSectionProps) {
     <View className="items-center mt-6">
       <Pressable onPress={onPickImage}>
         {picture ? (
-          <Image source={{ uri: picture }} className="w-24 h-24 rounded-full" />
+          <Image source={picture} className="w-24 h-24 rounded-full" />
         ) : (
           <View className="w-24 h-24 rounded-full bg-surface-sunk items-center justify-center">
             <ClayIcon name="plus" size={28} color={colors.accent} />
@@ -138,7 +140,11 @@ export function ExerciseForm({
         showsVerticalScrollIndicator={false}
       >
         <PictureSection
-          picture={picture}
+          picture={
+            picture
+              ? { uri: picture }
+              : exercise && standardMedia(exercise)?.thumbnail
+          }
           onPickImage={() => void pickImage()}
         />
 

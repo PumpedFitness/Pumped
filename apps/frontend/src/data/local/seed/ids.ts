@@ -7,6 +7,7 @@ export const MUSCLE_GROUP_IDS = {
   biceps: 'default-mg-biceps',
   triceps: 'default-mg-triceps',
   abs: 'default-mg-abs',
+  adductors: 'default-mg-adductors',
   quads: 'default-mg-quads',
   hamstrings: 'default-mg-hamstrings',
   glutes: 'default-mg-glutes',
