@@ -110,6 +110,7 @@ export type ExerciseSetTableProps =
   | ReadOnlyExerciseSetTableProps;
 
 export type SetCardModel = {
+  template?: boolean;
   key: string;
   index: number;
   setType: SetTypeId;
@@ -146,6 +147,7 @@ export function buildTemplateSetCards(
   return props.sets.map((set, index) => {
     const type = props.setTypesById.get(set.setType);
     return {
+      template: true,
       key: set.id,
       index,
       setType: set.setType,

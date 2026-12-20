@@ -42,6 +42,7 @@ export function SupersetEditorCard({
 
       {exercises.map((exercise, index) => (
         <ExerciseEditorCard
+          index={block.position + index}
           key={exercise.exerciseId}
           exercise={exercise}
           headerAccessory={

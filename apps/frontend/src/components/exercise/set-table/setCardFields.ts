@@ -49,6 +49,7 @@ export type SetCardField =
   | (BaseCardField & {
       kind: 'number';
       value: number | null;
+      previousValue?: number | null;
       suggestedValue?: number;
       input: 'keyboard' | 'wheel';
       allowDecimal: boolean;
@@ -255,6 +256,9 @@ function buildNumberCardField(
     ...base,
     kind: 'number',
     value: displayNumberValue(field, values, options),
+    previousValue: options.previousValues
+      ? displayNumberValue(field, options.previousValues, options)
+      : undefined,
     comparisonHint: comparisonHint(field, values, options),
     suggestedValue: suggestedNumberValue(
       field,

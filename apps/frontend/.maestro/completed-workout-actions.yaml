@@ -52,7 +52,10 @@ appId: ${APP_ID}
     id: completed-workout-header
 - tapOn: Back to workout history
 - tapOn: Library
-- tapOn: Search by name or exercise
+- tapOn:
+    text: Show all
+    index: 0
+- tapOn: Search library
 - inputText: 'Maestro Completed Workout Copy'
 - runFlow: subflows/dismiss-keyboard.yaml
 - tapOn: 'Options for Maestro Completed Workout Copy'

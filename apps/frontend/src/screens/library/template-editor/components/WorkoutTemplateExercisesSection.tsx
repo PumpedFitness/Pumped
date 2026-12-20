@@ -46,6 +46,7 @@ function renderItem({ item }: { item: EditorBlock }) {
   }
   return (
     <ExerciseEditorCard
+      index={item.position}
       exercise={item.exercise}
       headerAccessory={<ExerciseDragHandle />}
     />

@@ -75,7 +75,7 @@ function resolveHistoricalSetWeightReps(
   };
 }
 
-function buildExerciseStats(
+export function buildExerciseStats(
   sets: ReadOnlyExerciseSet[],
   setTypesById: ReadOnlyExerciseSetTableProps['setTypesById'],
 ): ExerciseStats {
@@ -101,7 +101,7 @@ function buildExerciseStats(
   );
 }
 
-function formatVolume(volumeKg: number, weightUnit: WeightUnit): string {
+export function formatVolume(volumeKg: number, weightUnit: WeightUnit): string {
   const value = displayWeight(volumeKg, weightUnit);
   return `${Math.round(value).toLocaleString()} ${weightUnit}`;
 }

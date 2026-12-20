@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon, isIconName } from '@pumped/ui/icons/ClayIcon';
 import type { SetCardModel } from './exerciseSetTableModel';
+import { SetTypeLabel } from './SetTypeLabel';
 import { SetDoneCheck } from './SetDoneCheck';
 import { setTypeColorTokens } from './setTypeColors';
 
@@ -90,6 +91,20 @@ export function SetCardIdentity({
   const { t } = useTranslation();
   const tone = setTypeColorTokens(card.setTypeColor);
 
+  if (card.template)
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('setTable.a11y.setType', {
+          number: card.index + 1,
+        })}
+        accessibilityValue={{ text: card.setTypeLabel }}
+        className="min-h-11 w-24 items-center justify-center px-1"
+        onPress={onOpenSetTypePicker}
+      >
+        <SetTypeLabel card={card} />
+      </Pressable>
+    );
   return (
     <View className="w-11 shrink-0 items-center justify-center">
       <Pressable

@@ -55,7 +55,6 @@ function CellLabel({ label, required, satisfied, hasError }: CellLabelProps) {
         className={`text-[9px] font-semibold uppercase tracking-[0.6px] ${
           hasError ? 'text-danger' : 'text-muted'
         }`}
-        numberOfLines={1}
       >
         {label}
       </Text>

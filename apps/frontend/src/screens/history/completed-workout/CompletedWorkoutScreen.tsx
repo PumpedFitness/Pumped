@@ -33,7 +33,7 @@ export function CompletedWorkoutScreen({
       <CompletedWorkoutHeader
         onBack={close}
         onOptions={openOptions}
-        showOptions={workout !== null}
+        workout={workout}
       />
 
       <CompletedWorkoutDetails

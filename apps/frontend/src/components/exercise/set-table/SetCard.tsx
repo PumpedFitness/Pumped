@@ -20,6 +20,7 @@ type SetCardProps = {
 
 type SetCardFieldsProps = {
   cells: SetCardField[];
+  template?: boolean;
   leading: ReactNode;
   trailing?: ReactNode;
   showValidation: boolean;
@@ -33,7 +34,10 @@ type SetCardFieldRow = {
   cells: SetCardField[];
 };
 
-function buildFieldRows(cells: SetCardField[]): SetCardFieldRow[] {
+function buildFieldRows(
+  cells: SetCardField[],
+  template?: boolean,
+): SetCardFieldRow[] {
   const rows: SetCardFieldRow[] = [];
   let inlineCells: SetCardField[] = [];
   const orderedCells = [
@@ -59,6 +63,7 @@ function buildFieldRows(cells: SetCardField[]): SetCardFieldRow[] {
       continue;
     }
     inlineCells.push(cell);
+    if (template && inlineCells.length === 2) flushInlineRow();
   }
 
   flushInlineRow();
@@ -67,6 +72,7 @@ function buildFieldRows(cells: SetCardField[]): SetCardFieldRow[] {
 
 function SetCardFields({
   cells,
+  template,
   leading,
   trailing,
   showValidation,
@@ -74,7 +80,7 @@ function SetCardFields({
   onOpenWheel,
   onOpenRange,
 }: SetCardFieldsProps) {
-  const rows = buildFieldRows(cells);
+  const rows = buildFieldRows(cells, template);
 
   if (rows.length === 0) {
     return (
@@ -208,12 +214,17 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
 
   const content = (
     <View
-      className={`w-full border-b border-border-soft bg-background py-1 ${
-        extendsThroughTrailingGutter ? 'pr-4' : ''
-      } ${containerClass}`}
+      className={
+        card.template
+          ? 'w-full rounded-2xl bg-surface-card py-1'
+          : `w-full border-b border-border-soft bg-background py-1 ${
+              extendsThroughTrailingGutter ? 'pr-4' : ''
+            } ${containerClass}`
+      }
       style={card.isUpcoming ? UPCOMING : undefined}
     >
       <SetCardFields
+        template={card.template}
         cells={card.fields}
         leading={
           <SetCardIdentity
@@ -236,7 +247,11 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
 
   if (finishAction || removeAction) {
     const swipeable = (
-      <SwipeTo left={finishAction} right={removeAction} borderRadius={0}>
+      <SwipeTo
+        left={finishAction}
+        right={removeAction}
+        borderRadius={card.template ? 16 : 0}
+      >
         {content}
       </SwipeTo>
     );
@@ -244,7 +259,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
     // The live workout body has horizontal padding so ordinary rows align with
     // the exercise content. State bands and a revealed delete action carry
     // through the trailing gutter, while their controls retain an inset.
-    return extendsThroughTrailingGutter ? (
+    return extendsThroughTrailingGutter && !card.template ? (
       <View className="-mr-4">{swipeable}</View>
     ) : (
       swipeable

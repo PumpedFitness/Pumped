@@ -1590,6 +1590,7 @@ export const resources = {
         viewDetails: 'View workout details',
       },
       completedWorkout: {
+        previous: 'Previous',
         title: 'Workout details',
         backA11y: 'Back to workout history',
         notFoundTitle: 'Workout not found',
@@ -3346,6 +3347,7 @@ export const resources = {
         viewDetails: 'Workout-Details ansehen',
       },
       completedWorkout: {
+        previous: 'Vorher',
         title: 'Workout-Details',
         backA11y: 'Zurück zum Workout-Verlauf',
         notFoundTitle: 'Workout nicht gefunden',

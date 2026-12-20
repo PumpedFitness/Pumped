@@ -8,7 +8,7 @@ import type { PerformedSet } from '@/types/workout';
 import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
 import type { SetTypeOption } from '@/components/exercise/set-table';
 import type { SetTypeWithFields } from '@/types/setType';
-import { CompletedExerciseHistorySection } from '@/components/exercise/CompletedExerciseHistorySection';
+import { SessionExerciseSummary } from './SessionExerciseSummary';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import {
   groupCompletedExercises,
@@ -38,7 +38,7 @@ export function CompletedWorkoutExercises({
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const exercises = groupCompletedExercises(workout);
   const [collapsedExercises, setCollapsedExercises] = useState<Set<string>>(
-    () => new Set(exercises.map(exercise => exercise.key)),
+    () => new Set(exercises.slice(1).map(exercise => exercise.key)),
   );
   // Supersets are labelled A, B, … in the order they were performed, so two
   // exercises that alternated read as one block instead of two unrelated ones.
@@ -65,9 +65,9 @@ export function CompletedWorkoutExercises({
           : undefined;
 
         return (
-          <CompletedExerciseHistorySection
+          <SessionExerciseSummary
             key={exercise.key}
-            collapseControlPosition="overview"
+            readOnly
             index={index}
             name={option?.name ?? t('common.unknownExercise')}
             eyebrow={

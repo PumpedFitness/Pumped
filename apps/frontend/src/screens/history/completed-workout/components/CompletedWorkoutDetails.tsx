@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import { useExerciseOptions } from '@/hooks/useExerciseOptions';
 import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
-import { displayWeight } from '@/utils/units';
+import { formatVolume } from '@/components/exercise/CompletedExerciseHistorySection';
+import { formatElapsedClock } from '@/screens/schedule/current-workout/components/sessionTime';
 import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
 import { CompletedWorkoutExercises } from './CompletedWorkoutExercises';
 import { CompletedWorkoutHeartRate } from './CompletedWorkoutHeartRate';
 import { previousSetsForExercise } from './completedWorkoutModel';
-import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
+import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 
 type CompletedWorkoutDetailsProps = {
@@ -17,39 +18,19 @@ type CompletedWorkoutDetailsProps = {
   weightUnit: WeightUnit;
 };
 
-function formatDate(timestamp: number, language: string): string {
-  return new Date(timestamp).toLocaleDateString(language, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
+type WorkoutStatProps = { icon: IconName; value: string; label: string };
 
-function formatTime(timestamp: number, language: string): string {
-  return new Date(timestamp).toLocaleTimeString(language, {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
-
-function formatVolume(volumeKg: number, weightUnit: WeightUnit): string {
-  const volume = displayWeight(volumeKg, weightUnit);
-  return `${Math.round(volume).toLocaleString()} ${weightUnit}`;
-}
-
-type WorkoutStatProps = {
-  label: string;
-  value: string;
-};
-
-function WorkoutStat({ label, value }: WorkoutStatProps) {
+function WorkoutStat({ icon, value, label }: WorkoutStatProps) {
   return (
-    <View className="flex-1 gap-1">
-      <Text className="text-[18px] font-semibold tabular-nums text-surface-card">
+    <View
+      accessible
+      accessibilityLabel={label + ' ' + value}
+      className="flex-row items-center gap-1"
+    >
+      <ClayIcon name={icon} size={16} color={colors.accent} />
+      <Text className="text-[16px] font-bold tabular-nums text-accent">
         {value}
       </Text>
-      <Text className="t-caption text-surface-card/60">{label}</Text>
     </View>
   );
 }
@@ -59,7 +40,7 @@ export function CompletedWorkoutDetails({
   allWorkouts,
   weightUnit,
 }: CompletedWorkoutDetailsProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const exerciseOptions = useExerciseOptions();
   const { options: setTypeOptions, byId: setTypesById } = useSetTypeLibrary();
 
@@ -83,55 +64,39 @@ export function CompletedWorkoutDetails({
   return (
     <ScrollView
       className="flex-1"
-      contentContainerClassName="gap-4 px-5 pb-8 pt-5"
+      contentContainerClassName="gap-3 px-4 pb-8 pt-3"
       showsVerticalScrollIndicator={false}
     >
-      <View className="gap-4 rounded-[24px] bg-moss px-5 py-5">
-        <View>
-          <Text className="t-caption text-surface-card/70">
-            {formatDate(workout.startedAt, i18n.language)}
-          </Text>
-          <Text className="t-title mt-1 text-surface-card">{workout.name}</Text>
-          <Text className="t-caption mt-2 text-surface-card/70">
-            {t('completedWorkout.timeRange', {
-              start: formatTime(workout.startedAt, i18n.language),
-              end: formatTime(
-                workout.endedAt ?? workout.startedAt,
-                i18n.language,
-              ),
-            })}
-          </Text>
-        </View>
-
-        <View className="flex-row gap-3 border-t border-surface-card/15 pt-4">
-          <WorkoutStat
-            label={t('completedWorkout.stats.duration')}
-            value={t('common.minutesShort', { count: workout.durationMinutes })}
-          />
-          <WorkoutStat
-            label={t('completedWorkout.stats.sets')}
-            value={`${workout.sets.length}`}
-          />
-          <WorkoutStat
-            label={t('completedWorkout.stats.volume')}
-            value={formatVolume(workout.totalVolumeKg, weightUnit)}
-          />
-        </View>
-        {workout.notes ? (
-          <View className="gap-1 border-t border-surface-card/15 pt-3">
-            <Text className="t-caption text-surface-card/60">
-              {t('completedWorkout.notes')}
-            </Text>
-            <Text className="t-body text-surface-card">{workout.notes}</Text>
-          </View>
-        ) : null}
+      <View className="flex-row flex-wrap items-center justify-between gap-2 px-1">
+        <WorkoutStat
+          icon="clock"
+          label={t('completedWorkout.stats.duration')}
+          value={formatElapsedClock(
+            (workout.endedAt ?? workout.startedAt) - workout.startedAt,
+          )}
+        />
+        <WorkoutStat
+          icon="check"
+          label={t('completedWorkout.stats.sets')}
+          value={t('common.set', { count: workout.sets.length })}
+        />
+        <WorkoutStat
+          icon="dumbbell"
+          label={t('completedWorkout.stats.volume')}
+          value={formatVolume(workout.totalVolumeKg, weightUnit)}
+        />
       </View>
-
-      <CompletedWorkoutHeartRate
-        workout={workout}
-        exerciseById={exerciseById}
-      />
-
+      <View className="mb-1 flex-row gap-0.5 px-1">
+        {workout.sets.map(set => (
+          <View key={set.id} className="h-1 flex-1 rounded-full bg-sage" />
+        ))}
+      </View>
+      {workout.notes ? (
+        <View className="gap-1 rounded-xl bg-surface-card/60 px-3 py-2">
+          <Text className="t-eyebrow">{t('completedWorkout.notes')}</Text>
+          <Text className="t-body">{workout.notes}</Text>
+        </View>
+      ) : null}
       <CompletedWorkoutExercises
         workout={workout}
         exerciseById={exerciseById}
@@ -146,6 +111,10 @@ export function CompletedWorkoutDetails({
             allWorkouts,
           )
         }
+      />
+      <CompletedWorkoutHeartRate
+        workout={workout}
+        exerciseById={exerciseById}
       />
     </ScrollView>
   );
