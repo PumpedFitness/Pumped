@@ -111,7 +111,6 @@ export function SetTextFieldCell({
       {field.readOnly ? (
         <Text
           className="text-[15px] font-bold leading-[20px] text-foreground"
-          numberOfLines={3}
           style={{ includeFontPadding: false }}
         >
           {field.value || '–'}

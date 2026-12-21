@@ -91,7 +91,38 @@ export function SetCardIdentity({
   const { t } = useTranslation();
   const tone = setTypeColorTokens(card.setTypeColor);
 
-  if (card.template)
+  if (card.standalone && card.readOnly) {
+    return (
+      <>
+        <View className="w-1/4 items-center justify-center px-1">
+          <SetTypeLabel card={card} />
+        </View>
+        {card.previousSummary || card.progressionBadgeText ? (
+          <>
+            <View className="my-2.5 w-px bg-border-soft" />
+            <View className="w-[31%] items-center px-2 py-2">
+              <Text className="mb-1.5 text-center text-[9px] font-semibold uppercase tracking-[0.6px] text-muted">
+                {t('completedWorkout.previous')}
+              </Text>
+              {card.previousSummary ? (
+                <Text
+                  className="text-center text-[15px] font-bold leading-[22px] tabular-nums text-foreground"
+                  style={{ includeFontPadding: false }}
+                >
+                  {card.previousSummary}
+                </Text>
+              ) : (
+                <Text className="text-center text-[12px] font-bold leading-[22px] text-sage">
+                  {card.progressionBadgeText}
+                </Text>
+              )}
+            </View>
+          </>
+        ) : null}
+      </>
+    );
+  }
+  if (card.standalone)
     return (
       <Pressable
         accessibilityRole="button"

@@ -68,22 +68,32 @@ function CellLabel({ label, required, satisfied, hasError }: CellLabelProps) {
   );
 }
 
+type CellShellProps = {
+  hasError: boolean;
+  hasSuggestion?: boolean;
+  centered?: boolean;
+  children: ReactNode;
+};
+
 function CellShell({
   hasError,
   hasSuggestion,
+  centered,
   children,
-}: {
-  hasError: boolean;
-  hasSuggestion?: boolean;
-  children: ReactNode;
-}) {
+}: CellShellProps) {
   const backgroundClass = hasError
     ? 'bg-danger/10'
     : hasSuggestion
     ? 'bg-foreground/5'
     : '';
   return (
-    <View className={`flex-1 px-2 py-2 ${backgroundClass}`}>{children}</View>
+    <View
+      className={`flex-1 px-2 py-2 ${
+        centered ? 'items-center' : ''
+      } ${backgroundClass}`}
+    >
+      {children}
+    </View>
   );
 }
 
@@ -92,14 +102,10 @@ type ComparisonHintProps = {
 };
 
 function ComparisonHint({ hint }: ComparisonHintProps) {
-  if (!hint) return null;
-  const colorClass = hint.neutral
-    ? 'text-muted'
-    : hint.positive
-    ? 'text-moss'
-    : 'text-danger';
+  if (!hint || hint.neutral) return null;
+  const colorClass = hint.positive ? 'text-sage' : 'text-danger';
   return (
-    <Text className={`mt-0.5 text-[12px] font-bold ${colorClass}`}>
+    <Text className={`mt-0.5 text-center text-[12px] font-bold ${colorClass}`}>
       {hint.label}
     </Text>
   );
@@ -114,7 +120,7 @@ type BooleanCellProps = {
 function BooleanFieldCell({ field, label, hasError }: BooleanCellProps) {
   const { t } = useTranslation();
   return (
-    <CellShell hasError={hasError}>
+    <CellShell hasError={hasError} centered={field.readOnly}>
       {label}
       <Pressable
         accessibilityRole="switch"
@@ -154,7 +160,7 @@ type NumberCellProps = {
  */
 function ReadOnlyNumberCell({ field, label, hasError }: NumberCellProps) {
   return (
-    <CellShell hasError={hasError}>
+    <CellShell hasError={hasError} centered={field.readOnly}>
       {label}
       <View className="flex-row items-baseline gap-1">
         <Text

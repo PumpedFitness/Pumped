@@ -1,8 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { SetTypeWithFields } from '@/types/setType';
-import { buildReadOnlySetCards } from '@/components/exercise/set-table/readOnlySetCards';
-import { buildTemplateSetCards } from '@/components/exercise/set-table/exerciseSetTableModel';
-import { sessionResults } from './sessionResults';
+import { buildReadOnlySetCards } from '../readOnlySetCards';
+import { buildTemplateSetCards } from '../exerciseSetTableModel';
 
 jest.mock('@/data/local/database', () => ({ db: {} }));
 const t = ((key: string) => key) as TFunction;
@@ -35,6 +34,7 @@ const custom: SetTypeWithFields = {
   })),
 };
 const context = {
+  standalone: true,
   setTypeOptions: [],
   setTypesById: new Map([[custom.id, custom]]),
   weightUnit: 'kg' as const,
@@ -62,22 +62,23 @@ it('shows custom labels, units and actual values alongside previous results by f
         fieldValues: [
           { fieldId: 'effort', number: 80 },
           { fieldId: 'hold', number: 6 },
+          { fieldId: 'straps', bool: false },
+          { fieldId: 'cue', text: 'Old note' },
         ],
       },
     ],
   });
-  const [row] = sessionResults(cards, t);
-  expect(row.compact).toBe(false);
-  expect(row.card.setTypeLabel).toBe('Tempo hold');
-  expect(row.fields).toMatchObject([
-    { label: 'Pause s', value: '8', previous: '6', hint: { label: '+2s' } },
+  expect(cards[0].previousSummary).toBe('6 s × 80% × setField.boolean.off');
+  expect(cards[0].setTypeLabel).toBe('Tempo hold');
+  expect(cards[0].fields).toMatchObject([
+    { label: 'Pause', unit: 's', value: 8, comparisonHint: { label: '+2s' } },
     {
-      label: 'Intensity %',
-      value: '75',
-      previous: '80',
-      hint: { label: '-5%' },
+      label: 'Intensity',
+      unit: '%',
+      value: 75,
+      comparisonHint: { label: '-5%' },
     },
-    { label: 'Straps', value: 'setField.boolean.on' },
+    { label: 'Straps', value: true },
     { label: 'Technique', value: 'Slow eccentric' },
   ]);
 });
@@ -98,11 +99,11 @@ it('preserves archived custom fields when the type is gone', () => {
       },
     ],
   });
-  expect(sessionResults(cards, t)[0].fields.map(field => field.value)).toEqual([
-    '8',
-    '75',
-    'setField.boolean.on',
-    'Slow eccentric',
+  expect(cards[0].fields).toMatchObject([
+    { value: 8 },
+    { value: 75 },
+    { value: true },
+    { value: 'Slow eccentric' },
   ]);
 });
 
@@ -139,18 +140,21 @@ it('edits a custom template field without dropping the other targets', () => {
   });
 });
 
-it('changes compact headings when the next set uses different custom fields', () => {
-  const sets = ['Distance', 'Distance', 'Cadence'].map((name, index) => ({
-    id: String(index),
-    setType: name,
-    restSeconds: null,
-    fieldValues: [{ fieldId: name, number: 10 }],
-    fieldDefinitions: [{ fieldId: name, name }],
-  }));
-  const rows = sessionResults(
-    buildReadOnlySetCards(t, { ...context, readOnly: true, sets }),
-    t,
-  );
-  expect(rows.map(row => row.showHeader)).toEqual([true, false, true]);
-  expect(rows[2].fields[0]).toMatchObject({ label: 'Cadence', value: '10' });
+it('uses one ordered comparison for working sets and custom sets without repeating notes', () => {
+  const previous = {
+    ...set,
+    fieldValues: [
+      { fieldId: 'hold', number: 0 },
+      { fieldId: 'straps', bool: true },
+    ],
+  };
+  const [card, extra] = buildReadOnlySetCards(t, {
+    ...context,
+    readOnly: true,
+    sets: [set, { ...set, id: 'extra' }],
+    previousSets: [previous],
+  });
+  expect(card.previousSummary).toBe('0 s × — × setField.boolean.on');
+  expect(extra.previousSummary).toBeUndefined();
+  expect(extra.progressionBadgeText).toBe('progression.additionalSet');
 });

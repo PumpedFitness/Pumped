@@ -20,7 +20,7 @@ type SetCardProps = {
 
 type SetCardFieldsProps = {
   cells: SetCardField[];
-  template?: boolean;
+  standalone?: boolean;
   leading: ReactNode;
   trailing?: ReactNode;
   showValidation: boolean;
@@ -36,7 +36,7 @@ type SetCardFieldRow = {
 
 function buildFieldRows(
   cells: SetCardField[],
-  template?: boolean,
+  standalone?: boolean,
 ): SetCardFieldRow[] {
   const rows: SetCardFieldRow[] = [];
   let inlineCells: SetCardField[] = [];
@@ -63,7 +63,7 @@ function buildFieldRows(
       continue;
     }
     inlineCells.push(cell);
-    if (template && inlineCells.length === 2) flushInlineRow();
+    if (standalone && inlineCells.length === 2) flushInlineRow();
   }
 
   flushInlineRow();
@@ -72,7 +72,7 @@ function buildFieldRows(
 
 function SetCardFields({
   cells,
-  template,
+  standalone,
   leading,
   trailing,
   showValidation,
@@ -80,7 +80,7 @@ function SetCardFields({
   onOpenWheel,
   onOpenRange,
 }: SetCardFieldsProps) {
-  const rows = buildFieldRows(cells, template);
+  const rows = buildFieldRows(cells, standalone);
 
   if (rows.length === 0) {
     return (
@@ -181,6 +181,13 @@ function buildSwipeActions(
 // a block you are not on this dim compounds with the block's own.
 const UPCOMING = { opacity: 0.72 };
 
+function hasTrailingControls(card: SetCardModel) {
+  return (
+    card.onToggleDone != null ||
+    (!card.standalone && !!card.progressionBadgeText)
+  );
+}
+
 // Memoized: with a stable `card` (and the stable open-handlers from the table
 // host) an edit to one set re-renders only that set's card, not its siblings.
 export const SetCard = memo(function SetCard({ card }: SetCardProps) {
@@ -215,7 +222,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
   const content = (
     <View
       className={
-        card.template
+        card.standalone
           ? 'w-full rounded-2xl bg-surface-card py-1'
           : `w-full border-b border-border-soft bg-background py-1 ${
               extendsThroughTrailingGutter ? 'pr-4' : ''
@@ -224,7 +231,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
       style={card.isUpcoming ? UPCOMING : undefined}
     >
       <SetCardFields
-        template={card.template}
+        standalone={card.standalone}
         cells={card.fields}
         leading={
           <SetCardIdentity
@@ -233,7 +240,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
           />
         }
         trailing={
-          card.progressionBadgeText || card.onToggleDone ? (
+          hasTrailingControls(card) ? (
             <SetCardHeader card={card} onToggleDone={attemptDone} />
           ) : undefined
         }
@@ -250,7 +257,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
       <SwipeTo
         left={finishAction}
         right={removeAction}
-        borderRadius={card.template ? 16 : 0}
+        borderRadius={card.standalone ? 16 : 0}
       >
         {content}
       </SwipeTo>
@@ -259,7 +266,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
     // The live workout body has horizontal padding so ordinary rows align with
     // the exercise content. State bands and a revealed delete action carry
     // through the trailing gutter, while their controls retain an inset.
-    return extendsThroughTrailingGutter && !card.template ? (
+    return extendsThroughTrailingGutter && !card.standalone ? (
       <View className="-mr-4">{swipeable}</View>
     ) : (
       swipeable

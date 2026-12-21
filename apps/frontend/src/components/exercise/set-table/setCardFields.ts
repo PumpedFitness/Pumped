@@ -58,6 +58,7 @@ export type SetCardField =
     })
   | (BaseCardField & {
       kind: 'boolean';
+      previousValue?: boolean | null;
       value: boolean;
       onChange: (value: boolean) => void;
     })
@@ -287,6 +288,9 @@ export function buildCardField(
       return {
         ...base,
         kind: 'boolean',
+        previousValue: options.previousValues
+          ? getFieldValue(options.previousValues, field.id)?.bool
+          : undefined,
         value: getBoolValue(values, field.id),
         onChange: next =>
           options.onChange(setBoolValue(values, field.id, next)),

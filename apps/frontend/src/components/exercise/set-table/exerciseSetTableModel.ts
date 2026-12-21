@@ -94,6 +94,7 @@ export type ReadOnlyExerciseSet = Pick<
 
 export type ReadOnlyExerciseSetTableProps = SetTypeContext & {
   readOnly: true;
+  standalone?: boolean;
   sets: ReadOnlyExerciseSet[];
   // Sets from a previous session to diff against. Matched by set type and
   // within-type order. When provided, each card shows a comparison hint like
@@ -110,7 +111,8 @@ export type ExerciseSetTableProps =
   | ReadOnlyExerciseSetTableProps;
 
 export type SetCardModel = {
-  template?: boolean;
+  standalone?: boolean;
+  previousSummary?: string;
   key: string;
   index: number;
   setType: SetTypeId;
@@ -147,7 +149,7 @@ export function buildTemplateSetCards(
   return props.sets.map((set, index) => {
     const type = props.setTypesById.get(set.setType);
     return {
-      template: true,
+      standalone: true,
       key: set.id,
       index,
       setType: set.setType,

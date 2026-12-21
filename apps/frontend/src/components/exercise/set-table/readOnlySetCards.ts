@@ -3,6 +3,8 @@ import { historicalFieldsForSet } from '@/data/local/sets/fieldValueSnapshots';
 import type { SetTypeFieldDef, SetTypeWithFields } from '@/types/setType';
 import {
   buildCardField,
+  formatSetNumber,
+  type SetCardField,
   type ReadOnlyExerciseSet,
   type ReadOnlyExerciseSetTableProps,
   type SetCardModel,
@@ -55,6 +57,23 @@ function fieldsForReadOnlySet(
   return type?.fields ?? [];
 }
 
+function previousSummary(fields: SetCardField[], t: TFunction) {
+  const values = fields.flatMap(field => {
+    if (field.kind === 'number') {
+      if (field.previousValue == null) return ['—'];
+      const value = formatSetNumber(field.previousValue);
+      if (!field.unit) return [value];
+      return [value + (field.unit === '%' ? '' : ' ') + field.unit];
+    }
+    if (field.kind !== 'boolean') return [];
+    if (field.previousValue == null) return ['—'];
+    return [
+      t(field.previousValue ? 'setField.boolean.on' : 'setField.boolean.off'),
+    ];
+  });
+  return values.some(value => value !== '—') ? values.join(' × ') : undefined;
+}
+
 function buildReadOnlySetCard(
   context: ReadOnlyCardContext,
   set: ReadOnlyExerciseSet,
@@ -68,6 +87,16 @@ function buildReadOnlySetCard(
   const previousValues = matchingPrev?.fieldValues;
   const isAdditionalSet = props.previousSets != null && matchingPrev == null;
 
+  const cells = fields.map(field =>
+    buildCardField(field, set.fieldValues, {
+      mode,
+      readOnly: true,
+      weightUnit: props.weightUnit,
+      t,
+      onChange: () => undefined,
+      previousValues,
+    }),
+  );
   return {
     key: set.id,
     index,
@@ -75,16 +104,9 @@ function buildReadOnlySetCard(
     setTypeLabel: type?.name ?? set.setType,
     setTypeIcon: type?.icon ?? null,
     setTypeColor: type?.color ?? 'terracotta',
-    fields: fields.map(field =>
-      buildCardField(field, set.fieldValues, {
-        mode,
-        readOnly: true,
-        weightUnit: props.weightUnit,
-        t,
-        onChange: () => undefined,
-        previousValues,
-      }),
-    ),
+    standalone: props.standalone,
+    fields: cells,
+    previousSummary: matchingPrev ? previousSummary(cells, t) : undefined,
     progressionBadgeText: isAdditionalSet
       ? t('progression.additionalSet')
       : undefined,

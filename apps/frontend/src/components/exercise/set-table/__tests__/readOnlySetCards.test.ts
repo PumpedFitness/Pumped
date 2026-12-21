@@ -36,6 +36,7 @@ const translate = ((key: string) => key) as TFunction;
 
 it('pairs previous values and signed hints by set type and order', () => {
   const [first, second, extra] = buildReadOnlySetCards(translate, props);
+  expect(first.previousSummary).toBe('75 kg × 8');
   expect(first.fields).toMatchObject([
     { previousValue: 75, comparisonHint: { label: '+5 kg', positive: true } },
     { previousValue: 8, comparisonHint: { label: '-1', positive: false } },
@@ -49,6 +50,7 @@ it('converts both weights and differences to pounds', () => {
     ...props,
     weightUnit: 'lbs',
   });
+  expect(first.previousSummary).toBe('165.3 lbs × 8');
   expect(first.fields[0]).toMatchObject({
     previousValue: expect.closeTo(165.35, 2),
     comparisonHint: { label: '+11 lbs' },
