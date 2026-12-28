@@ -32,3 +32,36 @@ if (fs.existsSync(vendorDir) && fs.existsSync(iosDir)) {
     }
   }
 }
+
+// Xcode 27 requires a direct function reference when converting a Swift
+// callback to a C function pointer. Keep Expo's nil setter for read-only hosts.
+if (process.platform === 'darwin') {
+  const expo = require.resolve('expo/package.json');
+  const core = require.resolve('expo-modules-core/package.json', {
+    paths: [path.dirname(expo)],
+  });
+  const jsi = require.resolve('expo-modules-jsi/package.json', {
+    paths: [path.dirname(core)],
+  });
+  const runtime = path.join(
+    path.dirname(jsi),
+    'apple/Sources/ExpoModulesJSI/Runtime/JavaScriptRuntime.swift',
+  );
+  if (require(jsi).version === '56.0.12') {
+    const source = fs.readFileSync(runtime, 'utf8');
+    const original = `let callbacks = expo.HostObjectCallbacks(
+      context, getter, set == nil ? nil : setter, propertyNamesGetter, deallocate)`;
+    const replacement = `let callbacks: expo.HostObjectCallbacks
+    if set == nil {
+      callbacks = expo.HostObjectCallbacks(context, getter, nil, propertyNamesGetter, deallocate)
+    } else {
+      callbacks = expo.HostObjectCallbacks(context, getter, setter, propertyNamesGetter, deallocate)
+    }`;
+    if (source.includes(original)) {
+      // Replace the file atomically so a hard-linked package cache stays intact.
+      const temporary = runtime + '.pumped-' + process.pid;
+      fs.writeFileSync(temporary, source.replace(original, replacement));
+      fs.renameSync(temporary, runtime);
+    }
+  }
+}

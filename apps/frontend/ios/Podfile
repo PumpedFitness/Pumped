@@ -7,7 +7,8 @@ require Pod::Executable.execute_command('node', ['-p',
 
 require File.join(File.dirname(`node --print "require.resolve('expo/package.json', {paths: ['#{__dir__}/..']})"`), "scripts/autolinking")
 
-platform :ios, '16.4'
+minimum_ios = '16.4'
+platform :ios, minimum_ios
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -33,5 +34,19 @@ target 'PumpedApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # RNSVG's filter resource bundle still declares iOS 12.4, which
+    # current Xcode versions reject even for simulator builds.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |configuration|
+        settings = configuration.build_settings
+        version = settings['IPHONEOS_DEPLOYMENT_TARGET']
+        next unless version && Gem::Version.correct?(version)
+
+        if Gem::Version.new(version) < Gem::Version.new(minimum_ios)
+          settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios
+        end
+      end
+    end
   end
 end
