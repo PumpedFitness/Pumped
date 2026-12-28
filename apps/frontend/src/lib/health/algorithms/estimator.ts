@@ -1,10 +1,9 @@
-import type { ReferenceDate } from '../civilDate';
+import type { CivilDate, ReferenceDate } from '../civilDate';
 import {
   METRIC_DIRECTION,
   METRIC_ORDER,
   type Metric,
   type MetricSeries,
-  type MetricWeights,
 } from '../metrics';
 import type { Annotation } from './annotations';
 import {
@@ -24,23 +23,20 @@ import {
   type UsualRange,
 } from './params';
 import {
-  DEFAULT_SCALE,
-  DEFAULT_THRESHOLDS,
   scoreLabel,
   SCORE_MAX,
   SCORE_MIN,
   type ScoreLabel,
-  type ScoreThresholds,
 } from './scoreScale';
 import { resolveModel, type EstimatorSettings } from './settings';
 import { sleepDebtHours } from './sleepDebt';
 
-export const SLEEP_DEBT_FACTOR = 2.1;
+const SLEEP_DEBT_FACTOR = 2.1;
 
 // Skala und Etikettengrenzen sind einstellbar und leben in `scoreScale`. Von
 // hier weiter exportiert, weil sie zur öffentlichen Fläche des Scores gehören.
-export { DEFAULT_SCALE, DEFAULT_THRESHOLDS, SCORE_MAX, SCORE_MIN, scoreLabel };
-export type { ScoreLabel, ScoreThresholds };
+export { SCORE_MAX, SCORE_MIN, scoreLabel };
+export type { ScoreLabel };
 
 export type Contribution = {
   readonly metric: Metric;
@@ -65,7 +61,7 @@ export type Contribution = {
   readonly usualRange: UsualRange | null;
 };
 
-export type UnavailableReason =
+type UnavailableReason =
   /** Keine Metrik hat genug Historie. */
   | 'insufficient_data'
   /** Alle Gewichte stehen auf null — die Datenlage ist nicht das Problem. */
@@ -163,7 +159,7 @@ export function score(input: ScoreInput): ScoreResult {
     value -=
       SLEEP_DEBT_FACTOR *
       sleepDebtHours(
-        input.series.get('sleep') ?? new Map(),
+        input.series.get('sleep') ?? new Map<CivilDate, number>(),
         input.referenceDate.date,
       );
   }
@@ -239,7 +235,7 @@ function evaluate(input: {
   params: EstimatorParams;
   date: number;
 }): EvaluatedMetric {
-  const values = input.series.get(input.metric) ?? new Map();
+  const values = input.series.get(input.metric) ?? new Map<CivilDate, number>();
   const stats = baselineStats(
     values,
     input.metric,
@@ -302,9 +298,4 @@ function toContribution(
             high: undo(row.stats.center + row.stats.spread),
           },
   };
-}
-
-/** Gewichte des Modells, wie der Score sie sieht. */
-export function modelWeights(settings: EstimatorSettings): MetricWeights {
-  return resolveModel(settings).weights ?? {};
 }

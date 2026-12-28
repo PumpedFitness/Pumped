@@ -20,14 +20,14 @@ import type {
 } from '@/types/setType';
 import type { SetTypeOption } from '@/components/exercise/set-table';
 
-export type NewSetTypeFieldInput = {
+type NewSetTypeFieldInput = {
   name: string;
   dataType: SetFieldDataType;
   unit?: SetFieldUnit | null;
   config?: SetTypeFieldConfig;
 };
 
-export type SetTypeFieldPatch = {
+type SetTypeFieldPatch = {
   name?: string;
   dataType?: SetFieldDataType;
   unit?: SetFieldUnit | null;

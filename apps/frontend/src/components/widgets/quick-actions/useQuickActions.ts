@@ -10,7 +10,7 @@ import {
   QUICK_ACTION_KEYS,
   quickActionRegistry,
   type QuickActionKey,
-} from './quickActionRegistry';
+} from '@/lib/widgets/quickActionRegistry';
 
 type UseQuickActions = {
   actions: QuickAction[];

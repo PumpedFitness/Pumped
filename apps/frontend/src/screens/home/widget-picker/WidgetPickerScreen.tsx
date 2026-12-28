@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/AppShell';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { widgetGroups } from '@/components/widgets/registry';
+import { widgetGroups } from '@/lib/widgets/definitions';
 import { useHomescreenStore } from '@/stores/homescreenStore';
 import { WidgetGroupCard } from './components/WidgetGroupCard';
 

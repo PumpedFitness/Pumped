@@ -2,16 +2,16 @@ import { create } from 'zustand';
 import { createMMKV } from 'react-native-mmkv';
 import { randomUUID } from 'expo-crypto';
 import type { WidgetPlacement, WidgetType } from '@/types/widget';
-import { widgetRegistry } from '@/components/widgets/registry';
+import { widgetMeta } from '@/lib/widgets/definitions';
 import {
   packPlacements,
   removeLeadingEmptyRows,
-} from '@/components/widgets/grid/widgetGridModel';
+} from '@/lib/widgets/widgetGridModel';
 import {
   DEFAULT_QUICK_ACTIONS,
   isQuickActionKey,
   type QuickActionKey,
-} from '@/components/widgets/quick-actions/quickActionRegistry';
+} from '@/lib/widgets/quickActionRegistry';
 
 const storage = createMMKV({ id: 'homescreen-storage' });
 
@@ -54,7 +54,7 @@ type StoredWidgetPlacement = {
 };
 
 function migrateType(type: string, colSpan: number): WidgetType | null {
-  if (type in widgetRegistry) return type as WidgetType;
+  if (type in widgetMeta) return type as WidgetType;
   const legacyVariants: Record<LegacyWidgetType, WidgetType> = {
     recovery: 'adherenceFull',
     nextWorkout: 'tonnageWide',
@@ -70,9 +70,7 @@ function migrateType(type: string, colSpan: number): WidgetType | null {
 function normalizeLayout(layout: StoredWidgetPlacement[]): WidgetPlacement[] {
   const normalized = layout.flatMap(item => {
     const type = migrateType(item.type, item.colSpan);
-    return type
-      ? [{ ...item, type, colSpan: widgetRegistry[type].meta.colSpan }]
-      : [];
+    return type ? [{ ...item, type, colSpan: widgetMeta[type].colSpan }] : [];
   });
   const hasCompleteGrid = normalized.every(
     item => Number.isInteger(item.row) && Number.isInteger(item.column),
@@ -155,7 +153,7 @@ function seedNotifications(layout: WidgetPlacement[]): WidgetPlacement[] {
   return [
     {
       id: 'seeded-notifications',
-      type: 'notifications' as WidgetType,
+      type: 'notifications',
       colSpan: 3,
       row: belowHeroes,
       column: 0,
@@ -186,11 +184,7 @@ function readQuickActions(): QuickActionKey[] {
   try {
     const parsed: unknown = JSON.parse(stored);
     if (!Array.isArray(parsed)) return DEFAULT_QUICK_ACTIONS;
-    return [
-      ...new Set(
-        parsed.filter((k): k is QuickActionKey => isQuickActionKey(k)),
-      ),
-    ];
+    return [...new Set(parsed.filter(isQuickActionKey))];
   } catch {
     return DEFAULT_QUICK_ACTIONS;
   }
@@ -253,7 +247,7 @@ export const useHomescreenStore = create<HomescreenState>((set, get) => ({
   },
 
   addWidget: (type: WidgetType, config?: unknown) => {
-    const meta = widgetRegistry[type].meta;
+    const meta = widgetMeta[type];
     const layout = [
       ...get().layout,
       {

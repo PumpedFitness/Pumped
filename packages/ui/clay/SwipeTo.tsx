@@ -25,8 +25,6 @@ export type {
   SwipeAction,
   SwipeActionHandler,
   SwipeActionResult,
-  SwipeColor,
-  SwipeFrom,
 };
 
 // Named fills resolved to concrete tokens so the action surface renders

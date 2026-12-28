@@ -9,7 +9,7 @@ import { WheelPicker } from './WheelPicker';
 /** Min–max span for a `range` field's target (e.g. reps 8–12). Structurally
  *  matches the app's domain `SetFieldRange`, kept local so the design-system
  *  package stays free of app data-model imports. */
-export type SetFieldRange = {
+type SetFieldRange = {
   min: number | null;
   max: number | null;
 };

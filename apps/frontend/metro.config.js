@@ -10,6 +10,9 @@ const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
+// Metro generates this import for bundled images. Resolve it from the app
+// workspace so isolated Bun installs use React Native's matching registry.
+config.transformer.assetRegistryPath = require.resolve('@react-native/assets-registry/registry');
 
 // Pin projectRoot to the app, but watch the whole workspace so Metro picks up
 // source changes in sibling packages (e.g. @pumped/ui) and uniwind scans their

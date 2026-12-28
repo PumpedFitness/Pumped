@@ -7,7 +7,7 @@ export type TimedValue = {
 };
 
 /** Auflösung, in der eine Nacht gespeichert wird. */
-export const NIGHT_BUCKET_SECONDS = 300;
+const NIGHT_BUCKET_SECONDS = 300;
 
 /**
  * Verdichtet eine hochfrequente Messreihe auf feste Zeiteimer.

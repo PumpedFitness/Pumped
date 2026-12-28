@@ -12,7 +12,6 @@ jest.mock('@/i18n', () => ({ i18n: { t: (key: string) => key } }));
 jest.mock('@/data/local/sets/setTypes', () => ({
   getSetTypeWithFields: () => null,
 }));
-jest.mock('@/components/workout/workoutTemplatePresentation', () => ({}));
 
 const store = useCurrentWorkoutStore;
 const exercises = () => store.getState().currentWorkout!.exercises;

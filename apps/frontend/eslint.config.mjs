@@ -101,12 +101,6 @@ export default [
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'error',
       '@typescript-eslint/no-require-imports': 'error',
-      '@typescript-eslint/no-unnecessary-type-assertion': 'off',
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',
         {
@@ -118,7 +112,7 @@ export default [
       ],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/unified-signatures': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/exhaustive-deps': 'error',
       'react-hooks/rules-of-hooks': 'error',
     },
   },
@@ -130,13 +124,6 @@ export default [
       // by design.
       '@typescript-eslint/no-empty-object-type': 'off',
       'no-restricted-syntax': 'off',
-    },
-  },
-  {
-    files: ['src/data/local/useRepository.ts'],
-    rules: {
-      // Drizzle's generic table/query builder types require casts at this boundary.
-      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
   {
@@ -152,35 +139,6 @@ export default [
       // The complete en+de translation dictionary lives in one file so the
       // typed t() resource shape stays a single `as const` literal.
       'max-lines': 'off',
-    },
-  },
-  {
-    files: ['src/screens/workout/plan/components/WorkoutTemplateCard.tsx'],
-    rules: {
-      complexity: ['error', 18],
-    },
-  },
-  {
-    files: [
-      'src/screens/workout/template-editor/useWorkoutTemplateEditorDraft.ts',
-    ],
-    rules: {
-      complexity: ['error', 20],
-    },
-  },
-  {
-    files: ['src/screens/home/widget-picker/components/WidgetPickerCard.tsx'],
-    rules: {
-      // Existing UI debt: keep this component from growing while it is split up.
-      'max-lines-per-function': [
-        'error',
-        {
-          IIFEs: true,
-          max: 210,
-          skipBlankLines: true,
-          skipComments: true,
-        },
-      ],
     },
   },
 ];

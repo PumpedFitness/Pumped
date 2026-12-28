@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@pumped/ui/clay/Card';
 import { Button } from '@pumped/ui/clay/Button';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
+import { widgetMeta } from '@/lib/widgets/definitions';
 import { widgetRegistry } from '@/components/widgets/registry';
 import { useHomescreenStore } from '@/stores/homescreenStore';
 import { colors } from '@pumped/ui/theme/tokens';
@@ -15,8 +16,9 @@ const PREVIEW_SCALE_BY_SPAN = { 1: 0.7, 2: 0.52, 3: 0.36 } as const;
 type WidgetVariantPreviewProps = { type: WidgetType };
 
 function WidgetVariantPreview({ type }: WidgetVariantPreviewProps) {
-  const { component: Component, meta } = widgetRegistry[type];
-  const colSpan = meta.colSpan as keyof typeof PREVIEW_WIDTH_BY_SPAN;
+  const Component = widgetRegistry[type];
+  const meta = widgetMeta[type];
+  const colSpan = meta.colSpan;
   const width = PREVIEW_WIDTH_BY_SPAN[colSpan];
   const scale = PREVIEW_SCALE_BY_SPAN[colSpan];
 
@@ -47,7 +49,7 @@ export function WidgetGroupCard({
   const { t } = useTranslation();
   const navigation = useNavigation();
   const addWidget = useHomescreenStore(state => state.addWidget);
-  const groupMeta = widgetRegistry[variants[0]].meta;
+  const groupMeta = widgetMeta[variants[0]];
 
   return (
     <Card variant="card" radius="2xl" pad={0} className="mb-2 overflow-hidden">
@@ -61,7 +63,7 @@ export function WidgetGroupCard({
       </View>
 
       {variants.map((type, index) => {
-        const meta = widgetRegistry[type].meta;
+        const meta = widgetMeta[type];
         // Configurable widgets can be placed any number of times — each one
         // is set up in the config screen before it lands on the grid.
         const placed = !meta.configurable && placedTypes.has(type);

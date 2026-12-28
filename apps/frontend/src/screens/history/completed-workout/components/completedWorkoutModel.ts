@@ -51,7 +51,7 @@ export function supersetLabels(
   return labels;
 }
 
-export function setsForExercisePlacement(
+function setsForExercisePlacement(
   workout: WorkoutHistoryItem,
   exerciseId: string,
   exercisePosition: number,

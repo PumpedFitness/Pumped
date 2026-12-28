@@ -26,7 +26,7 @@ runs:
     - name: Setup app
       uses: ./.github/actions/setup-app
       with:
-        working-directory: apps/frontend
+        working-directory: .
 
     - name: Cache CocoaPods + RN codegen
       id: pods-cache

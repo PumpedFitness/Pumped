@@ -18,14 +18,9 @@ import { stageMinutes, type SleepNight } from './sleep';
  * Gegenstück der Effizienz (`minutesAsleep / minutesInSleepPeriod`) und ginge
  * damit zweimal in dieselbe Zahl ein.
  */
-export const SLEEP_SCORE_TERMS = [
-  'duration',
-  'deep',
-  'rem',
-  'efficiency',
-] as const;
+const SLEEP_SCORE_TERMS = ['duration', 'deep', 'rem', 'efficiency'] as const;
 
-export type SleepScoreTerm = (typeof SLEEP_SCORE_TERMS)[number];
+type SleepScoreTerm = (typeof SLEEP_SCORE_TERMS)[number];
 
 /**
  * Die Dauer trägt doppelt so viel wie jeder andere Term.
@@ -34,7 +29,7 @@ export type SleepScoreTerm = (typeof SLEEP_SCORE_TERMS)[number];
  * dieses Übergewicht ergäben vier Stunden mit viel Tiefschlaf eine bessere Note
  * als acht durchschnittliche, was die Empfehlung ins Gegenteil verkehrte.
  */
-export const SLEEP_SCORE_WEIGHTS: Record<SleepScoreTerm, number> = {
+const SLEEP_SCORE_WEIGHTS: Record<SleepScoreTerm, number> = {
   duration: 0.4,
   deep: 0.2,
   rem: 0.2,

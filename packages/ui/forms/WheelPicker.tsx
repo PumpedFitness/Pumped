@@ -49,9 +49,9 @@ export function WheelPicker({
   const lastHapticIndexRef = useRef(selectedIndex);
   const padCount = Math.floor(visibleCount / 2);
   const paddedItems = [
-    ...Array(padCount).fill(''),
+    ...Array<string>(padCount).fill(''),
     ...items,
-    ...Array(padCount).fill(''),
+    ...Array<string>(padCount).fill(''),
   ];
 
   const alignSelection = useCallback(() => {

@@ -101,7 +101,7 @@ export function stageMedian(
  * Gefenstert wird wie dort **vor** dem Filter: Es rücken keine älteren Nächte
  * nach, die Referenz wird schmaler statt länger.
  */
-export function stageHistory(
+function stageHistory(
   nights: ReadonlyMap<CivilDate, SleepNight>,
   stage: SleepStage,
   referenceDate: CivilDate,
@@ -115,8 +115,6 @@ export function stageHistory(
     .filter(([date]) => !isAnnotatedAway(annotations, date))
     .map(([, night]) => stageMinutes(night, stage));
 }
-
-export { STAGE_MEDIAN_MIN_NIGHTS };
 
 /**
  * Die übliche Spanne einer Phase, gebildet über dieselbe Grundmenge wie der
@@ -178,10 +176,3 @@ export function analyseSleep(
 
   return { lastNight, stageRows };
 }
-
-export {
-  debtNights,
-  SLEEP_NEED_HOURS,
-  sleepDebtHours,
-  type DebtNight,
-} from './sleepDebt';

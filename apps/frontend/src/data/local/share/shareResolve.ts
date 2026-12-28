@@ -13,14 +13,14 @@ import type { SetFieldValue } from '@/types/workout';
 
 export type NewId = () => string;
 
-export type LocalSetTypeField = {
+type LocalSetTypeField = {
   id: string;
   name: string;
   dataType: SetFieldDataType;
   unit: SetFieldUnit | null;
 };
 
-export type LocalSetType = {
+type LocalSetType = {
   id: string;
   /** The stored name — not the i18n-resolved label. Matching uses this. */
   name: string;

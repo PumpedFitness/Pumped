@@ -11,7 +11,7 @@ import {
 import type { GoogleOAuthClient } from './oauth';
 import type { TokenStore } from './tokenStore';
 
-export class ApiError extends Error {
+class ApiError extends Error {
   readonly status: number;
 
   constructor(status: number, detail: string) {

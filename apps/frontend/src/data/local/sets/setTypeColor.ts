@@ -1,6 +1,6 @@
 import type { SetTypeColorName } from '@/types/setType';
 
-export const SET_TYPE_COLOR_NAMES: readonly SetTypeColorName[] = [
+const SET_TYPE_COLOR_NAMES: readonly SetTypeColorName[] = [
   'terracotta',
   'honey',
   'rose',

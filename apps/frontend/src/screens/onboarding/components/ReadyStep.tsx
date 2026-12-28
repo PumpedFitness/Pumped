@@ -47,7 +47,7 @@ export function ReadyStep({ fields, weightUnit }: ReadyStepProps) {
 
   const recap: Omit<RecapRowProps, 'delay'>[] = [
     {
-      icon: 'scale' as IconName,
+      icon: 'scale',
       label: t('onboarding.body.weightUnitLabel'),
       value: t(
         weightUnit === 'kg'

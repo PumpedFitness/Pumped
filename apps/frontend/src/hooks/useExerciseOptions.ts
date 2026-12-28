@@ -1,6 +1,6 @@
 import { sharedQuery } from './sharedQuery';
 import { asc } from 'drizzle-orm';
-import { BODY_HIGHLIGHTER_MUSCLE_GROUPS } from '@/components/body';
+import { BODY_HIGHLIGHTER_MUSCLE_GROUPS } from '@/lib/muscleGroups';
 import { exercises, exerciseTypes } from '@/data/local/schema';
 import { useRepository } from '@/data/local/useRepository';
 import type { ExerciseOption } from '@/types/exercise';

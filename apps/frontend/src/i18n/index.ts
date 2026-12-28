@@ -9,7 +9,6 @@ import {
 } from './resources';
 import {
   readLanguagePreference,
-  resolveSupportedLanguage,
   useAppSettingsStore,
 } from '@/stores/appSettingsStore';
 
@@ -31,10 +30,4 @@ export async function changeAppLanguage(
   await i18n.changeLanguage(language);
 }
 
-export {
-  i18n,
-  languageLabels,
-  resolveSupportedLanguage,
-  supportedLanguages,
-  type SupportedLanguage,
-};
+export { i18n, languageLabels, supportedLanguages, type SupportedLanguage };

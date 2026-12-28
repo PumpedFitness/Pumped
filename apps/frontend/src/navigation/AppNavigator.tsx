@@ -39,7 +39,7 @@ import type { WidgetType } from '@/types/widget';
 import type { WorkoutFinishSummary } from '@/types/workout';
 import type { ExerciseSelectionResult } from '@/types/exercise';
 
-export type MetricKind = 'weight' | 'bodyFat';
+type MetricKind = 'weight' | 'bodyFat';
 
 export type RootStackParamList = {
   Onboarding: undefined;

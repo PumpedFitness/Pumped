@@ -12,8 +12,6 @@ import {
   standardMedia,
 } from '@/data/local/seed/standardExercises';
 
-jest.mock('@/components/body', () => ({ BODY_HIGHLIGHTER_MUSCLE_GROUPS: [] }));
-
 const catalog = defaultExerciseCatalog();
 
 it('seeds the complete default set and preserves existing imports', () => {
@@ -105,7 +103,7 @@ it('maps all Hevy titles to the same IDs used by the library', () => {
   const titles = Object.values(exerciseMedia).filter(item => item.hevyName);
   expect(titles).toHaveLength(84);
   for (const media of titles) {
-    const id = ids.get(normalizeExerciseName(media.hevyName!));
+    const id = ids.get(normalizeExerciseName(media.hevyName));
     expect(id).toBeDefined();
     expect(standardMedia({ id: id!, name: 'Renamed' })).toBe(media);
   }

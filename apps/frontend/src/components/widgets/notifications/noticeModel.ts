@@ -30,7 +30,7 @@ export type NoticeAction =
   | { readonly kind: 'dismiss'; readonly noticeId: string }
   | { readonly kind: 'openRecovery' };
 
-export type NoticeButton = {
+type NoticeButton = {
   readonly key: string;
   readonly label: string;
   readonly tone: 'primary' | 'ghost';

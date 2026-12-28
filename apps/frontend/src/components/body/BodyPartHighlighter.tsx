@@ -9,8 +9,8 @@ import { colors } from '@pumped/ui/theme/tokens';
 
 export type BodyHighlighterPart = Slug;
 export type BodyHighlighterSide = 'left' | 'right';
-export type BodyHighlighterView = 'front' | 'back';
-export type BodyHighlighterGender = 'male' | 'female';
+type BodyHighlighterView = 'front' | 'back';
+type BodyHighlighterGender = 'male' | 'female';
 
 export type BodyPartHighlight = {
   part: BodyHighlighterPart;
@@ -20,7 +20,7 @@ export type BodyPartHighlight = {
   styles?: BodyPartStyles;
 };
 
-export type BodyPartPress = Omit<BodyPartHighlight, 'side'> & {
+type BodyPartPress = Omit<BodyPartHighlight, 'side'> & {
   side?: BodyHighlighterSide;
 };
 
@@ -67,64 +67,12 @@ export const BODY_HIGHLIGHTER_PARTS = [
   'upper-back',
 ] as const satisfies ReadonlyArray<BodyHighlighterPart>;
 
-export const BODY_HIGHLIGHTER_PALETTE = [
+const BODY_HIGHLIGHTER_PALETTE = [
   '#DDB28E',
   colors.accent,
   '#A65F3F',
   colors.mossDeep,
 ] as const;
-
-export const MUSCLE_GROUP_BODY_PARTS = {
-  abs: ['abs', 'obliques'],
-  adductors: ['adductors'],
-  back: ['upper-back', 'lower-back'],
-  biceps: ['biceps'],
-  calves: ['calves'],
-  chest: ['chest'],
-  forearms: ['forearm'],
-  glutes: ['gluteal'],
-  hamstrings: ['hamstring'],
-  quads: ['quadriceps'],
-  shoulders: ['deltoids'],
-  traps: ['trapezius'],
-  triceps: ['triceps'],
-} as const satisfies Record<string, ReadonlyArray<BodyHighlighterPart>>;
-
-export type MuscleGroupBodyPartKey = keyof typeof MUSCLE_GROUP_BODY_PARTS;
-
-const MUSCLE_GROUP_LABELS = {
-  abs: 'Abs',
-  adductors: 'Adductors',
-  back: 'Back',
-  biceps: 'Biceps',
-  calves: 'Calves',
-  chest: 'Chest',
-  forearms: 'Forearms',
-  glutes: 'Glutes',
-  hamstrings: 'Hamstrings',
-  quads: 'Quads',
-  shoulders: 'Shoulders',
-  traps: 'Traps',
-  triceps: 'Triceps',
-} as const satisfies Record<MuscleGroupBodyPartKey, string>;
-
-export const BODY_HIGHLIGHTER_MUSCLE_GROUPS = Object.keys(
-  MUSCLE_GROUP_BODY_PARTS,
-).map(key => {
-  const muscleGroupKey = key as MuscleGroupBodyPartKey;
-
-  return {
-    id: `default-mg-${muscleGroupKey}`,
-    key: muscleGroupKey,
-    name: MUSCLE_GROUP_LABELS[muscleGroupKey],
-    bodyParts: MUSCLE_GROUP_BODY_PARTS[muscleGroupKey],
-  };
-}) satisfies ReadonlyArray<{
-  id: string;
-  key: MuscleGroupBodyPartKey;
-  name: string;
-  bodyParts: ReadonlyArray<BodyHighlighterPart>;
-}>;
 
 function normalizeIntensity(
   intensity: number | undefined,

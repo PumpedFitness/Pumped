@@ -1,8 +1,9 @@
 import { readFileSync } from 'fs';
+import { cwd } from 'node:process';
 import { join } from 'path';
 import { exerciseMedia } from '@/assets/exercises';
 
-const assets = join(process.cwd(), 'src/assets/exercises');
+const assets = join(cwd(), 'src/assets/exercises');
 
 it.each(Object.keys(exerciseMedia))(
   '%s has a 512 px animation and a 256 px list preview',

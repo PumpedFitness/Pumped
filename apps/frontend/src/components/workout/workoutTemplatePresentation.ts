@@ -1,5 +1,4 @@
 import type { WorkoutTemplateColor } from '@/data/local/enums';
-import type { WorkoutTemplate } from '@/types/workout';
 
 type WorkoutTemplateColorLabelKey =
   | 'templateEditor.appearance.colors.terracotta'
@@ -54,21 +53,5 @@ export function getWorkoutTemplateColor(
   return (
     WORKOUT_TEMPLATE_COLORS.find(option => option.value === color) ??
     WORKOUT_TEMPLATE_COLORS[0]
-  );
-}
-
-/** Resolves an exercise's effective color: its own, else the template's. The
- *  single source of the per-exercise color precedence rule. */
-export function resolveExerciseColor(
-  exerciseColor: WorkoutTemplateColor | null,
-  templateColor: WorkoutTemplateColor,
-): WorkoutTemplateColor {
-  return exerciseColor ?? templateColor;
-}
-
-export function countTemplateSets(template: WorkoutTemplate): number {
-  return template.exercises.reduce(
-    (total, exercise) => total + exercise.sets.length,
-    0,
   );
 }

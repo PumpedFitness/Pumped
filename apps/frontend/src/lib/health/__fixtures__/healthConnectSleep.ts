@@ -60,7 +60,7 @@ export function sleepRecord(
       },
     ],
     ...overrides,
-  } as RecordResult<'SleepSession'>;
+  };
 }
 
 /** Ein Herzfrequenz-Datensatz mit `count` Messpunkten im Minutenabstand. */
@@ -76,5 +76,5 @@ export function heartRateRecord(
       time: iso(from + index * MINUTE),
       beatsPerMinute: values(index),
     })),
-  } as RecordResult<'HeartRate'>;
+  };
 }

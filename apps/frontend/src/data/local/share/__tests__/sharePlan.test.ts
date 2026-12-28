@@ -189,8 +189,10 @@ describe('planShareImport for other kinds', () => {
       'local-bench',
       plan.exercisesToCreate[0].id,
     ]);
+    const id = supersets?.[0].id;
+    expect(id).toEqual(expect.any(String));
     expect(supersets).toEqual([
-      { id: expect.any(String), restSeconds: 90, transitionRestSeconds: 15 },
+      { id, restSeconds: 90, transitionRestSeconds: 15 },
     ]);
     expect(exercises[1].sets[0]).toMatchObject({
       setType: 'local-tempo',

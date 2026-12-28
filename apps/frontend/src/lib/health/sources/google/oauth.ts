@@ -17,7 +17,7 @@ export type ConsentPresenter = (options: {
   scheme: string;
 }) => Promise<{ type: 'success'; url: string } | { type: 'cancel' }>;
 
-export const systemBrowserConsent: ConsentPresenter = async ({
+const systemBrowserConsent: ConsentPresenter = async ({
   url,
   redirectUri: redirect,
 }) => {

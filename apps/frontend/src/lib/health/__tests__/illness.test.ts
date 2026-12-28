@@ -40,7 +40,7 @@ function seriesWith(
         ),
       ];
     }),
-  ) as MetricSeries;
+  );
 }
 
 const LAST = 39;

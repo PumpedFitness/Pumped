@@ -15,7 +15,6 @@ import {
   snapshotActualsFromTargets,
 } from '@/data/local/sets/fieldValues';
 import { getSetTypeWithFields } from '@/data/local/sets/setTypes';
-import { resolveExerciseColor } from '@/components/workout/workoutTemplatePresentation';
 import { uniqueBy } from '@/utils/dedupe';
 
 export type CurrentWorkoutSet = {
@@ -154,7 +153,7 @@ export function createTemplateSnapshot(
     sourceTemplateExercise: exercise,
     exerciseId: exercise.exerciseId,
     position: exercise.position,
-    color: resolveExerciseColor(exercise.color, template.color),
+    color: exercise.color ?? template.color,
     supersetId: exercise.supersetId,
     goal: exercise.goal,
     notes: exercise.notes,

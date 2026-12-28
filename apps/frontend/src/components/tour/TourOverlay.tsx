@@ -28,7 +28,7 @@ type TourOverlayProps = {
   onFocusTab: (tabName: string) => void;
 };
 
-export function TourOverlay({ onFocusTab }: TourOverlayProps) {
+function TourOverlay({ onFocusTab }: TourOverlayProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const active = useTourStore(s => s.active);

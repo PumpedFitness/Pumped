@@ -4,8 +4,8 @@ import type { TimedValue } from './downsample';
 export const WORKOUT_BUCKET_SECONDS = 5;
 
 /** Vor dem Start und nach dem Ende mitgeholt: Anstieg und letzte Erholung. */
-export const WORKOUT_LEAD_SECONDS = 60;
-export const WORKOUT_TAIL_SECONDS = 180;
+const WORKOUT_LEAD_SECONDS = 60;
+const WORKOUT_TAIL_SECONDS = 180;
 
 /**
  * Geschätzte Dauer eines Arbeitssatzes.
@@ -14,7 +14,7 @@ export const WORKOUT_TAIL_SECONDS = 180;
  * Beginn ist eine Schätzung; ein Satz mit acht bis zwölf Wiederholungen liegt
  * um die vierzig Sekunden.
  */
-export const SET_WORK_SECONDS = 40;
+const SET_WORK_SECONDS = 40;
 
 /**
  * Wie lange nach dem Abhaken der Puls noch steigen darf.
@@ -22,10 +22,10 @@ export const SET_WORK_SECONDS = 40;
  * Die Herzfrequenz läuft der Last hinterher; der Spitzenwert eines Satzes liegt
  * oft erst zehn bis zwanzig Sekunden nach der letzten Wiederholung.
  */
-export const PEAK_LAG_SECONDS = 20;
+const PEAK_LAG_SECONDS = 20;
 
 /** Erholung = Abfall vom Satzende bis eine Minute später. */
-export const RECOVERY_SECONDS = 60;
+const RECOVERY_SECONDS = 60;
 const RECOVERY_TOLERANCE_SECONDS = 10;
 
 /**
@@ -35,7 +35,7 @@ const RECOVERY_TOLERANCE_SECONDS = 10;
  * Satz von vierzig Sekunden fällt dann zwischen zwei Messungen; Werte je Satz
  * wären geraten.
  */
-export const DETAILED_MAX_GAP_SECONDS = 20;
+const DETAILED_MAX_GAP_SECONDS = 20;
 
 export type WorkoutHeartRateSet = {
   readonly id: string;
@@ -54,7 +54,7 @@ export type WorkoutHeartRateInput = {
   readonly curve: readonly TimedValue[];
 };
 
-export type SetHeartRate = {
+type SetHeartRate = {
   readonly setId: string;
   readonly exerciseKey: string;
   /** Unix-Sekunden; der Beginn ist geschätzt. */
@@ -72,7 +72,7 @@ export type ExerciseHeartRate = {
   readonly recovery: number | null;
 };
 
-export type WorkoutHeartRateResolution = 'none' | 'sparse' | 'detailed';
+type WorkoutHeartRateResolution = 'none' | 'sparse' | 'detailed';
 
 export type WorkoutHeartRate = {
   readonly resolution: WorkoutHeartRateResolution;

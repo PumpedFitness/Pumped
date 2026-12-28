@@ -15,7 +15,7 @@ import { civilDateFromEpoch, type CivilDate } from '../../civilDate';
  * dritt-niedrigsten Wert und meint damit „die niedrigste **gehaltene**
  * Herzfrequenz", was ein Ruhepuls sein soll.
  */
-export const RESTING_HR_PERCENTILE = 0.05;
+const RESTING_HR_PERCENTILE = 0.05;
 
 /**
  * Weniger Punkte heißt: Die Uhr lag die halbe Nacht auf dem Nachttisch.

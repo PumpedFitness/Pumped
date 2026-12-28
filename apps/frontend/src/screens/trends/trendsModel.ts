@@ -14,7 +14,7 @@ export type TrendSeries = {
 };
 
 // The chart shows a rolling window; the design calls it "Last 8 weeks".
-export const TREND_WINDOW = 8;
+const TREND_WINDOW = 8;
 
 // Axis labels for the plotted window (design: W1 · W3 · W5 · W7 · Now).
 export const TREND_AXIS_LABELS = ['W1', 'W3', 'W5', 'W7', 'Now'] as const;

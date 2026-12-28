@@ -21,21 +21,16 @@ export type MainTabParamList = {
   History: undefined;
 };
 
-// Screen components receive navigation/route props injected by React Navigation
-// (heterogeneous and per-screen); the wrapper only forwards them through, so the
-// props are intentionally untyped here — React Navigation validates them at the
-// Tab.Screen boundary.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ScreenComponent = ComponentType<any>;
+type ScreenComponent = ComponentType;
 
-export type TabLabelKey =
+type TabLabelKey =
   | 'tabs.home'
   | 'tabs.schedule'
   | 'tabs.library'
   | 'tabs.history'
   | 'tabs.recovery';
 
-export type TabDef = {
+type TabDef = {
   name: keyof MainTabParamList;
   component: ScreenComponent;
   labelKey: TabLabelKey;
@@ -99,10 +94,10 @@ function withScreenTestID(
   name: keyof MainTabParamList,
   Component: ScreenComponent,
 ): ScreenComponent {
-  function ScreenWithTestID(props: object) {
+  function ScreenWithTestID() {
     return (
       <View testID={screenTestID(name)} collapsable={false} className="flex-1">
-        <Component {...props} />
+        <Component />
       </View>
     );
   }
@@ -119,7 +114,9 @@ export const TAB_SCREENS = TABS.map(tab => ({
  * Shared chrome around either tab navigator: the background container with the
  * top safe-area inset, plus the overlays that float above all tab screens.
  */
-export function TabsScaffold({ children }: { children: ReactNode }) {
+type TabsScaffoldProps = { children: ReactNode };
+
+export function TabsScaffold({ children }: TabsScaffoldProps) {
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
 

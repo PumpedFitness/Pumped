@@ -364,7 +364,7 @@ export function recordSync(
 
 // MARK: - Besitz der Rohschicht
 
-export function healthRawRowCount(): number {
+function healthRawRowCount(): number {
   const count = (table: Parameters<typeof db.$count>[0]) =>
     db.$count(table) as unknown as number;
   return (
@@ -380,7 +380,7 @@ export function healthRawRowCount(): number {
  * Annotationen bleiben stehen — sie sind Eingaben des Nutzers, nicht Daten der
  * Quelle, und überstehen einen Quellenwechsel.
  */
-export function clearHealthRawData(): void {
+function clearHealthRawData(): void {
   db.delete(schema.healthRawDaily).run();
   db.delete(schema.healthRawSample).run();
   db.delete(schema.healthRawSession).run();

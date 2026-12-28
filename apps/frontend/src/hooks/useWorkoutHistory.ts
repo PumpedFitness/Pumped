@@ -160,11 +160,3 @@ export function useWorkoutHistory(): UseWorkoutHistoryResult {
 
   return { workouts, deleteWorkout };
 }
-
-/** Loads a completed workout with the same records and health summary as History. */
-export function useWorkoutSession(
-  workoutId: string,
-): WorkoutHistoryItem | null {
-  const { workouts } = useWorkoutHistory();
-  return workouts.find(workout => workout.id === workoutId) ?? null;
-}

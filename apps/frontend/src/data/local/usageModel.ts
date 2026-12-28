@@ -53,7 +53,7 @@ export function buildUsageMap(rows: UsageRow[]): UsageMap {
 }
 
 /** How many names an alert spells out before falling back to "+N more". */
-export const USAGE_NAME_LIMIT = 3;
+const USAGE_NAME_LIMIT = 3;
 
 /** Splits the reference names into a spelled-out list and a leftover count. */
 export function usageNamePreview(names: string[]): {

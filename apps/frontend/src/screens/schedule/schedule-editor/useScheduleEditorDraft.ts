@@ -20,7 +20,7 @@ type UseScheduleEditorDraftOptions = {
   onSaved: () => void;
 };
 
-export function maxDayOffset(
+function maxDayOffset(
   recurrenceType: ScheduleRecurrenceType,
   periodLength: number,
 ): number {

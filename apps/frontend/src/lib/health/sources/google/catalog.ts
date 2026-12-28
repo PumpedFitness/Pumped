@@ -1,6 +1,6 @@
 import { FieldId, MetricId } from '../../ids';
 
-export type RecordShape = 'sample' | 'interval' | 'daily' | 'session';
+type RecordShape = 'sample' | 'interval' | 'daily' | 'session';
 
 /**
  * Ein Datentyp der Google Health API.
@@ -59,7 +59,7 @@ export function azmField(zone: string): FieldId {
 }
 
 /** Feldnamen sind gegen ein echtes Konto verifiziert, nicht aus der Doku geraten. */
-export const DATA_TYPES: readonly DataTypeSpec[] = [
+const DATA_TYPES: readonly DataTypeSpec[] = [
   {
     metric: MetricId.heartRate,
     endpoint: 'heart-rate',

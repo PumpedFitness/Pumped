@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 const BADGE_TONES = {
   accent: {
@@ -69,45 +69,5 @@ export function DeltaChip({
         </Text>
       ) : null}
     </View>
-  );
-}
-
-type PillProps = {
-  label: string;
-  active?: boolean;
-  onPress?: () => void;
-  className?: string;
-  testID?: string;
-};
-
-/**
- * Generic selectable pill button — a filter/toggle chip.
- * active = accent surface + light text; idle = idle bar surface + ink text.
- */
-export function Pill({
-  label,
-  active = false,
-  onPress,
-  className = '',
-  testID,
-}: PillProps) {
-  return (
-    <Pressable
-      testID={testID}
-      onPress={onPress}
-      className={`h-[38px] items-center justify-center self-start rounded-full px-[18px] active:scale-[0.96] ${
-        active
-          ? 'bg-accent'
-          : 'bg-bar-idle border border-border-hairline'
-      } ${className}`}
-    >
-      <Text
-        className={`text-[13px] font-[600] leading-none ${
-          active ? 'text-on-ink' : 'text-foreground'
-        }`}
-      >
-        {label}
-      </Text>
-    </Pressable>
   );
 }

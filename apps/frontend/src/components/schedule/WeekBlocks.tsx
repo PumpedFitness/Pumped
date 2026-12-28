@@ -18,7 +18,7 @@ const GLYPH_SIZE = 19;
 const OVERLAY_SIZE = 22;
 const TODAY_BORDER = 2;
 
-export type WeekBlocksTone = 'dark' | 'light';
+type WeekBlocksTone = 'dark' | 'light';
 
 type TonePalette = {
   label: string;

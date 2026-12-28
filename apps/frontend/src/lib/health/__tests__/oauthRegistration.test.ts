@@ -1,4 +1,5 @@
 import { readFileSync } from 'fs';
+import { cwd } from 'node:process';
 import { join } from 'path';
 
 import {
@@ -16,7 +17,7 @@ import { reversedClientIdScheme } from '../sources/google/config';
  * zweite TypeScript-Konstante. Erst dieser Test liest die nativen Dateien
  * wirklich und macht die Prüfung damit zu einer Aussage über den Build.
  */
-const root = process.cwd();
+const root = cwd();
 
 describe('OAuth-Rücksprung', () => {
   it('registriert die umgekehrte Client-ID in der Info.plist', () => {

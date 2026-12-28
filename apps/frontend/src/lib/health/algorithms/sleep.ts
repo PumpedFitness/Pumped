@@ -63,7 +63,7 @@ export type SleepNight = SleepSessionInput & {
  * einer echten Lücke der Daten — Sessions verteilen sich auf 1,1–2,3 h
  * einerseits und 4,1 h aufwärts andererseits.
  */
-export const MAIN_SLEEP_MIN_HOURS = 3;
+const MAIN_SLEEP_MIN_HOURS = 3;
 
 export function toSleepNight(session: SleepSessionInput): SleepNight {
   const hoursAsleep = session.minutesAsleep / 60;

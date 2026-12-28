@@ -10,7 +10,7 @@ export type SecureStorage = {
   remove(key: string): Promise<void>;
 };
 
-export const keychainStorage: SecureStorage = {
+const keychainStorage: SecureStorage = {
   get: key => SecureStore.getItemAsync(key),
   set: (key, value) => SecureStore.setItemAsync(key, value),
   remove: key => SecureStore.deleteItemAsync(key),

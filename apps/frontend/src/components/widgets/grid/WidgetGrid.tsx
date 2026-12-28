@@ -13,7 +13,7 @@ import {
   moveWidgetToTarget,
   targetColumnFromCenter,
   targetRowFromCenter,
-} from './widgetGridModel';
+} from '@/lib/widgets/widgetGridModel';
 import {
   buildGridGeometry,
   type GridGeometry,

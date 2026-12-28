@@ -111,7 +111,7 @@ function persistDraft(
       library.updateField(field.id, input);
       return field.id;
     }
-    return library.addField(typeId!, input);
+    return library.addField(typeId, input);
   });
   library.reorderFields(orderedIds);
 }

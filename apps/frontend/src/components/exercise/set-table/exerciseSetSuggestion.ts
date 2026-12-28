@@ -9,7 +9,7 @@ import {
   setNumberValue,
 } from '@/data/local/sets/fieldValues';
 
-export type SuggestedFieldValue = {
+type SuggestedFieldValue = {
   fieldId?: string;
   value: number | string;
   displayValue: string;

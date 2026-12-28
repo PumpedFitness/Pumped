@@ -5,7 +5,7 @@ import {
   removeLeadingEmptyRows,
   targetColumnFromCenter,
   targetRowFromCenter,
-} from '../widgetGridModel';
+} from '@/lib/widgets/widgetGridModel';
 import type { WidgetPlacement } from '@/types/widget';
 
 const placements: WidgetPlacement[] = [

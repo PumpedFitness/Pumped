@@ -171,37 +171,6 @@ export function alignSetCount<S>(
   return padded;
 }
 
-/**
- * The rest that follows each set of a superset member, keyed by set id.
- *
- * Resolved once when a workout starts and written onto the live sets, so the
- * rest timer, the set cards, and the sets saved to history all read one value
- * from one place — and a workout logged last month keeps the rest it was
- * actually performed with even if the superset is retuned later.
- */
-export function supersetRestBySetId<T extends SupersetMember<{ id: string }>>(
-  exercises: T[],
-  groups: WorkoutTemplateSuperset[],
-): Map<string, number | null> {
-  const restBySetId = new Map<string, number | null>();
-
-  groupIntoBlocks(exercises, groups).forEach(block => {
-    if (block.kind !== 'superset') {
-      return;
-    }
-    block.exercises.forEach((exercise, exerciseIndex) => {
-      const rest = supersetRestSeconds(
-        block.group,
-        exerciseIndex,
-        block.exercises.length,
-      );
-      exercise.sets.forEach(set => restBySetId.set(set.id, rest));
-    });
-  });
-
-  return restBySetId;
-}
-
 /** Moves one item, returning a new array. The primitive both block reordering
  *  and member ▲/▼ are built on, so contiguity is never hand-rolled twice. */
 export function moveInArray<T>(items: T[], from: number, to: number): T[] {

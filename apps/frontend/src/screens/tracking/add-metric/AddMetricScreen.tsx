@@ -9,7 +9,7 @@ import {
 } from '@react-navigation/native';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { randomUUID } from 'expo-crypto';
-import type { InferInsertModel } from 'drizzle-orm';
+
 import { ModalHeader } from '@/components/layout/ModalHeader';
 import { MetricFormCard } from './components/MetricFormCard';
 import { useRepository } from '@/data/local/useRepository';
@@ -56,7 +56,7 @@ export function AddMetricScreen() {
       id: randomUUID(),
       value: parsed,
       recordedAt: entryDate.getTime(),
-    } as InferInsertModel<typeof table>);
+    });
 
     navigation.goBack();
   };

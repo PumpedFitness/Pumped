@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MetricChart } from '@/screens/tracking/metric-history/components/MetricChart';
+import { MetricChart } from '@/components/charts/MetricChart';
 import { displayWeight } from '@/utils/units';
 import type {
   ExerciseChartMetric,

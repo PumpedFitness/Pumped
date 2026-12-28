@@ -1,6 +1,6 @@
 import type { ScheduleRecurrenceType } from '@/data/local/enums';
 
-export type ScheduleSlot = {
+type ScheduleSlot = {
   id: string;
   dayOffset: number;
   position: number;
@@ -20,7 +20,7 @@ export type Schedule = {
   updatedAt: number;
 };
 
-export type ScheduleSlotInput = {
+type ScheduleSlotInput = {
   dayOffset: number;
   position?: number;
   workoutTemplateId: string;

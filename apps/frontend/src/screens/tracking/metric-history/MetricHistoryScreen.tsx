@@ -8,7 +8,7 @@ import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { desc } from 'drizzle-orm';
 import type { SQLiteTable, SQLiteColumn } from 'drizzle-orm/sqlite-core';
 import { Card } from '@pumped/ui/clay/Card';
-import { MetricChart } from './components/MetricChart';
+import { MetricChart } from '@/components/charts/MetricChart';
 import { MetricHistoryHeader } from './components/MetricHistoryHeader';
 import { LatestValueBlock } from './components/LatestValueBlock';
 import { MetricEntryList } from './components/MetricEntryList';
@@ -20,7 +20,8 @@ import {
   bodyWeightEntries,
 } from '@/data/local/schema/bodyMetrics';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { formatWeight } from '@/utils/units';
+import type { WeightUnit } from '@/data/local/schema/userProfile';
+import { displayWeight, formatWeight } from '@/utils/units';
 import { colors } from '@pumped/ui/theme/tokens';
 
 type MetricHistoryScreenProps = NativeStackScreenProps<
@@ -37,6 +38,7 @@ export function MetricHistoryScreen({ route }: MetricHistoryScreenProps) {
       <MetricHistoryContent
         title={t('metrics.weight')}
         metric="weight"
+        weightUnit={profile.weightUnit}
         table={bodyWeightEntries}
         recordedAtColumn={bodyWeightEntries.recordedAt}
         formatValue={v => formatWeight(v, profile.weightUnit)}
@@ -52,8 +54,6 @@ export function MetricHistoryScreen({ route }: MetricHistoryScreenProps) {
       recordedAtColumn={bodyFatEntries.recordedAt}
       formatValue={v => `${v.toFixed(1)}%`}
       lineColor={colors.accent}
-      areaTopColor="rgba(198, 123, 82, 0.3)"
-      areaBottomColor="rgba(198, 123, 82, 0.0)"
     />
   );
 }
@@ -65,8 +65,7 @@ type MetricHistoryContentProps = {
   recordedAtColumn: SQLiteColumn;
   formatValue: (value: number) => string;
   lineColor?: string;
-  areaTopColor?: string;
-  areaBottomColor?: string;
+  weightUnit?: WeightUnit;
 };
 
 function MetricHistoryContent({
@@ -76,8 +75,7 @@ function MetricHistoryContent({
   recordedAtColumn,
   formatValue,
   lineColor,
-  areaTopColor,
-  areaBottomColor,
+  weightUnit,
 }: MetricHistoryContentProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -92,7 +90,7 @@ function MetricHistoryContent({
     .sort((a, b) => a.recordedAt - b.recordedAt)
     .map(e => ({
       time: formatDateShort(e.recordedAt),
-      value: e.value,
+      value: weightUnit ? displayWeight(e.value, weightUnit) : e.value,
     }));
 
   const handleDelete = useCallback(
@@ -143,8 +141,7 @@ function MetricHistoryContent({
               data={chartData}
               height={180}
               lineColor={lineColor}
-              areaTopColor={areaTopColor}
-              areaBottomColor={areaBottomColor}
+              yAxisUnit={weightUnit ?? '%'}
             />
           </Card>
         )}

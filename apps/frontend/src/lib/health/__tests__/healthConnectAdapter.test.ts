@@ -236,7 +236,7 @@ describe('Hauttemperatur', () => {
         time: iso(NIGHT_START),
         delta: { inCelsius: value, inFahrenheit: value * 1.8 },
       })),
-    } as RecordResult<'SkinTemperature'>;
+    };
   }
 
   /**

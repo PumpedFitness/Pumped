@@ -1,8 +1,8 @@
+import { BODY_HIGHLIGHTER_MUSCLE_GROUPS } from '@/lib/muscleGroups';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import {
   BodyPartHighlighter,
-  BODY_HIGHLIGHTER_MUSCLE_GROUPS,
   BODY_HIGHLIGHTER_PARTS,
   type BodyPartHighlight,
   type BodyHighlighterPart,

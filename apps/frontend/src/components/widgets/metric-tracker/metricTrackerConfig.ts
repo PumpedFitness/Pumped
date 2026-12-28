@@ -22,7 +22,7 @@ export type MetricTrackerConfig = {
   bucket: MetricBucket;
 };
 
-export const DEFAULT_METRIC_TRACKER_CONFIG: MetricTrackerConfig = {
+const DEFAULT_METRIC_TRACKER_CONFIG: MetricTrackerConfig = {
   metric: 'tonnage',
   exerciseId: null,
   chart: 'bar',

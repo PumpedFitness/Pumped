@@ -2,7 +2,7 @@ import { WidgetValue } from '@/components/widgets/shell/WidgetValue';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@pumped/ui/clay/Card';
-import { DeltaChip } from '@pumped/ui/clay/Pill';
+import { DeltaChip } from '@pumped/ui/clay/Badge';
 import { Sparkline } from '@pumped/ui/clay/Sparkline';
 import { colors } from '@pumped/ui/theme/tokens';
 import { useHomeWidgetData } from '@/hooks/useHomeWidgetData';

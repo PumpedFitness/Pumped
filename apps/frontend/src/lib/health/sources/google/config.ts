@@ -35,7 +35,7 @@ export type GoogleHealthConfig = {
  * `settings.readonly` wird für `users/me/pairedDevices` gebraucht — nicht
  * `profile.readonly`, wie man vermuten würde.
  */
-export const GOOGLE_HEALTH_SCOPES: readonly string[] = [
+const GOOGLE_HEALTH_SCOPES: readonly string[] = [
   'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly',
   'https://www.googleapis.com/auth/googlehealth.sleep.readonly',
   'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',

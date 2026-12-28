@@ -6,7 +6,7 @@ import Animated, {
 import type { WidgetPlacement } from '@/types/widget';
 import { widgetRegistry } from '@/components/widgets/registry';
 import { DraggableWidget } from './DraggableWidget';
-import { createOccupancyGrid } from './widgetGridModel';
+import { createOccupancyGrid } from '@/lib/widgets/widgetGridModel';
 import type { GridGeometry, Point } from './widgetGridGeometry';
 import {
   ACTIVE_LAYER,
@@ -17,7 +17,7 @@ import {
 } from './gridConstants';
 const moveSlot = LinearTransition.duration(220);
 
-export type GridItemProps = {
+type GridItemProps = {
   placement: WidgetPlacement;
   active: boolean;
   settling: boolean;
@@ -37,7 +37,7 @@ export type GridItemProps = {
   scrollOffset: SharedValue<number>;
 };
 
-export function GridItem({
+function GridItem({
   placement,
   active,
   settling,
@@ -55,7 +55,7 @@ export function GridItem({
   onRemove,
   scrollOffset,
 }: GridItemProps) {
-  const Component = widgetRegistry[placement.type].component;
+  const Component = widgetRegistry[placement.type];
   const width = placement.colSpan * unitWidth + (placement.colSpan - 1) * GAP;
   // The measured position belongs to native layout. Only displaced
   // neighbours animate, so a late measurement cannot leave a stale offset.

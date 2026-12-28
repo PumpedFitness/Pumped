@@ -31,7 +31,7 @@ export type TimedValue = { ts: number; value: number };
  * auf gleichmäßigen Bruchteilen des Fensters — sonst stünde dort „23:47", und
  * niemand liest eine Achse mit krummen Zeiten.
  */
-export function hourTicks(startTs: number, endTs: number): number[] {
+function hourTicks(startTs: number, endTs: number): number[] {
   const span = endTs - startTs;
   if (span <= 0) return [];
   const step = span > 7 * HOUR ? 2 * HOUR : HOUR;

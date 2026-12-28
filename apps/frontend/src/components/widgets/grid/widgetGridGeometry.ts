@@ -1,5 +1,5 @@
 import type { WidgetPlacement } from '@/types/widget';
-import { GRID_COLUMNS } from './widgetGridModel';
+import { GRID_COLUMNS } from '@/lib/widgets/widgetGridModel';
 
 export type Point = { x: number; y: number };
 export type GridGeometry = {

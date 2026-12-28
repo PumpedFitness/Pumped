@@ -27,9 +27,9 @@ export type NextSession = {
 
 export type AdherenceDay = 'done' | 'missed' | 'rest' | 'future';
 
-export type WeekProgress = { done: number; total: number; percent: number };
+type WeekProgress = { done: number; total: number; percent: number };
 
-export type MuscleVolumeRow = { name: string; sets: number; fill: number };
+type MuscleVolumeRow = { name: string; sets: number; fill: number };
 
 export type HomeWidgetData = {
   nextSession: NextSession | null;
@@ -132,7 +132,7 @@ export function useHomeWidgetSnapshot(): HomeWidgetData {
 
   const tonnage = useMemo(() => {
     const now = Date.now();
-    const buckets: number[] = new Array(7).fill(0);
+    const buckets: number[] = new Array<number>(7).fill(0);
     for (const workout of workouts) {
       const weeksAgo = Math.floor((now - workout.startedAt) / WEEK_MS);
       if (weeksAgo >= 0 && weeksAgo < 7) {

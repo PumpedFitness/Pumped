@@ -2,7 +2,7 @@ import type { WidgetPlacement } from '@/types/widget';
 
 export const GRID_COLUMNS = 3;
 
-export type GridCell = {
+type GridCell = {
   widgetId: string;
   anchor: boolean;
 } | null;

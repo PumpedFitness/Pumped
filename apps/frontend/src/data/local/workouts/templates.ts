@@ -27,7 +27,7 @@ import {
 } from '@/data/local/schema';
 import { LOCAL_USER_ID, requireText } from './validation';
 
-export type WorkoutTemplateSetInput = {
+type WorkoutTemplateSetInput = {
   setType: SetTypeId;
   restSeconds?: number | null;
   progressionGoal?: ProgressionGoal | null;
@@ -46,7 +46,7 @@ export type WorkoutTemplateExerciseInput = {
   sets: WorkoutTemplateSetInput[];
 };
 
-export type WorkoutTemplateSupersetInput = WorkoutTemplateSuperset;
+type WorkoutTemplateSupersetInput = WorkoutTemplateSuperset;
 
 export type SaveWorkoutTemplateInput = {
   id?: string;

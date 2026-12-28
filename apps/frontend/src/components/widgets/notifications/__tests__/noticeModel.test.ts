@@ -41,7 +41,7 @@ function seriesWith(
         ),
       ];
     }),
-  ) as MetricSeries;
+  );
 }
 
 /** Gibt den Schlüssel samt Argumenten zurück — geprüft wird die Verdrahtung. */

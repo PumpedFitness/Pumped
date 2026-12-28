@@ -43,7 +43,7 @@ export type HealthConnectClient = {
  * schmal: Eine Nacht Herzfrequenz sind je nach Uhr einige tausend Messpunkte,
  * und die stecken bei diesem Satztyp **innerhalb** der Datensätze.
  */
-export const PAGE_SIZE = 1000;
+const PAGE_SIZE = 1000;
 
 /**
  * Alle Seiten eines Fensters, stückweise.

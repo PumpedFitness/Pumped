@@ -32,9 +32,9 @@ import { recentWorkouts, type WorkoutWindow } from './workoutWindows';
  * überlappend nachgefasst wird, ist eine Eigenschaft des Speichers, nicht der
  * Quelle. Die Quelle bekommt nur ein `since` gereicht.
  */
-export const DELTA_OVERLAP_DAYS = 7;
+const DELTA_OVERLAP_DAYS = 7;
 
-export type MetricSyncOutcome =
+type MetricSyncOutcome =
   | {
       readonly metric: MetricId;
       readonly status: 'synced';

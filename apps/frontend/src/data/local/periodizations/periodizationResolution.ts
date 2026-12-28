@@ -6,7 +6,7 @@ import type {
 
 const DAYS_PER_WEEK = 7;
 
-export function phaseLengthDays(phase: PeriodizationPhase): number {
+function phaseLengthDays(phase: PeriodizationPhase): number {
   const lastWeek = phase.workouts.reduce(
     (latest, workout) => Math.max(latest, workout.week),
     0,

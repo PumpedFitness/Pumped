@@ -22,7 +22,7 @@ import {
   type MetricValues,
 } from '../metrics';
 
-export type DailyRow = {
+type DailyRow = {
   readonly date: CivilDate;
   readonly value: number;
 };
@@ -39,7 +39,7 @@ export type DailyRow = {
  * Käme je eine Größe dazu, die echt null werden kann (eine *Abweichung* statt
  * eines Absolutwerts), gehört sie hier ausgenommen.
  */
-export function admissible(value: number): boolean {
+function admissible(value: number): boolean {
   return Number.isFinite(value) && value > 0;
 }
 
@@ -209,37 +209,6 @@ export function spanInDays(values: MetricValues): number {
   if (values.size === 0) return 0;
   const dates = [...values.keys()];
   return daysBetween(Math.min(...dates), Math.max(...dates)) + 1;
-}
-
-export type SeriesSummary = {
-  readonly mean: number;
-  readonly sd: number;
-  readonly minimum: number;
-  readonly maximum: number;
-  readonly count: number;
-};
-
-/**
- * Mitte und Streuung **der gezeichneten Reihe**.
- *
- * Bewusst etwas anderes als die Baseline: Dort ist der Stichtag ausgeschlossen,
- * weil der aktuelle Wert seine eigene Referenz nicht mitbestimmen soll. Hier
- * ist er enthalten — es geht um die Verteilung, in der der Wert liegt, nicht um
- * die Referenz, gegen die er bewertet wird.
- */
-export function seriesSummary(values: readonly number[]): SeriesSummary | null {
-  if (values.length < 2) return null;
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const variance =
-    values.reduce((sum, value) => sum + (value - mean) * (value - mean), 0) /
-    (values.length - 1);
-  return {
-    mean,
-    sd: Math.sqrt(variance),
-    minimum: Math.min(...values),
-    maximum: Math.max(...values),
-    count: values.length,
-  };
 }
 
 // MARK: - Zusammenhänge

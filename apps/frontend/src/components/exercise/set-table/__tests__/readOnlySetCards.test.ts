@@ -51,8 +51,10 @@ it('converts both weights and differences to pounds', () => {
     weightUnit: 'lbs',
   });
   expect(first.previousSummary).toBe('165.35 lbs × 8');
-  expect(first.fields[0]).toMatchObject({
-    previousValue: expect.closeTo(165.35, 2),
+  const field = first.fields[0];
+  if (!('previousValue' in field)) throw new Error('Expected previous weight');
+  expect(field.previousValue).toBeCloseTo(165.35, 2);
+  expect(field).toMatchObject({
     comparisonHint: { label: '+11.02 lbs' },
   });
 });

@@ -1,7 +1,6 @@
 import type {
   Permission,
   ReadRecordsResult,
-  RecordResult,
   RecordType,
 } from 'react-native-health-connect';
 
@@ -56,7 +55,7 @@ function fakeClient(options: {
     'RestingHeartRate',
   ];
   const permissions = (types: RecordType[]): Permission[] =>
-    types.map(recordType => ({ accessType: 'read', recordType } as Permission));
+    types.map(recordType => ({ accessType: 'read', recordType }));
 
   return {
     getSdkStatus: () => Promise.resolve(options.sdkStatus ?? SDK_AVAILABLE),
@@ -303,7 +302,7 @@ describe('createHealthConnectSource', () => {
                 time: iso(NIGHT_END),
                 beatsPerMinute: 52,
                 zoneOffset: { id: '+02:00', totalSeconds: OFFSET },
-              } as RecordResult<'RestingHeartRate'>,
+              },
             ],
           ],
         },

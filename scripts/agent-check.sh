@@ -11,7 +11,7 @@ git diff --cached --check
 
 case "${1:-}" in
   "")
-    echo "Finish checks passed (format, lint, typecheck, unit tests, diff check)."
+    echo "Finish checks passed (format, lint, typecheck, Knip, architecture, unit tests, diff check)."
     echo "Run 'bun run check:finish -- ios|android' to include Maestro."
     ;;
   ios)

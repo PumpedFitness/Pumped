@@ -31,7 +31,7 @@ export function startOfWeek(dayIndex: number): number {
 }
 
 // The rotation offset a schedule maps a given local day onto.
-export function dayOffsetForDay(schedule: Schedule, dayIndex: number): number {
+function dayOffsetForDay(schedule: Schedule, dayIndex: number): number {
   if (schedule.recurrenceType === 'CYCLE') {
     return mod(dayIndex - schedule.anchorDay, schedule.periodLength);
   }

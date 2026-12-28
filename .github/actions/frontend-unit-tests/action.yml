@@ -7,10 +7,9 @@ runs:
     - name: Setup app
       uses: ./.github/actions/setup-app
       with:
-        working-directory: apps/frontend
+        working-directory: .
 
     - name: Jest
       shell: bash
       working-directory: apps/frontend
-      # `test` is `jest --passWithNoTests`, so this is green until tests are added.
       run: bun run test

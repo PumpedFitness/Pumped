@@ -43,12 +43,6 @@ export function formatCompactHours(value: number): string {
   return value.toFixed(1);
 }
 
-/** „+14 m" / „−6 m" — mit typografischem Minus. */
-export function formatSignedMinutes(value: number): string {
-  const rounded = Math.round(value);
-  return rounded < 0 ? `−${Math.abs(rounded)} m` : `+${rounded} m`;
-}
-
 /** „+1.35σ" — die Abweichung von der eigenen Mitte, kein Prozentwert. */
 export function formatSigma(z: number | null): string {
   if (z === null) return '—';
@@ -65,18 +59,6 @@ export function formatChartDate(date: number, locale: string): string {
     month: 'short',
     timeZone: 'UTC',
   });
-}
-
-/** Tageszeit-Anrede. Die Grenzen folgen dem Sprachgefühl, nicht der Astronomie. */
-export function greetingKey(
-  hour: number,
-):
-  | 'health.greeting.morning'
-  | 'health.greeting.afternoon'
-  | 'health.greeting.evening' {
-  if (hour < 12) return 'health.greeting.morning';
-  if (hour < 18) return 'health.greeting.afternoon';
-  return 'health.greeting.evening';
 }
 
 /**

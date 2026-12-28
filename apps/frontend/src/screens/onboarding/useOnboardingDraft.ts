@@ -6,7 +6,7 @@ import { randomUUID } from 'expo-crypto';
 import { useAuthStore } from '@/stores/authStore';
 import { useTourStore } from '@/stores/tourStore';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import type { Gender, WeightUnit } from '@/data/local/schema/userProfile';
+import type { WeightUnit } from '@/data/local/schema/userProfile';
 import {
   bodyWeightEntries,
   bodyFatEntries,
@@ -28,10 +28,10 @@ function buildProfileData(
   weightUnit: string,
 ): Record<string, unknown> {
   const profileData: Record<string, unknown> = {
-    weightUnit: weightUnit as WeightUnit,
+    weightUnit: weightUnit,
   };
   if (fields.name) profileData.name = fields.name.trim();
-  if (fields.gender) profileData.gender = fields.gender as Gender;
+  if (fields.gender) profileData.gender = fields.gender;
   if (fields.age) {
     const age = parseInt(fields.age, 10);
     if (!isNaN(age) && age > 0) {

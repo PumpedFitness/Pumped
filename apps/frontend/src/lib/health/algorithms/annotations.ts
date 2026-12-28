@@ -17,7 +17,7 @@ export type AnnotationType = (typeof ANNOTATION_TYPES)[number];
  * HRV oder Ruhepuls. Acht Wochen davon auszuschließen drückte die Historie
  * unter die Mindestmenge, ohne ein Störsignal zu entfernen.
  */
-export const ANNOTATION_DISTORTS_BASELINE: Record<AnnotationType, boolean> = {
+const ANNOTATION_DISTORTS_BASELINE: Record<AnnotationType, boolean> = {
   sick: true,
   alcohol: true,
   travel: true,
@@ -57,7 +57,7 @@ export type Annotation = {
  * Metrik fällt unter die Mindestmenge. Die UI soll offene Annotationen sichtbar
  * halten und zum Abschließen auffordern; das hier ist die Absicherung.
  */
-export const OPEN_ANNOTATION_MAX_DAYS = 14;
+const OPEN_ANNOTATION_MAX_DAYS = 14;
 
 /** Erster und letzter abgedeckter Tag, gerechnet in der Entstehungszone. */
 export type AnnotationSpan = {
@@ -90,10 +90,7 @@ export function annotationSpan(annotation: Annotation): AnnotationSpan {
 }
 
 /** Ob die Annotation diesen Tag abdeckt, gerechnet in ihrer Entstehungszone. */
-export function annotationCovers(
-  annotation: Annotation,
-  date: CivilDate,
-): boolean {
+function annotationCovers(annotation: Annotation, date: CivilDate): boolean {
   const span = annotationSpan(annotation);
   return date >= span.from && date <= span.to;
 }

@@ -8,27 +8,16 @@ import {
 } from '@/data/local/workouts/sessions';
 import type { WorkoutTemplateExercise } from '@/types/workout';
 import { buildProgressionSuggestionResult } from './progressionSuggestionLogic';
+import type { ProgressionSuggestionResult } from './progressionSuggestionTypes';
 import { useSetTypeLibrary } from './useSetTypeLibrary';
 import { useUserProfile } from './useUserProfile';
-
-export const DEFAULT_WEIGHT_INCREMENT_KG = 2.5;
 
 type ProgressionSuggestionParams = {
   exerciseId: string;
   templateExercise: WorkoutTemplateExercise;
 };
 
-import type {
-  ProgressionFieldSuggestion,
-  ProgressionSuggestedSet,
-  ProgressionSuggestionResult,
-} from './progressionSuggestionTypes';
-
-export type {
-  ProgressionFieldSuggestion,
-  ProgressionSuggestedSet,
-  ProgressionSuggestionResult,
-};
+export type { ProgressionSuggestionResult };
 
 /**
  * Suggestions for several exercises at once.

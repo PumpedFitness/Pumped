@@ -42,22 +42,6 @@ export function resolveModel(settings: EstimatorSettings): ModelDefinition {
   };
 }
 
-/** Gewichte des aktiven Modells, auf 1.0 normalisiert — nur für die Anzeige. */
-export function activeWeights(settings: EstimatorSettings): MetricWeights {
-  const raw = resolveModel(settings).weights ?? {};
-  const total = Object.values(raw).reduce<number>(
-    (sum, weight) => sum + (weight ?? 0),
-    0,
-  );
-  if (total <= 0) return raw;
-
-  const normalised: Partial<Record<Metric, number>> = {};
-  for (const [metric, weight] of Object.entries(raw) as [Metric, number][]) {
-    normalised[metric] = weight / total;
-  }
-  return normalised;
-}
-
 /**
  * Ein Gewicht zu ziehen schaltet auf Custom — sonst veränderte man ein
  * vordefiniertes Modell, und es hieße weiter wie vorher.

@@ -9,7 +9,7 @@ const REST_PICKER_VALUES = Array.from(
   (_, index) => (index + 1) * 15,
 );
 
-export function formatRestDuration(t: TFunction, seconds: number): string {
+function formatRestDuration(t: TFunction, seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   const remainder = seconds % 60;
   return minutes > 0

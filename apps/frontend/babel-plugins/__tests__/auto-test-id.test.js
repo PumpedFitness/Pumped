@@ -17,7 +17,7 @@ function transform(code) {
     babelrc: false,
     configFile: false,
     plugins: [
-      ['@babel/plugin-syntax-jsx'],
+      require.resolve('@babel/plugin-syntax-jsx'),
       [autoTestId, PLUGIN_OPTIONS],
     ],
   });

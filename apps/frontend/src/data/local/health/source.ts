@@ -16,9 +16,7 @@ import {
 } from './googleClientId';
 import { healthRawLayerStore } from './rawStore';
 
-export { GOOGLE_HEALTH_CLIENT_ID };
-
-export const googleHealth = googleHealthConfig({
+const googleHealth = googleHealthConfig({
   clientId: GOOGLE_HEALTH_CLIENT_ID,
   redirectScheme:
     Platform.OS === 'ios'
@@ -32,8 +30,6 @@ const REGISTERED_SCHEMES: readonly string[] =
     ? [reversedClientIdScheme(GOOGLE_HEALTH_CLIENT_ID)]
     : ['pumped', ANDROID_REDIRECT_SCHEME];
 
-let schemeProblem: string | null = null;
-
 const storage = createMMKV({ id: 'health-storage' });
 
 const sourceStorage = {
@@ -41,11 +37,10 @@ const sourceStorage = {
   setString: (key: string, value: string) => storage.set(key, value),
 };
 
-export const googleHealthSource = createGoogleHealthSource({
+const googleHealthSource = createGoogleHealthSource({
   config: googleHealth,
   registeredSchemes: REGISTERED_SCHEMES,
   onConfigurationProblem: message => {
-    schemeProblem = message;
     if (__DEV__) console.warn(`[health] ${message}`);
   },
 });
@@ -55,7 +50,7 @@ export const googleHealthSource = createGoogleHealthSource({
  * erklärt sich als „nicht verfügbar", statt plattformabhängig zu verschwinden.
  * Eine Zeile mit Begründung ist besser als eine fehlende Zeile.
  */
-export const healthConnectSource = createHealthConnectSource({
+const healthConnectSource = createHealthConnectSource({
   client: resolveHealthConnectClient(),
   storage: sourceStorage,
 });
@@ -78,8 +73,4 @@ export const healthSources = new SourceRegistry({
  */
 export function validateHealthSources(): void {
   healthSources.validateConfiguration();
-}
-
-export function healthSourceSchemeProblem(): string | null {
-  return schemeProblem;
 }

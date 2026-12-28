@@ -16,7 +16,6 @@ import {
   eq,
   type SQL,
   type InferSelectModel,
-  type InferInsertModel,
   getTableColumns,
 } from 'drizzle-orm';
 import type { SQLiteTable, SQLiteColumn } from 'drizzle-orm/sqlite-core';
@@ -36,9 +35,9 @@ type Repository<T extends SQLiteTable> = {
   /** Lookup a single row by primary key. */
   getById: (id: string) => InferSelectModel<T> | null;
   /** Insert a row. Re-renders every component reading this table. */
-  create: (values: InferInsertModel<T>) => void;
+  create: (values: T['$inferInsert']) => void;
   /** Update a row by primary key. Re-renders every reader. */
-  update: (id: string, values: Partial<InferInsertModel<T>>) => void;
+  update: (id: string, values: Partial<T['$inferInsert']>) => void;
   /** Delete a row by primary key. Re-renders every reader. */
   deleteById: (id: string) => void;
   /** Notify all readers of this table (e.g. after external writes). */
@@ -48,9 +47,9 @@ type Repository<T extends SQLiteTable> = {
 };
 
 function findPrimaryKey(table: SQLiteTable): SQLiteColumn {
-  const columns = getTableColumns(table);
+  const columns: Record<string, SQLiteColumn> = getTableColumns(table);
   for (const col of Object.values(columns)) {
-    if ((col as any).primary) return col;
+    if (col.primary) return col;
   }
   throw new Error(`No primary key found on table`);
 }
@@ -62,7 +61,7 @@ export function useRepository<T extends SQLiteTable>(table: T): Repository<T> {
   return useMemo(
     () => ({
       query: (options?: QueryOptions): InferSelectModel<T>[] => {
-        let q = db.select().from(table) as any;
+        let q = db.select().from(table).$dynamic();
         if (options?.where) q = q.where(options.where);
         if (options?.orderBy) {
           const ob = Array.isArray(options.orderBy)
@@ -70,35 +69,24 @@ export function useRepository<T extends SQLiteTable>(table: T): Repository<T> {
             : [options.orderBy];
           q = q.orderBy(...ob);
         }
-        if (options?.limit) q = q.limit(options.limit);
+        if (options?.limit != null) q = q.limit(options.limit);
         if (options?.offset) q = q.offset(options.offset);
         return q.all();
       },
       getById: (id: string): InferSelectModel<T> | null => {
-        const row = db
-          .select()
-          .from(table)
-          .where(eq(pk, id as any))
-          .get();
+        const row = db.select().from(table).where(eq(pk, id)).get();
         return (row as InferSelectModel<T>) ?? null;
       },
-      create: (values: InferInsertModel<T>): void => {
-        db.insert(table)
-          .values(values as any)
-          .run();
+      create: (values: T['$inferInsert']): void => {
+        db.insert(table).values(values).run();
         notifyTableChanged(table);
       },
-      update: (id: string, values: Partial<InferInsertModel<T>>): void => {
-        db.update(table)
-          .set(values as any)
-          .where(eq(pk, id as any))
-          .run();
+      update: (id: string, values: Partial<T['$inferInsert']>): void => {
+        db.update(table).set(values).where(eq(pk, id)).run();
         notifyTableChanged(table);
       },
       deleteById: (id: string): void => {
-        db.delete(table)
-          .where(eq(pk, id as any))
-          .run();
+        db.delete(table).where(eq(pk, id)).run();
         notifyTableChanged(table);
       },
       refresh: () => notifyTableChanged(table),

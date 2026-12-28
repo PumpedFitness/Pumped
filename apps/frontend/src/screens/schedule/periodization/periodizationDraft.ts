@@ -25,7 +25,7 @@ export function newPeriodization(): PeriodizationDraft {
   };
 }
 
-export function nextWorkoutDate(
+function nextWorkoutDate(
   phase: PeriodizationPhase,
 ): Pick<PeriodizationWorkout, 'week' | 'weekday'> {
   const previous = phase.workouts.at(-1);

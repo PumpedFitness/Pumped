@@ -5,9 +5,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import { useTranslation } from 'react-i18next';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { NativeBottomTabScreenProps } from '@react-navigation/bottom-tabs/unstable';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScreenHeader } from '@pumped/ui/clay/ScreenHeader';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { AppShell } from '@/components/layout/AppShell';
@@ -15,15 +14,11 @@ import { TabBarInsetSpacer } from '@/components/layout/TabBarInsetSpacer';
 import { SearchInput } from '@pumped/ui/forms/SearchInput';
 import { WorkoutHistoryList } from './components/WorkoutHistoryList';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
-import type { MainTabParamList } from '@/navigation/mainTabsShared';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 
-type HistoryScreenProps = CompositeScreenProps<
-  NativeBottomTabScreenProps<MainTabParamList, 'History'>,
-  NativeStackScreenProps<RootStackParamList>
->;
-
-export function HistoryScreen({ navigation }: HistoryScreenProps) {
+export function HistoryScreen() {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const { workouts, deleteWorkout } = useWorkoutHistory();

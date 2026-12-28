@@ -17,7 +17,7 @@ import {
   type OverlaySide,
 } from '@/stores/currentWorkoutOverlayStore';
 
-export const COLLAPSED_WIDTH = 76;
+const COLLAPSED_WIDTH = 76;
 export const MAX_CARD_WIDTH = 354;
 export const CARD_HEIGHT = 126;
 

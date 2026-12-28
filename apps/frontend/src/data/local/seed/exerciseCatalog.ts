@@ -2,7 +2,7 @@ import { eq, type InferInsertModel } from 'drizzle-orm';
 import {
   BODY_HIGHLIGHTER_MUSCLE_GROUPS,
   type MuscleGroupBodyPartKey,
-} from '@/components/body';
+} from '@/lib/muscleGroups';
 import type { db } from '@/data/local/database';
 import { exercises, exerciseTypes, muscleGroups } from '@/data/local/schema';
 import { EXERCISE_IDS, EXERCISE_TYPE_IDS, MUSCLE_GROUP_IDS } from './ids';

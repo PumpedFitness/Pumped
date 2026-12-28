@@ -22,15 +22,11 @@
     "frontend:prepare": "bun --cwd=apps/frontend run dev:prepare",
     "frontend:setup:ios": "bun --cwd=apps/frontend run setup:ios",
     "frontend:setup:android": "bun --cwd=apps/frontend run setup:android",
-    "backend": "docker compose -f apps/backend/docker-compose.dev.yml up -d && ./apps/backend/gradlew -p apps/backend bootRun",
-    "backend:build": "./apps/backend/gradlew -p apps/backend build",
-    "backend:test": "./apps/backend/gradlew -p apps/backend test",
-    "backend:restart": "lsof -ti :8080 | xargs kill -9 2>/dev/null; docker compose -f apps/backend/docker-compose.dev.yml up -d && ./apps/backend/gradlew -p apps/backend bootRun",
-    "services:up": "docker compose -f apps/backend/docker-compose.dev.yml up -d",
-    "services:down": "docker compose -f apps/backend/docker-compose.dev.yml down",
-    "services:logs": "docker compose -f apps/backend/docker-compose.dev.yml logs -f",
-    "install:all": "bun install",
-    "check:verify": "bun run frontend:format:check && bun run frontend:lint && bun run frontend:typecheck",
+    "ui:lint": "bun --cwd=packages/ui run lint",
+    "ui:typecheck": "bun --cwd=packages/ui run typecheck",
+    "check:unused": "knip",
+    "check:architecture": "depcruise --config .dependency-cruiser.cjs apps/frontend/src apps/frontend/App.tsx packages/ui",
+    "check:verify": "bun run frontend:format:check && bun run frontend:lint && bun run frontend:typecheck && bun run ui:lint && bun run ui:typecheck && bun run check:unused && bun run check:architecture && bun run check:source && bun run check:duplicates",
     "check:precommit": "bun run check:verify && bun run frontend:test",
     "check:finish": "bash scripts/agent-check.sh",
     "check:e2e:ios": "bun run frontend:e2e",
@@ -45,6 +41,13 @@
     "device:reset": "bash scripts/device.sh reset",
     "dev:ready": "bash scripts/device.sh ready",
     "e2e:flow": "bash scripts/e2e-flow.sh",
-    "e2e:smoke": "bash scripts/e2e-flow.sh"
+    "e2e:smoke": "bash scripts/e2e-flow.sh",
+    "check:source": "bun apps/frontend/scripts/check-source.ts",
+    "check:duplicates": "jscpd --min-lines 8 --min-tokens 70 --format typescript,tsx --reporters console,json --output .artifacts/duplicates --ignore \"**/__tests__/**,**/__fixtures__/**,**/drizzle/**,**/i18n/**,**/*.d.ts,**/assets/**,**/node_modules/**\" --baseline-from-ref \"${CHECK_BASE:-HEAD}\" --fail-on-new-clones=0 --fail-on-empty apps/frontend/src packages/ui apps/handover/src"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "jscpd": "^5.5.0",
+    "knip": "^6.59.0"
   }
 }

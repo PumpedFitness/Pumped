@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 import { Skeleton } from '@pumped/ui/clay/Skeleton';
-import { widgetRegistry } from '@/components/widgets/registry';
+import { widgetMeta } from '@/lib/widgets/definitions';
 import type { WidgetPlacement } from '@/types/widget';
 import { EMPTY_ROW_HEIGHT, GAP } from './gridConstants';
 import { buildGridGeometry, placementPoint } from './widgetGridGeometry';
@@ -16,7 +16,7 @@ type WidgetGridSkeletonProps = {
 };
 
 export function estimateWidgetHeight(placement: WidgetPlacement): number {
-  return widgetRegistry[placement.type].meta.estimatedHeight;
+  return widgetMeta[placement.type].estimatedHeight;
 }
 
 /**
@@ -33,7 +33,7 @@ export function estimateWidgetHeight(placement: WidgetPlacement): number {
  * so the blocks fall back to a plain full-width stack. That state lasts a single
  * frame; the alternative was the blank screen this replaces.
  */
-export function WidgetGridSkeleton({
+function WidgetGridSkeleton({
   layout,
   containerWidth,
   gap,

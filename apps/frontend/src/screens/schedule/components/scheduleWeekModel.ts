@@ -35,7 +35,7 @@ export type ScheduledTemplate = {
 // Mutually exclusive per-day states for the week strip. Precedence (highest
 // first): done > skipped > rest > missed > planned — a matching workout always
 // wins, and an explicit skip outranks the week simply having moved on.
-export type WeekDayStatus = 'rest' | 'planned' | 'done' | 'skipped' | 'missed';
+type WeekDayStatus = 'rest' | 'planned' | 'done' | 'skipped' | 'missed';
 
 export type WeekDay = {
   dayIndex: number;

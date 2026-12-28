@@ -22,7 +22,7 @@ export type IllnessPeriod = {
   readonly isOpen: boolean;
 };
 
-export type IllnessMonth = {
+type IllnessMonth = {
   /** 0 = Januar. */
   readonly month: number;
   readonly days: number;

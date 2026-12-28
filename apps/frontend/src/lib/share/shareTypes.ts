@@ -21,9 +21,9 @@ import type { HistoricalSetField, SetFieldValue } from '@/types/workout';
 import type { ExercisePrKind } from '@/hooks/useExerciseAnalytics';
 
 /** Bump when the payload shape changes incompatibly. */
-export const SHARE_FORMAT_VERSION = 1;
+const SHARE_FORMAT_VERSION = 1;
 
-export const SHARE_APP_ID = 'pumped';
+const SHARE_APP_ID = 'pumped';
 
 export type SharedExercise = {
   id: string;
@@ -63,7 +63,7 @@ export type SharedTemplateSet = {
   fieldValues: SetFieldValue[];
 };
 
-export type SharedTemplateExercise = {
+type SharedTemplateExercise = {
   exerciseId: string;
   typeId: string | null;
   color: WorkoutTemplateColor | null;
@@ -74,7 +74,7 @@ export type SharedTemplateExercise = {
   sets: SharedTemplateSet[];
 };
 
-export type SharedSuperset = {
+type SharedSuperset = {
   id: string;
   restSeconds: number | null;
   transitionRestSeconds: number | null;
@@ -141,7 +141,7 @@ export type SharePayload =
   | { kind: 'exercise'; exercise: SharedExercise }
   | { kind: 'achievement'; achievement: SharedAchievement };
 
-export type ShareKind = SharePayload['kind'];
+type ShareKind = SharePayload['kind'];
 
 export type ShareEnvelope = {
   app: typeof SHARE_APP_ID;

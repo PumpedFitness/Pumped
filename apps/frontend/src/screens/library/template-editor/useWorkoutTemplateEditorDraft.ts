@@ -82,7 +82,7 @@ function createInitialDraft(
   };
 }
 
-export function createDraftExercise(exerciseId: string): DraftExercise {
+function createDraftExercise(exerciseId: string): DraftExercise {
   return {
     exerciseId,
     typeId: null,

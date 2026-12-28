@@ -151,7 +151,7 @@ describe('Krankheitsbilanz', () => {
           ),
         ];
       }),
-    ) as MetricSeries;
+    );
   }
 
   it('mittelt Rohwert und Abweichung über die Tage mit Messung', () => {

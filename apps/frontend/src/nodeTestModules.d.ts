@@ -20,3 +20,7 @@ declare module 'fs' {
 declare module 'path' {
   export function join(...segments: string[]): string;
 }
+
+declare module 'node:process' {
+  export function cwd(): string;
+}

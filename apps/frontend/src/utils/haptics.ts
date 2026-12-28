@@ -21,7 +21,3 @@ export function hapticImpact(
 ) {
   fire(() => Haptics.impactAsync(style));
 }
-
-export function hapticSelection() {
-  fire(() => Haptics.selectionAsync());
-}

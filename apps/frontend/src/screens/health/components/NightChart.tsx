@@ -32,13 +32,6 @@ type NightChartProps = {
   formatHour: (epochSeconds: number) => string;
 };
 
-export const HYPNOGRAM_LANES: readonly SleepStage[] = [
-  'awake',
-  'rem',
-  'core',
-  'deep',
-];
-
 /**
  * Eigene Töne für die Schlafphasen, außerhalb der Markenpalette.
  *

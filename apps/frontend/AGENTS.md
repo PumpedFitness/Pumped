@@ -8,7 +8,7 @@
 - Drizzle ORM + expo-sqlite (local-first persistence)
 - i18next + react-i18next (en + de, fully integrated — see i18n)
 - Zustand (auth/session via MMKV; in-progress-workout draft in memory)
-- React Navigation (native-stack + material-top-tabs)
+- React Navigation (native-stack + bottom-tabs)
 - Reanimated + Gesture Handler
 
 
@@ -177,7 +177,7 @@ the app.
   data-driven/computed values, and the RN shadow token objects
   (`shadows.*` from `theme/tokens.ts`).
 - Third-party components without className: use the wrappers from `@pumped/ui`
-  (`AnimatedView`, `StyledWebView`) or add one to `packages/ui/uniwind.ts`.
+  (`AnimatedView`) or add one to `packages/ui/uniwind.ts`.
 - Exact values over near-miss scale classes: `text-[15px]`, `rounded-[18px]`,
   `gap-[13px]`. Don't use `t-*` typography utilities as approximations (they
   set weight/tracking/line-height). Don't use `/NN` opacity modifiers on theme
@@ -245,7 +245,7 @@ It's idempotent and conservative:
 
 The allowlisted primitives forward `testID` to their root native element, so the
 derived id reaches the rendered tree. Proof/spec lives in
-`babel-plugins/__tests__/auto-test-id.test.js` (and `scripts/check-auto-test-id.js`).
+`babel-plugins/__tests__/auto-test-id.test.js`.
 
 ## Commands (from `apps/frontend/`)
 

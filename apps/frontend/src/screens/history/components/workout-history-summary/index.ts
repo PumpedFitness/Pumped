@@ -1,1 +1,0 @@
-export { WorkoutHistorySummary } from './WorkoutHistorySummary';

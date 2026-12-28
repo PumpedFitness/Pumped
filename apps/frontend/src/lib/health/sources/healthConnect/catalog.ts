@@ -41,7 +41,7 @@ export function recordsFor(metric: MetricId): readonly RecordType[] {
 /** Jeder Satztyp, den diese Quelle je liest — die Liste für den Consent. */
 export const READ_PERMISSIONS: readonly Permission[] = [
   ...new Set(Object.values(RECORDS_BY_METRIC).flat()),
-].map(recordType => ({ accessType: 'read', recordType } as Permission));
+].map(recordType => ({ accessType: 'read', recordType }));
 
 /**
  * Ob für diese Metrik **alles** vorliegt, was sie braucht.

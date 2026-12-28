@@ -3,7 +3,7 @@
 // stays accurate across re-renders and app backgrounding.
 
 /** Hard ceiling so repeated +15 taps can't overflow the ring. */
-export const REST_MAX_MS = 60 * 60 * 1000;
+const REST_MAX_MS = 60 * 60 * 1000;
 
 /** The −15s / +15s adjustment step. */
 export const REST_STEP_SECONDS = 15;

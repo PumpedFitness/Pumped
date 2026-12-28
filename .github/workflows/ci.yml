@@ -49,6 +49,10 @@ jobs:
           filters: |
             frontend:
               - 'apps/frontend/**'
+              - 'packages/ui/**'
+              - 'bun.lock'
+              - 'knip.json'
+              - '.dependency-cruiser.cjs'
               - 'scripts/**'
               - 'package.json'
               - '.github/actions/**'
@@ -61,13 +65,17 @@ jobs:
 
   # ─── 2. Frontend verify + unit tests (PRs stop here) ──────────────────────
   frontend_verify:
-    name: Frontend · verify (lint · tsc)
+    name: Verify · lint, types, dependencies and architecture
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.handover == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/frontend-verify
+        env:
+          CHECK_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD' }}
 
   frontend_test:
     name: Frontend · unit tests
@@ -120,7 +128,7 @@ jobs:
 
   # ─── 5. Handover worker (test always; deploy on main when e2e is green) ───
   test_handover:
-    name: Handover · typecheck
+    name: Handover · typecheck and tests
     needs: changes
     if: needs.changes.outputs.handover == 'true'
     runs-on: ubuntu-latest
@@ -131,10 +139,12 @@ jobs:
           working-directory: apps/handover
       - run: bun run typecheck
         working-directory: apps/handover
+      - run: bun run test --run
+        working-directory: apps/handover
 
   deploy_handover:
     name: Handover · deploy
-    needs: [changes, test_handover, frontend_e2e_ios, frontend_e2e_android]
+    needs: [changes, frontend_verify, test_handover, frontend_e2e_ios, frontend_e2e_android]
     # Deploy on main when the worker changed and its tests passed, provided the
     # frontend e2e suites passed or didn't need to run (frontend unchanged).
     if: >-
@@ -142,6 +152,7 @@ jobs:
       github.event_name != 'pull_request' &&
       github.ref == 'refs/heads/main' &&
       needs.changes.outputs.handover == 'true' &&
+      needs.frontend_verify.result == 'success' &&
       needs.test_handover.result == 'success' &&
       (needs.frontend_e2e_ios.result == 'success' || needs.frontend_e2e_ios.result == 'skipped') &&
       (needs.frontend_e2e_android.result == 'success' || needs.frontend_e2e_android.result == 'skipped')

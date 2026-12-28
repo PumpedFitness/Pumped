@@ -159,10 +159,6 @@ export function zScore(stats: BaselineStats, value: number): number {
   return stats.spread > 0 ? (value - stats.center) / stats.spread : 0;
 }
 
-export function smallestWorthwhileChange(stats: BaselineStats): number {
-  return WORTHWHILE_Z * stats.spread;
-}
-
 // MARK: - Zusammenhang
 
 /**

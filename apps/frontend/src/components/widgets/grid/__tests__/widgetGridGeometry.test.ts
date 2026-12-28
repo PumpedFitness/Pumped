@@ -1,5 +1,8 @@
 import { buildGridGeometry, placementPoint } from '../widgetGridGeometry';
-import { packPlacements, targetColumnFromCenter } from '../widgetGridModel';
+import {
+  packPlacements,
+  targetColumnFromCenter,
+} from '@/lib/widgets/widgetGridModel';
 
 const layout = packPlacements([
   { id: 'actions', type: 'quickActions', colSpan: 3 },

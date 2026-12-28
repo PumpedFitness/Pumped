@@ -59,7 +59,7 @@ function parseCells(csv: string): string[][] {
   return rows;
 }
 
-export function normalizeHeader(header: string): string {
+function normalizeHeader(header: string): string {
   return header.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 

@@ -16,7 +16,7 @@ const STAGE_ORDER: readonly SleepStage[] = ['awake', 'rem', 'core', 'deep'];
 /** Aussagen über die ganze Nacht. Sie klammern die Phasen ein. */
 type WholeNightKey = 'duration' | 'efficiency';
 
-export type NightRowKey = WholeNightKey | SleepStage;
+type NightRowKey = WholeNightKey | SleepStage;
 
 export type NightRow = {
   readonly key: NightRowKey;

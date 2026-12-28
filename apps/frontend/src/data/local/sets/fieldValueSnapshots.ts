@@ -1,11 +1,8 @@
-import { asc } from 'drizzle-orm';
 import {
   BUILT_IN_SET_TYPE_FIELDS,
   builtInSetFieldId,
 } from '@/data/local/builtins';
-import { db } from '@/data/local/database';
 import type { WorkoutSetType } from '@/data/local/enums';
-import { setTypeFields } from '@/data/local/schema';
 import type { SetTypeFieldDef } from '@/types/setType';
 import type { HistoricalSetField, SetFieldValue } from '@/types/workout';
 
@@ -16,14 +13,6 @@ type ImportedSetScalars = {
 };
 
 type CsvScalarKey = keyof ImportedSetScalars;
-
-export function loadSetFields(): SetTypeFieldDef[] {
-  return db
-    .select()
-    .from(setTypeFields)
-    .orderBy(asc(setTypeFields.position))
-    .all();
-}
 
 const BUILT_IN_FIELDS_BY_ID: ReadonlyMap<string, SetTypeFieldDef> = new Map(
   BUILT_IN_SET_TYPE_FIELDS.map((field, position) => [

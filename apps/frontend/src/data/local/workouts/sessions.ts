@@ -14,16 +14,14 @@ import type {
   WorkoutSessionDetails,
 } from '@/types/workout';
 import { db } from '@/data/local/database';
-import {
-  loadSetFields,
-  snapshotFieldDefinitions,
-} from '@/data/local/sets/fieldValueSnapshots';
+import { snapshotFieldDefinitions } from '@/data/local/sets/fieldValueSnapshots';
+import { loadSetFields } from '@/data/local/sets/loadSetFields';
 import { notifyTableChanged } from '@/data/local/tableVersions';
 import { performedSets, workoutSessions } from '@/data/local/schema';
 import { LOCAL_USER_ID, requireText } from './validation';
 import { assertTemplateExists } from './templates';
 
-export type PerformedSetInput = {
+type PerformedSetInput = {
   id?: string;
   exerciseId: string;
   exercisePosition: number;

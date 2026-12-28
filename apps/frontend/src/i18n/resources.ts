@@ -102,7 +102,6 @@ export const resources = {
           sunday: 'Sunday',
           monday: 'Monday',
         },
-        homeMessageTone: 'Home-screen voice',
         restTimerFullscreen: {
           label: 'Full-screen rest timer',
           on: 'On',
@@ -531,36 +530,6 @@ export const resources = {
           evening: 'evening',
         },
         dayGreeting: '{{day}} {{timeOfDay}}',
-        greeting: "Let's move, {{name}}",
-        greetingNoName: "Let's move",
-        swapMessage: 'Show another message',
-        tonePickerDescription:
-          'Choose how your home-screen message talks to you.',
-        messageTones: {
-          supportive: 'Supportive',
-          tough: 'Tough love',
-          savage: 'Savage',
-        },
-        messages: {
-          supportive: {
-            first: "Let's move",
-            second: 'You have got this',
-            third: 'Make yourself proud',
-            fourth: 'Stronger every session',
-          },
-          tough: {
-            first: 'No excuses today',
-            second: 'Show up. Do the work.',
-            third: 'Comfort can wait',
-            fourth: 'Earn your rest',
-          },
-          savage: {
-            first: 'Your excuses are weak',
-            second: 'Still thinking about it?',
-            third: 'That weight will not lift itself',
-            fourth: 'Prove you are not all talk',
-          },
-        },
         restTimerMockups: {
           title: 'Rest timer topbar mockups',
           count: '5 options',
@@ -1577,36 +1546,6 @@ export const resources = {
           deleteTitle: 'Delete {{name}}?',
           deleteBody: 'This permanently removes the workout from your history.',
         },
-        summary: {
-          pageA11y: 'Show summary {{page}} of {{total}}',
-          calendar: {
-            eyebrow: 'Calendar',
-            emptyDescription: 'Your training activity will appear here.',
-            activeDays_one: '{{count}} active day in {{month}}',
-            activeDays_other: '{{count}} active days in {{month}}',
-            legendWorkout: 'Workout',
-          },
-          volume: {
-            eyebrow: 'Volume trend',
-            description_one:
-              'Lifted across the last 7 days on {{count}} active day.',
-            description_other:
-              'Lifted across the last 7 days on {{count}} active days.',
-            dailyAverage: 'Daily average',
-          },
-          focus: {
-            eyebrow: 'Training focus',
-            emptyTitle: 'Build your pattern',
-            description: 'Your most-trained muscle group in {{month}}.',
-            emptyDescription:
-              'Complete workouts to reveal your training balance.',
-            emptyChart:
-              'Muscle-group distribution will appear after your first completed workout this month.',
-            statSets: 'sets',
-            statExercises: 'exercises',
-            statAvgMin: 'avg. min',
-          },
-        },
       },
       workoutComplete: {
         title: 'Workout complete',
@@ -1898,7 +1837,6 @@ export const resources = {
           sunday: 'Sonntag',
           monday: 'Montag',
         },
-        homeMessageTone: 'Stimme auf dem Home-Screen',
         restTimerFullscreen: {
           label: 'Pausen-Timer im Vollbild',
           on: 'An',
@@ -2311,36 +2249,6 @@ export const resources = {
           evening: 'abend',
         },
         dayGreeting: '{{day}}{{timeOfDay}}',
-        greeting: "Auf geht's, {{name}}",
-        greetingNoName: "Auf geht's",
-        swapMessage: 'Andere Nachricht anzeigen',
-        tonePickerDescription:
-          'Wähle, wie die Nachricht auf deinem Home-Screen mit dir spricht.',
-        messageTones: {
-          supportive: 'Motivierend',
-          tough: 'Streng',
-          savage: 'Gnadenlos',
-        },
-        messages: {
-          supportive: {
-            first: "Auf geht's",
-            second: 'Du packst das',
-            third: 'Mach dich stolz',
-            fourth: 'Mit jedem Training stärker',
-          },
-          tough: {
-            first: 'Heute gibt es keine Ausreden',
-            second: 'Antreten. Durchziehen.',
-            third: 'Komfort kann warten',
-            fourth: 'Verdien dir deine Pause',
-          },
-          savage: {
-            first: 'Deine Ausreden sind schwach',
-            second: 'Denkst du immer noch nach?',
-            third: 'Das Gewicht hebt sich nicht selbst',
-            fourth: 'Zeig, dass du nicht nur redest',
-          },
-        },
         restTimerMockups: {
           title: 'Pausentimer-Topbar-Mockups',
           count: '5 Optionen',
@@ -3378,36 +3286,6 @@ export const resources = {
           deleteTitle: '{{name}} löschen?',
           deleteBody:
             'Dadurch wird das Workout dauerhaft aus deinem Verlauf entfernt.',
-        },
-        summary: {
-          pageA11y: 'Zusammenfassung {{page}} von {{total}} anzeigen',
-          calendar: {
-            eyebrow: 'Kalender',
-            emptyDescription: 'Deine Trainingsaktivität erscheint hier.',
-            activeDays_one: '{{count}} aktiver Tag im {{month}}',
-            activeDays_other: '{{count}} aktive Tage im {{month}}',
-            legendWorkout: 'Workout',
-          },
-          volume: {
-            eyebrow: 'Volumentrend',
-            description_one:
-              'In den letzten 7 Tagen an {{count}} aktiven Tag bewegt.',
-            description_other:
-              'In den letzten 7 Tagen an {{count}} aktiven Tagen bewegt.',
-            dailyAverage: 'Tagesdurchschnitt',
-          },
-          focus: {
-            eyebrow: 'Trainingsfokus',
-            emptyTitle: 'Baue deine Routine auf',
-            description: 'Deine meisttrainierte Muskelgruppe im {{month}}.',
-            emptyDescription:
-              'Schließe Workouts ab, um deine Trainingsbalance zu sehen.',
-            emptyChart:
-              'Die Verteilung der Muskelgruppen erscheint nach deinem ersten abgeschlossenen Workout in diesem Monat.',
-            statSets: 'Sätze',
-            statExercises: 'Übungen',
-            statAvgMin: 'Ø Min.',
-          },
         },
       },
       workoutComplete: {

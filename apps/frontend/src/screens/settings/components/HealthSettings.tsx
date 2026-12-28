@@ -12,7 +12,7 @@ import {
   type HealthSourceEntry,
 } from '@/hooks/useHealthConnection';
 import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
-import { MODEL_IDS, type ModelId } from '@/lib/health/algorithms/models';
+import { MODEL_IDS } from '@/lib/health/algorithms/models';
 import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
 import { IndexRowChevron } from './IndexRowChevron';
 
@@ -48,7 +48,7 @@ function ModelSetting() {
         value={modelId}
         options={options}
         onClose={() => setSheetOpen(false)}
-        onChange={value => setModelId(value as ModelId)}
+        onChange={value => setModelId(value)}
       />
     </>
   );

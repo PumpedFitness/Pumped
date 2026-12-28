@@ -4,7 +4,6 @@ import {
   METRIC_ORDER,
   type Metric,
   type MetricSeries,
-  type MetricValues,
 } from '../metrics';
 import { isAnnotatedAway, type Annotation } from './annotations';
 import {
@@ -24,12 +23,7 @@ import { DEFAULT_PARAMS, type EstimatorParams } from './params';
  * kurze Nacht, wenn das Kind wach war, und sie mitzuzählen machte aus jedem
  * Wochenende einen Krankheitsverdacht.
  */
-export const ILLNESS_METRICS: readonly Metric[] = [
-  'hrv',
-  'rhr',
-  'resp',
-  'temp',
-];
+const ILLNESS_METRICS: readonly Metric[] = ['hrv', 'rhr', 'resp', 'temp'];
 
 /**
  * Parameter der Erkennung.
@@ -82,10 +76,10 @@ const SPAN_GAP_DAYS = 1;
  * zurückliegt, kann der Nutzer nicht mehr zuverlässig zuordnen, und eine
  * Rückfrage dazu ist keine Hilfe mehr, sondern eine Quizfrage.
  */
-export const DETECTION_WINDOW_DAYS = 14;
+const DETECTION_WINDOW_DAYS = 14;
 
 /** Eine Größe, die an diesem Zeitraum auffällig war. */
-export type IllnessMarker = {
+type IllnessMarker = {
   readonly metric: Metric;
   /**
    * Gerichtete Abweichung, gemittelt über die auffälligen Tage. Negativ heißt
@@ -181,8 +175,6 @@ export const ILLNESS_REVIEW_GROUPS = [
   { key: 'sleep', metrics: ['sleepScore', 'sleep', 'deep'] as const },
 ] as const;
 
-export type IllnessReviewGroup = (typeof ILLNESS_REVIEW_GROUPS)[number]['key'];
-
 // Von hier weiter exportiert: Die Anzeige muss sagen können, wie viele Tage
 // noch fehlen, und soll dafür nicht die eigene Zahl 14 danebenstellen.
 export { MINIMUM_SAMPLES };
@@ -234,9 +226,7 @@ export function summariseIllness(input: {
   readonly referenceDate: CivilDate;
 }): IllnessMetricRow[] {
   return METRIC_ORDER.map(metric => {
-    const values =
-      (input.series.get(metric) as MetricValues | undefined) ??
-      new Map<CivilDate, number>();
+    const values = input.series.get(metric) ?? new Map<CivilDate, number>();
     const stats = baselineStats(
       values,
       metric,
@@ -298,7 +288,7 @@ function judge(
     const stats = baselines.get(metric) ?? null;
     if (stats === null) continue;
 
-    const raw = (series.get(metric) as MetricValues | undefined)?.get(date);
+    const raw = series.get(metric)?.get(date);
     if (raw === undefined) continue;
 
     const value = transform(raw, metric, DETECTION_PARAMS);

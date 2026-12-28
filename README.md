@@ -8,7 +8,7 @@ An offline-first fitness tracking app built with React Native and Expo.
 - **TypeScript**
 - **SQLite** via expo-sqlite + **Drizzle ORM** for local persistence
 - **Zustand** for state management
-- **React Navigation** 7 (native stack + material top tabs)
+- **React Navigation** 7 (native stack + bottom tabs)
 - **Reanimated** 4 for animations
 - **TailwindCSS** + Uniwind for styling
 - **MMKV** for key-value storage
@@ -20,20 +20,20 @@ An offline-first fitness tracking app built with React Native and Expo.
 apps/
 ├── frontend/          # React Native app (iOS + Android) — the product
 │   └── src/
-│       ├── components/    # Shared UI (Clay design system)
+│       ├── components/    # Reusable app components
 │       ├── data/local/    # SQLite schema, migrations, data layer
 │       ├── hooks/         # Domain hooks
 │       ├── i18n/          # i18next setup + resources (en, de)
 │       ├── navigation/    # Stack + tab navigators
 │       ├── screens/       # Feature-grouped screens
-│       ├── stores/        # Zustand stores
-│       └── theme/         # Design tokens
+│       └── stores/        # Zustand stores
 └── handover/          # Cloudflare Worker — optional device sharing (see below)
+packages/ui/           # Clay components, forms, icons and theme tokens
 ```
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org) >= 22
+- [Node.js](https://nodejs.org) 22.12+ or 24 LTS
 - [Bun](https://bun.sh)
 - [Xcode](https://developer.apple.com/xcode/) (for iOS)
 - [Android Studio](https://developer.android.com/studio) (for Android)
@@ -43,7 +43,7 @@ apps/
 
 ```bash
 # 1. Install dependencies
-bun install:all
+bun run install:all
 
 # 2. iOS only — install pods (first time / after native dep changes)
 bun run frontend:setup:ios
@@ -64,11 +64,23 @@ the `frontend:*` prefix.
 
 ## Repository checks
 
-Run the same formatting, lint, and type checks as CI:
+Run the frontend and shared UI checks used by CI.
 
 ```bash
 bun run check:verify
 ```
+
+This runs frontend formatting, ESLint and TypeScript for both workspaces,
+and two repository checks.
+
+- `bun run check:unused` uses Knip to check unused files, exports, types and
+  dependencies across the frontend, shared UI and handover worker. It also
+  checks unresolved imports and undeclared packages. The worker entry point
+  exposes its API to Cloudflare. CocoaPods and Maestro Runner are external tools.
+- Type-aware ESLint rejects unsafe assignments, calls, arguments, member access,
+  returns and unnecessary assertions in the frontend and shared UI.
+- `bun run check:architecture` rejects new runtime cycles, production imports
+  of tests, and violations of the boundaries in [.dependency-cruiser.cjs](.dependency-cruiser.cjs).
 
 Before committing, include unit tests with `bun run check:precommit`. For an
 agent handoff, `bun run check:finish` also checks the Git diff. Pass `ios` or
@@ -119,8 +131,8 @@ Reports (HTML · JSON · JUnit · Allure) are written to `apps/frontend/reports/
 [`apps/frontend/.maestro/README.md`](apps/frontend/.maestro/README.md) for
 details and how to add flows.
 
-**CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint,
-typecheck and unit tests on every PR. The native builds and Maestro e2e suites
+**CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs verification and Jest
+for frontend, shared UI and tooling changes. Worker changes run verification, TypeScript and Vitest. The native builds and Maestro e2e suites
 (Android on `ubuntu-latest`, iOS on `macos-latest`) only run on pushes to
 `main` and on manual dispatch — to run them for a branch:
 `gh workflow run ci.yml --ref <branch> -f force_frontend=true`.

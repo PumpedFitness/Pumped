@@ -4,11 +4,20 @@ description: Install dependencies, then run the repository's shared verify check
 runs:
   using: composite
   steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+
     - name: Setup app
       uses: ./.github/actions/setup-app
       with:
-        working-directory: apps/frontend
+        working-directory: .
 
-    - name: Verify formatting, lint, and types
+    - name: Install worker dependencies for Knip
+      shell: bash
+      run: bun install --frozen-lockfile
+      working-directory: apps/handover
+
+    - name: Verify formatting, lint, types, unused files and dependency boundaries
       shell: bash
       run: bun run check:verify

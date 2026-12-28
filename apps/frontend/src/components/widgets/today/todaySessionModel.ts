@@ -29,7 +29,7 @@ export type TodayCardModel = {
 };
 
 /** "6 lifts · 18 sets · ~52 min · 6.4 t target" for the session line. */
-export function buildSessionMeta(t: TFunction, session: NextSession): string {
+function buildSessionMeta(t: TFunction, session: NextSession): string {
   const parts: string[] = [
     t('widgets.today.liftsCount', { count: session.exerciseCount }),
     t('widgets.today.setsCount', { count: session.setCount }),

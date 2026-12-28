@@ -37,12 +37,10 @@ if (fs.existsSync(vendorDir) && fs.existsSync(iosDir)) {
 // callback to a C function pointer. Keep Expo's nil setter for read-only hosts.
 if (process.platform === 'darwin') {
   const expo = require.resolve('expo/package.json');
-  const core = require.resolve('expo-modules-core/package.json', {
-    paths: [path.dirname(expo)],
-  });
-  const jsi = require.resolve('expo-modules-jsi/package.json', {
-    paths: [path.dirname(core)],
-  });
+  // Patch the JSI copy actually used by Expo, including nested installations.
+  const { createRequire } = require('node:module');
+  const core = createRequire(expo).resolve('expo-modules-core/package.json');
+  const jsi = createRequire(core).resolve('expo-modules-jsi/package.json');
   const runtime = path.join(
     path.dirname(jsi),
     'apple/Sources/ExpoModulesJSI/Runtime/JavaScriptRuntime.swift',

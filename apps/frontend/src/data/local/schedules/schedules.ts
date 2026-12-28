@@ -14,7 +14,7 @@ import {
 } from '@/data/local/workouts/validation';
 import { localDayIndex } from './scheduleResolution';
 
-export function getSchedule(scheduleId: string): Schedule | null {
+function getSchedule(scheduleId: string): Schedule | null {
   const row = db
     .select()
     .from(schedules)

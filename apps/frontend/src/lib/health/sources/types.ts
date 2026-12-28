@@ -17,7 +17,7 @@ export const SourceIds = {
 } as const;
 
 /** Was die Oberfläche über eine Quelle sagen darf, ohne sie zu kennen. */
-export type SourceDescriptor = {
+type SourceDescriptor = {
   readonly id: SourceId;
   readonly name: string;
   /** Eine Zeile für die Einstellungen: was diese Quelle liefert. */

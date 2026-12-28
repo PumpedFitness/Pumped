@@ -7,10 +7,8 @@ import { randomUUID } from 'expo-crypto';
 import { and, desc, eq, isNull, type InferSelectModel } from 'drizzle-orm';
 import { i18n } from '@/i18n';
 import type { WorkoutSetType } from '@/data/local/enums';
-import {
-  buildCsvSetFields,
-  loadSetFields,
-} from '@/data/local/sets/fieldValueSnapshots';
+import { buildCsvSetFields } from '@/data/local/sets/fieldValueSnapshots';
+import { loadSetFields } from '@/data/local/sets/loadSetFields';
 import { db } from '@/data/local/database';
 import {
   exercises,
@@ -35,7 +33,7 @@ export type ImportBatch = InferSelectModel<typeof importBatches>;
 
 export type CsvImportSource = 'hevy';
 
-export type AliasSet = {
+type AliasSet = {
   workoutName: string[];
   startedAt: string[];
   endedAt: string[];

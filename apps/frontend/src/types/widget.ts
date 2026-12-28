@@ -53,7 +53,7 @@ export type WidgetComponentProps = {
   config?: unknown;
 };
 
-export type WidgetNameKey = `widgets.names.${Extract<
+type WidgetNameKey = `widgets.names.${Extract<
   keyof TranslationResource['widgets']['names'],
   string
 >}`;

@@ -24,6 +24,9 @@ export const quickActionRegistry: Record<QuickActionKey, { icon: IconName }> = {
 
 export const DEFAULT_QUICK_ACTIONS: QuickActionKey[] = [...QUICK_ACTION_KEYS];
 
-export function isQuickActionKey(value: string): value is QuickActionKey {
-  return Object.prototype.hasOwnProperty.call(quickActionRegistry, value);
+export function isQuickActionKey(value: unknown): value is QuickActionKey {
+  return (
+    typeof value === 'string' &&
+    Object.prototype.hasOwnProperty.call(quickActionRegistry, value)
+  );
 }

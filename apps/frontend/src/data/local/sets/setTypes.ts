@@ -28,7 +28,7 @@ export function resolveSetTypeName(id: string, storedName: string): string {
 }
 
 /** Display name for a set-type field — built-in labels resolve via i18n. */
-export function resolveSetFieldName(id: string, storedName: string): string {
+function resolveSetFieldName(id: string, storedName: string): string {
   const key = builtInSetFieldLabelKey(id);
   return key ? i18n.t(key) : storedName;
 }
@@ -137,18 +137,4 @@ export function resolveSetWeightReps(
     reps:
       (repsField ? getNumberValue(set.fieldValues, repsField.id) : null) ?? 0,
   };
-}
-
-export function listSetTypesWithFields(): SetTypeWithFields[] {
-  const typeRows = db
-    .select()
-    .from(setTypes)
-    .orderBy(asc(setTypes.position), asc(setTypes.name))
-    .all();
-  const fieldRows = db
-    .select()
-    .from(setTypeFields)
-    .orderBy(asc(setTypeFields.position))
-    .all();
-  return typeRows.map(row => toSetTypeWithFields(row, fieldRows));
 }

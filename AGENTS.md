@@ -8,7 +8,6 @@ Pumped is an **offline-first** strength-training app. It works without internet 
 
 ```
 apps/frontend/   # React Native mobile app (iOS + Android) — the main app
-apps/backend/    # Kotlin/Spring Boot API — optional, not required for any features
 packages/ui/     # @pumped/ui — shared design-system package (clay primitives,
                  #   ClayIcon, forms, uniwind wrappers, theme tokens/palette)
 apps/handover/   # Optional Cloudflare Worker for device-to-device sharing
@@ -17,12 +16,13 @@ apps/handover/   # Optional Cloudflare Worker for device-to-device sharing
 **Package manager:** Bun workspaces (`workspaces: ["apps/frontend", "packages/*"]`
 in the root `package.json`). Run `bun install` **from the repo root** — deps live
 in Bun's isolated store at the root and are symlinked into each package.
-`apps/backend` is Gradle and not part of the JS workspace.
+
+Use `bun run install:all` for repository checks. Knip also reads the separate handover installation.
 
 ### Commands (run from root)
 
 - `bun run frontend` / `frontend:ios` / `frontend:android` — start Metro / run on device
-- `bun run check:verify` — formatting, lint, and TypeScript (matches CI)
+- `bun run check:verify` — frontend formatting, frontend and UI lint/type checks, unused files, exports, dependencies and architecture
 - `bun run check:precommit` — verify + unit tests
 - `bun run check:finish -- [ios|android]` — precommit + diff check, optionally Maestro
 

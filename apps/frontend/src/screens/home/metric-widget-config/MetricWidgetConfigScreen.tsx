@@ -15,7 +15,7 @@ import { colors } from '@pumped/ui/theme/tokens';
 import { AppView } from '@/components/layout/AppView';
 import { ModalHeader } from '@/components/layout/ModalHeader';
 import { GAP } from '@/components/widgets/grid/gridConstants';
-import { widgetRegistry } from '@/components/widgets/registry';
+import { widgetMeta } from '@/lib/widgets/definitions';
 import { MetricTrackerCard } from '@/components/widgets/metric-tracker/MetricTrackerCard';
 import { METRIC_CATALOG } from '@/components/widgets/metric-tracker/metricCatalog';
 import {
@@ -58,7 +58,7 @@ export function MetricWidgetConfigScreen() {
       ? layout.find(widget => widget.id === params.widgetId)
       : undefined;
   const type = 'type' in params ? params.type : existing?.type;
-  const colSpan = type ? widgetRegistry[type].meta.colSpan : 3;
+  const colSpan = type ? widgetMeta[type].colSpan : 3;
 
   const [draft, setDraft] = useState<MetricTrackerConfig>(() =>
     parseMetricTrackerConfig(existing?.config),

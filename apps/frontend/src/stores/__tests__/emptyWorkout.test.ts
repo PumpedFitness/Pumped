@@ -9,7 +9,6 @@ jest.mock('@/i18n', () => ({ i18n: { t: (key: string) => key } }));
 jest.mock('@/data/local/sets/setTypes', () => ({
   getSetTypeWithFields: () => null,
 }));
-jest.mock('@/components/workout/workoutTemplatePresentation', () => ({}));
 
 test('a blank workout accepts exercises and cannot overwrite a running session', () => {
   const store = useCurrentWorkoutStore;

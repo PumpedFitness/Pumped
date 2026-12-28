@@ -5,13 +5,13 @@ type RoleField = Pick<
   'id' | 'name' | 'dataType' | 'unit' | 'config'
 >;
 
-export type ProgressionGoalLabelKey =
+type ProgressionGoalLabelKey =
   | 'progression.modes.none'
   | 'progression.modes.linear'
   | 'progression.modes.rangeRollover'
   | 'progression.modes.percentage';
 
-export type GoalDefinition = {
+type GoalDefinition = {
   kind: ProgressionGoal['kind'];
   labelKey: ProgressionGoalLabelKey;
   isAvailable: (fields: RoleField[]) => boolean;
@@ -28,7 +28,7 @@ export type ProgressionGoalOption = Pick<
 
 export const NO_PROGRESSION_GOAL: ProgressionGoal = { kind: 'none' };
 
-export const DEFAULT_LINEAR_INCREMENT = 1;
+const DEFAULT_LINEAR_INCREMENT = 1;
 
 export const DEFAULT_PERCENTAGE_GOAL = {
   kind: 'percentage',
@@ -71,7 +71,7 @@ export function progressionField(
   return choices.find(field => field.id === goal.fieldId) ?? choices[0];
 }
 
-export function rangeRolloverFields(fields: RoleField[]): RoleField[] {
+function rangeRolloverFields(fields: RoleField[]): RoleField[] {
   return fields.filter(isNumericField);
 }
 
@@ -271,7 +271,7 @@ const progressionGoalDefinitions: GoalDefinition[] = [
   },
 ];
 
-export function progressionGoalDefinition(
+function progressionGoalDefinition(
   kind: ProgressionGoal['kind'],
 ): GoalDefinition {
   return (
