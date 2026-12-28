@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import {
+  WorkoutMuscleAvatar,
+  type WorkoutMuscleVolumeEntry,
+} from '@/components/workout/WorkoutMuscleAvatar';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
 import type { WorkoutTemplateColor } from '@/data/local/enums';
@@ -12,6 +16,7 @@ import { useWorkoutColorOptions } from './useWorkoutColorOptions';
 
 type WorkoutAppearanceControlProps = {
   color: WorkoutTemplateColor;
+  volume: WorkoutMuscleVolumeEntry[];
   icon: IconName | null;
   picture: string | null;
   onColorChange: (color: WorkoutTemplateColor) => void;
@@ -30,6 +35,7 @@ function AppearancePopup({
   color,
   icon,
   picture,
+  volume,
   onClose,
   onPickImage,
   onColorChange,
@@ -38,7 +44,6 @@ function AppearancePopup({
 }: AppearancePopupProps) {
   const { t } = useTranslation();
   const colorOptions = useWorkoutColorOptions();
-  const selectedColor = getWorkoutTemplateColor(color);
   return (
     <Modal
       animationType="fade"
@@ -76,23 +81,13 @@ function AppearancePopup({
             </View>
 
             <View className="flex-row items-center gap-3">
-              {picture ? (
-                <Image
-                  source={{ uri: picture }}
-                  className="h-14 w-14 rounded-[16px]"
-                />
-              ) : (
-                <View
-                  className="h-14 w-14 items-center justify-center rounded-[16px]"
-                  style={{ backgroundColor: selectedColor.hex }}
-                >
-                  <ClayIcon
-                    name={icon ?? 'dumbbell'}
-                    size={23}
-                    color={color === 'HONEY' ? colors.accentInk : colors.cream}
-                  />
-                </View>
-              )}
+              <WorkoutMuscleAvatar
+                picture={picture}
+                icon={icon}
+                color={color}
+                volume={volume}
+                size={56}
+              />
               <View className="flex-1 flex-row flex-wrap gap-2">
                 <Pressable
                   accessibilityRole="button"
@@ -153,6 +148,7 @@ export function WorkoutAppearanceControl({
   color,
   icon,
   picture,
+  volume,
   onColorChange,
   onIconChange,
   onPictureChange,
@@ -183,20 +179,13 @@ export function WorkoutAppearanceControl({
         className="h-[54px] w-[54px] items-center justify-center overflow-hidden rounded-[18px] border border-border-hairline bg-surface-card active:bg-surface-sunk"
         onPress={() => setOpen(true)}
       >
-        {picture ? (
-          <Image source={{ uri: picture }} className="h-full w-full" />
-        ) : (
-          <View
-            className="h-9 w-9 items-center justify-center rounded-full"
-            style={{ backgroundColor: selectedColor.hex }}
-          >
-            <ClayIcon
-              name={icon ?? 'dumbbell'}
-              size={18}
-              color={color === 'HONEY' ? colors.accentInk : colors.cream}
-            />
-          </View>
-        )}
+        <WorkoutMuscleAvatar
+          picture={picture}
+          icon={icon}
+          color={color}
+          volume={volume}
+          size={52}
+        />
         {picture ? (
           <View
             className="absolute bottom-1 right-1 h-3 w-3 rounded-full border-2 border-surface-card"
@@ -210,6 +199,7 @@ export function WorkoutAppearanceControl({
         color={color}
         icon={icon}
         picture={picture}
+        volume={volume}
         onClose={() => setOpen(false)}
         onPickImage={pickImage}
         onColorChange={onColorChange}

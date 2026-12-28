@@ -11,7 +11,9 @@ import type { SetFieldValue } from '@/types/workout';
 type SetTypeLabelKey = `setTable.setTypes.${
   | 'warmup'
   | 'working'
-  | 'maxEffort'}`;
+  | 'maxEffort'
+  | 'backOff'
+  | 'dropSet'}`;
 
 type SetFieldLabelKey = `setField.builtin.${'weight' | 'reps' | 'rpe'}`;
 
@@ -62,6 +64,22 @@ export const BUILT_IN_SET_TYPES: readonly BuiltInSetType[] = [
     color: 'terracotta',
     defaultRestSeconds: 180,
   },
+  {
+    id: 'BACK_OFF',
+    name: 'Back-off',
+    labelKey: 'setTable.setTypes.backOff',
+    icon: 'dumbbell',
+    color: 'sage',
+    defaultRestSeconds: 120,
+  },
+  {
+    id: 'DROP_SET',
+    name: 'Drop Set',
+    labelKey: 'setTable.setTypes.dropSet',
+    icon: 'bolt',
+    color: 'slate',
+    defaultRestSeconds: 0,
+  },
 ];
 
 const BUILT_IN_SET_TYPE_COLORS = new Map<string, SetTypeColorName>(
@@ -106,7 +124,7 @@ export function builtInSetFieldId(
 }
 
 /** Builds the field-values array for a built-in set type from scalar inputs.
- *  Shared by seeds and the CSV importer. RPE is only kept for Max Effort. */
+ *  Shared by seeds and the CSV importer. */
 export function buildBuiltInFieldValues(
   setType: WorkoutSetType,
   values: { weight?: number | null; reps: number; rpe?: number | null },
@@ -122,9 +140,9 @@ export function buildBuiltInFieldValues(
     fieldId: builtInSetFieldId(setType, 'reps'),
     number: values.reps,
   });
-  if (values.rpe != null && setType === 'MAX_EFFORT') {
+  if (values.rpe != null) {
     fields.push({
-      fieldId: builtInSetFieldId('MAX_EFFORT', 'rpe'),
+      fieldId: builtInSetFieldId(setType, 'rpe'),
       number: values.rpe,
     });
   }
@@ -167,17 +185,12 @@ function rpeField(setTypeId: WorkoutSetType): BuiltInSetTypeField {
   };
 }
 
-// Ordered fields per built-in type. Warmup/Working track weight + reps; Max
-// Effort adds RPE.
-export const BUILT_IN_SET_TYPE_FIELDS: readonly BuiltInSetTypeField[] = [
-  weightField('WARMUP'),
-  repsField('WARMUP'),
-  weightField('NORMAL'),
-  repsField('NORMAL'),
-  weightField('MAX_EFFORT'),
-  repsField('MAX_EFFORT'),
-  rpeField('MAX_EFFORT'),
-];
+export const BUILT_IN_SET_TYPE_FIELDS: readonly BuiltInSetTypeField[] =
+  BUILT_IN_SET_TYPES.flatMap(({ id }) => [
+    weightField(id),
+    repsField(id),
+    rpeField(id),
+  ]);
 
 const BUILT_IN_SET_TYPE_LABEL_KEYS = new Map<string, SetTypeLabelKey>(
   BUILT_IN_SET_TYPES.map(type => [type.id, type.labelKey]),

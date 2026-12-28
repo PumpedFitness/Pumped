@@ -29,6 +29,7 @@ export function useSectionSnap(sections: SnapSection[]) {
   const offsets = useRef<number[]>([]);
   const viewportHeight = useRef(0);
   const contentHeight = useRef(0);
+  const [minContentHeight, setMinContentHeight] = useState(0);
   const [snapOffsets, setSnapOffsets] = useState<number[]>([]);
   const [activeId, setActiveId] = useState(
     () => sections.find(section => !section.isComplete)?.id ?? sections[0]?.id,
@@ -39,6 +40,10 @@ export function useSectionSnap(sections: SnapSection[]) {
 
   const recompute = useCallback(() => {
     const viewport = viewportHeight.current;
+    // Native scrolling clamps the last snap to contentHeight - viewport.
+    // Leave just enough room below a short final section for its header.
+    const lastTop = offsets.current[sectionCount - 1] ?? 0;
+    setMinContentHeight(lastTop + viewport);
     const next: number[] = [];
     for (let i = 0; i < sectionCount; i += 1) {
       const top = offsets.current[i];
@@ -129,6 +134,7 @@ export function useSectionSnap(sections: SnapSection[]) {
 
   return {
     activeId,
+    minContentHeight,
     setOffset,
     onViewportLayout,
     onContentSizeChange,

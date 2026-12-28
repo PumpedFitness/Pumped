@@ -1,6 +1,9 @@
-import { defaultExerciseCatalog } from '../exerciseCatalog';
+import {
+  defaultExerciseCatalog,
+  missingStandardExerciseFields,
+} from '../exerciseCatalog';
 import { exerciseMedia } from '@/assets/exercises';
-import { EXERCISE_IDS } from '@/data/local/seed/ids';
+import { EXERCISE_IDS, EXERCISE_TYPE_IDS } from '@/data/local/seed/ids';
 import {
   additionalExercises,
   exerciseImportIds,
@@ -18,6 +21,8 @@ it('seeds the complete default set and preserves existing imports', () => {
   expect(new Set(catalog.map(row => row.id)).size).toBe(84);
   for (const row of catalog) {
     expect(row.description).toBeTruthy();
+    expect(row.howTo?.trim()).toBeTruthy();
+    expect(row.typeId).toBeTruthy();
     expect(row.muscleGroups.length).toBeGreaterThan(0);
   }
   const existing = { name: '  preacher  CURL (Barbell) ' };
@@ -29,6 +34,57 @@ it('seeds the complete default set and preserves existing imports', () => {
   expect(standardMedia({ ...existing, id: 'existing' })).toBe(
     exerciseMedia.preacher_curl_barbell,
   );
+});
+
+it('classifies the available equipment types and covers all built-ins', () => {
+  expect(catalog).toHaveLength(84);
+  expect(new Set(catalog.map(row => row.typeId))).toEqual(
+    new Set(
+      Object.values(EXERCISE_TYPE_IDS).filter(
+        id =>
+          id !== EXERCISE_TYPE_IDS.band && id !== EXERCISE_TYPE_IDS.kettlebell,
+      ),
+    ),
+  );
+  expect(
+    catalog.find(row => row.name === 'Cable Triceps Pushdown')?.typeId,
+  ).toBe(EXERCISE_TYPE_IDS.cable);
+  expect(
+    catalog.find(row => row.id === 'standard-exercise-back_extension')?.typeId,
+  ).toBe(EXERCISE_TYPE_IDS.plate);
+  expect(catalog.find(row => row.name === 'Barbell Bench Press')?.typeId).toBe(
+    EXERCISE_TYPE_IDS.barbell,
+  );
+  expect(catalog.find(row => row.name === 'Dumbbell Curl')?.typeId).toBe(
+    EXERCISE_TYPE_IDS.dumbbell,
+  );
+  expect(catalog.find(row => row.name === 'Pull-Up')?.typeId).toBe(
+    EXERCISE_TYPE_IDS.bodyweight,
+  );
+});
+
+it('backfills missing standard fields while keeping saved edits', () => {
+  const standard = {
+    typeId: EXERCISE_TYPE_IDS.barbell,
+    howTo: 'Use the bar with a steady tempo.',
+    muscleGroups: ['chest', 'triceps'],
+  };
+  expect(
+    missingStandardExerciseFields(
+      { typeId: null, howTo: '  ', muscleGroups: [] },
+      standard,
+    ),
+  ).toEqual(standard);
+  expect(
+    missingStandardExerciseFields(
+      {
+        typeId: EXERCISE_TYPE_IDS.dumbbell,
+        howTo: 'My saved cue.',
+        muscleGroups: ['custom-muscle'],
+      },
+      standard,
+    ),
+  ).toEqual({});
 });
 
 it('gives each standard exercise a distinct animation and preview', () => {

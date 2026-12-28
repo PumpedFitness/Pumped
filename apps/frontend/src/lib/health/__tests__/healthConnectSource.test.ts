@@ -44,6 +44,7 @@ function memoryStorage() {
  */
 function fakeClient(options: {
   pages?: Pages;
+  finalToken?: string | null;
   granted?: RecordType[];
   sdkStatus?: number;
   requestResult?: RecordType[];
@@ -73,7 +74,10 @@ function fakeClient(options: {
       const records = (pages[index] ?? []) as ReadRecordsResult<T>['records'];
       return Promise.resolve({
         records,
-        pageToken: index + 1 < pages.length ? String(index + 1) : undefined,
+        pageToken:
+          index + 1 < pages.length
+            ? String(index + 1)
+            : (options.finalToken as string | undefined),
       });
     },
   };
@@ -146,6 +150,43 @@ describe('restingHeartRate', () => {
 
       expect(days[0].value).toBe(55);
     });
+  });
+});
+
+describe('Health Connect cold start', () => {
+  it('restores permissions on cold start without opening consent again', async () => {
+    const client = fakeClient({ granted: ['SleepSession'] });
+    const initialize = jest.fn(client.initialize);
+    const requestPermission = jest.fn(client.requestPermission);
+    const source = createHealthConnectSource({
+      client: {
+        ...client,
+        initialize,
+        requestPermission,
+        getGrantedPermissions: async () => {
+          if (!initialize.mock.calls.length)
+            throw new Error('Client not initialized');
+          return client.getGrantedPermissions();
+        },
+      },
+      storage: memoryStorage(),
+    });
+    const states = await Promise.all([source.getState(), source.getState()]);
+    expect(states.map(state => state.kind)).toEqual(['connected', 'connected']);
+    expect(initialize).toHaveBeenCalledTimes(1);
+    expect(requestPermission).not.toHaveBeenCalled();
+  });
+
+  it('retries failed initialization and respects revoked access', async () => {
+    const client = fakeClient({ granted: [] });
+    const initialize = jest.fn(client.initialize).mockResolvedValueOnce(false);
+    const source = createHealthConnectSource({
+      client: { ...client, initialize },
+      storage: memoryStorage(),
+    });
+    await expect(source.getState()).rejects.toThrow('initialised');
+    expect(await source.getState()).toEqual({ kind: 'disconnected' });
+    expect(initialize).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -333,6 +374,65 @@ describe('Abdeckung', () => {
     );
     expect(HEALTH_CONNECT_METRICS.has(MetricId.dailyRespiratoryRate)).toBe(
       true,
+    );
+  });
+});
+
+describe('Health Connect pagination', () => {
+  it.each([null, ''])(
+    'stops after a populated final page with token %p',
+    async finalToken => {
+      const client = fakeClient({
+        pages: { SleepSession: [[sleepRecord()]] },
+        finalToken,
+      });
+      const read = jest.spyOn(client, 'readRecords');
+      const source = createHealthConnectSource({
+        client,
+        storage: memoryStorage(),
+      });
+      const onWindow = jest.fn();
+      await source.load(
+        MetricId.sleep,
+        WINDOW,
+        () => {
+          if (read.mock.calls.length > 1)
+            throw new Error('restarted the window');
+          return Promise.resolve();
+        },
+        onWindow,
+      );
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(onWindow).toHaveBeenCalledWith(1, 1);
+    },
+  );
+
+  it('reports all history windows even when no records are returned', async () => {
+    const source = createHealthConnectSource({
+      client: fakeClient({}),
+      storage: memoryStorage(),
+    });
+    const onWindow = jest.fn();
+    await source.load(
+      MetricId.sleep,
+      { from: null, to: null },
+      () => Promise.resolve(),
+      onWindow,
+    );
+    expect(onWindow).toHaveBeenCalledTimes(14);
+    expect(onWindow).toHaveBeenLastCalledWith(14, 14);
+  });
+
+  it('rejects a repeated cursor without marking an incomplete read successful', async () => {
+    const source = createHealthConnectSource({
+      client: fakeClient({
+        pages: { SleepSession: [[sleepRecord()], [sleepRecord()]] },
+        finalToken: '1',
+      }),
+      storage: memoryStorage(),
+    });
+    await expect(collect(source, MetricId.sleep)).rejects.toThrow(
+      'repeated page token',
     );
   });
 });

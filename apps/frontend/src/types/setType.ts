@@ -16,6 +16,11 @@ export type ProgressionGoal =
       targetIncrement: number;
     }
   | {
+      kind: 'percentage';
+      basis: 'estimated1Rm' | 'lastSet';
+      percent: number;
+    }
+  | {
       kind: 'none';
     };
 

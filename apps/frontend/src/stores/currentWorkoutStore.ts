@@ -9,6 +9,8 @@ import type { SetTypeFieldDef } from '@/types/setType';
 import { uniqueStrings } from '@/utils/dedupe';
 import { reflowSupersetMembers } from '@/data/local/workouts/supersets';
 import {
+  changeWorkoutBlocks,
+  type BlockChange,
   addSupersetRound,
   removeSupersetRound,
   roundIndexOfSet,
@@ -28,6 +30,7 @@ import {
 
 type CurrentWorkoutState = {
   currentWorkout: CurrentWorkout | null;
+  startEmptyWorkout: (name: string) => void;
   startWorkout: (
     template: WorkoutTemplate,
     workoutTemplateId?: string | null,
@@ -44,6 +47,8 @@ type CurrentWorkoutState = {
   ) => boolean;
   addSet: (exerciseId: string) => void;
   removeSet: (exerciseId: string, setId: string) => void;
+  changeBlocks: (change: BlockChange) => void;
+  replaceExercise: (previous: string, next: string) => void;
   updateExercises: (exerciseIds: string[]) => void;
   removeExercise: (exerciseId: string) => void;
   pauseWorkout: () => void;
@@ -57,8 +62,9 @@ type StoreGet = Parameters<StateCreator<CurrentWorkoutState>>[1];
 function startWorkout(
   setState: StoreSet,
   getState: StoreGet,
-  template: WorkoutTemplate,
-  workoutTemplateId: string | null = template.id,
+  template: WorkoutTemplate | null,
+  workoutTemplateId: string | null,
+  name: string,
 ) {
   if (getState().currentWorkout) {
     throw new Error(i18n.t('errors.workoutAlreadyInProgress'));
@@ -66,15 +72,15 @@ function startWorkout(
   const currentWorkout: CurrentWorkout = {
     id: randomUUID(),
     workoutTemplateId,
-    name: template.name,
+    name,
     startedAt: Date.now(),
     pausedAt: null,
     pausedMs: 0,
-    color: template.color,
-    icon: template.icon,
-    picture: template.picture,
-    exercises: createTemplateSnapshot(template),
-    supersets: template.supersets,
+    color: template?.color ?? 'TERRACOTTA',
+    icon: template?.icon ?? null,
+    picture: template?.picture ?? null,
+    exercises: template ? createTemplateSnapshot(template) : [],
+    supersets: template?.supersets ?? [],
   };
   setState({ currentWorkout });
 }
@@ -277,7 +283,10 @@ function removeWorkoutExercise(
 export const useCurrentWorkoutStore = create<CurrentWorkoutState>(
   (setState, getState) => ({
     currentWorkout: null,
-    startWorkout: template => startWorkout(setState, getState, template),
+    startWorkout: (template, id = template.id) =>
+      startWorkout(setState, getState, template, id, template.name),
+    startEmptyWorkout: name =>
+      startWorkout(setState, getState, null, null, name),
     updateSet: (exerciseId, setId, values) =>
       updateWorkoutSet(setState, getState, exerciseId, setId, values),
     toggleSetDone: (exerciseId, setId, fields) =>
@@ -285,6 +294,32 @@ export const useCurrentWorkoutStore = create<CurrentWorkoutState>(
     addSet: exerciseId => addWorkoutSet(setState, getState, exerciseId),
     removeSet: (exerciseId, setId) =>
       removeWorkoutSet(setState, getState, exerciseId, setId),
+    changeBlocks: change =>
+      setState(state => ({
+        currentWorkout: changeWorkoutBlocks(
+          requireCurrentWorkout(state.currentWorkout),
+          change,
+        ),
+      })),
+    replaceExercise: (previous, next) => {
+      const workout = requireCurrentWorkout(getState().currentWorkout);
+      const old = workout.exercises.find(item => item.exerciseId === previous);
+      if (
+        !old ||
+        !next ||
+        workout.exercises.some(item => item.exerciseId === next)
+      )
+        return;
+      setState({
+        currentWorkout: updateCurrentWorkoutExercise(workout, old.id, item => ({
+          ...item,
+          exerciseId: next,
+          sourceTemplateExerciseId: null,
+          sourceTemplateExercise: null,
+          sets: item.sets.map(set => ({ ...set, sourceTemplateSetId: null })),
+        })),
+      });
+    },
     updateExercises: exerciseIds =>
       selectWorkoutExercises(setState, getState, exerciseIds),
     removeExercise: exerciseId =>

@@ -60,6 +60,7 @@ export async function forEachPage<T extends RecordType>(
   onPage: (records: ReadRecordsResult<T>['records']) => Promise<void>,
 ): Promise<void> {
   let pageToken: string | undefined;
+  const seen = new Set<string>();
 
   do {
     const result: ReadRecordsResult<T> = await client.readRecords(recordType, {
@@ -73,10 +74,16 @@ export async function forEachPage<T extends RecordType>(
       ascendingOrder: true,
     });
 
-    if (result.records.length > 0) await onPage(result.records);
+    if (!result.records.length) return;
+    await onPage(result.records);
 
-    // Ohne die Längenprüfung dreht sich das hier ewig: Health Connect gibt am
-    // Ende gern denselben Token mit einer leeren Seite zurück.
-    pageToken = result.records.length > 0 ? result.pageToken : undefined;
-  } while (pageToken !== undefined);
+    // Android writes a nullable token even though the JS type says optional.
+    // Passing null back starts the same window over from page one.
+    if (!result.pageToken) return;
+    if (seen.has(result.pageToken)) {
+      throw new Error('Health Connect returned a repeated page token.');
+    }
+    pageToken = result.pageToken;
+    seen.add(pageToken);
+  } while (pageToken);
 }

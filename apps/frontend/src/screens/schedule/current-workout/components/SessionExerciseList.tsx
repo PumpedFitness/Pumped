@@ -1,4 +1,5 @@
-import { useCallback, useMemo } from 'react';
+import { WorkoutOrder } from './WorkoutOrder';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
@@ -38,60 +39,73 @@ type SessionExerciseListProps = {
   onChooseExercises: (selectedExerciseIds: string[]) => void;
 };
 
-export function SessionExerciseList({
-  workout,
-  optionById,
-  setTypeOptions,
-  setTypesById,
-  weightUnit,
-  onCreateSetType,
-  addSet,
-  updateSet,
-  toggleSetDone,
-  onSetLogged,
-  activeRestSetId,
-  removeSet,
-  removeExercise,
-  onChooseExercises,
-}: SessionExerciseListProps) {
+export function SessionExerciseList(props: SessionExerciseListProps) {
+  const { optionById, workout } = props;
   const { t } = useTranslation();
+  const [arranging, setArranging] = useState(false);
+  const onArrange = useCallback(() => setArranging(true), []);
   const blocks = useMemo(() => buildSessionBlocks(workout), [workout]);
+  const nameFor = useCallback(
+    (id: string) => optionById.get(id)?.name ?? t('plan.card.fallbackExercise'),
+    [optionById, t],
+  );
+
+  if (arranging)
+    return (
+      <WorkoutOrder
+        blocks={blocks}
+        nameFor={nameFor}
+        onDone={() => setArranging(false)}
+      />
+    );
+  return (
+    <ExpandedExercises
+      {...props}
+      blocks={blocks}
+      onArrange={onArrange}
+      nameFor={nameFor}
+    />
+  );
+}
+
+type ExpandedExercisesProps = SessionExerciseListProps & {
+  blocks: ReturnType<typeof buildSessionBlocks>;
+  onArrange: () => void;
+  nameFor: (id: string) => string;
+};
+
+function ExpandedExercises({
+  workout,
+  blocks,
+  onArrange,
+  nameFor,
+  onChooseExercises,
+  ...actions
+}: ExpandedExercisesProps) {
+  const { t } = useTranslation();
   const sections = useMemo(() => blockSnapSections(blocks), [blocks]);
   const {
     activeId,
+    minContentHeight,
     setOffset,
     scrollProps,
     onViewportLayout,
     onContentSizeChange,
   } = useSectionSnap(sections);
 
-  const nameFor = useCallback(
-    (id: string) => optionById.get(id)?.name ?? t('plan.card.fallbackExercise'),
-    [optionById, t],
-  );
-
   const { items, stickyIndices } = useSessionListItems({
     blocks,
+    onArrange,
     activeId,
     nameFor,
     setOffset,
-    weightUnit,
-    setTypeOptions,
-    setTypesById,
-    onCreateSetType,
-    addSet,
-    updateSet,
-    toggleSetDone,
-    onSetLogged,
-    activeRestSetId,
-    removeSet,
-    removeExercise,
+    ...actions,
   });
-
   return (
     <ScrollView
       className="flex-1"
       contentContainerClassName="pb-8"
+      contentContainerStyle={{ minHeight: minContentHeight }}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       stickyHeaderIndices={stickyIndices}

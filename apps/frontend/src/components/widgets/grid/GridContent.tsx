@@ -1,7 +1,7 @@
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   type SharedValue,
-  useAnimatedStyle,
+  LinearTransition,
 } from 'react-native-reanimated';
 import type { WidgetPlacement } from '@/types/widget';
 import { widgetRegistry } from '@/components/widgets/registry';
@@ -15,7 +15,7 @@ import {
   INACTIVE_LAYER,
   placementPoint,
 } from './gridConstants';
-import { useSlotPosition } from './useSlotPosition';
+const moveSlot = LinearTransition.duration(220);
 
 export type GridItemProps = {
   placement: WidgetPlacement;
@@ -57,18 +57,14 @@ export function GridItem({
 }: GridItemProps) {
   const Component = widgetRegistry[placement.type].component;
   const width = placement.colSpan * unitWidth + (placement.colSpan - 1) * GAP;
-  const { baseX, baseY } = useSlotPosition(point, animate, active || settling);
-  const positionStyle = useAnimatedStyle(() => ({
-    left: baseX.value,
-    top: baseY.value,
-  }));
-
+  // The measured position belongs to native layout. Only displaced
+  // neighbours animate, so a late measurement cannot leave a stale offset.
   return (
     <Animated.View
+      layout={animate && !active ? moveSlot : undefined}
       onLayout={event => onHeight(placement.id, event)}
       style={[
-        { position: 'absolute', width },
-        positionStyle,
+        { position: 'absolute', width, left: point.x, top: point.y },
         active ? ACTIVE_LAYER : INACTIVE_LAYER,
       ]}
     >
@@ -85,8 +81,7 @@ export function GridItem({
         dragging={active}
         settling={settling}
         settlePoint={settlePoint}
-        baseX={baseX}
-        baseY={baseY}
+        origin={point}
         onDragStart={() => onDragStart(placement.id)}
         onDragMove={onDragMove}
         onDragPosition={onDragPosition}

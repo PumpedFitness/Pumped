@@ -1,3 +1,5 @@
+import { switchSetFields } from '@/data/local/sets/switchSetFields';
+import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { SetTypeId } from '@/data/local/enums';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
@@ -95,6 +97,7 @@ export type ReadOnlyExerciseSet = Pick<
 export type ReadOnlyExerciseSetTableProps = SetTypeContext & {
   readOnly: true;
   standalone?: boolean;
+  renderSetFooter?: (id: string) => ReactNode;
   sets: ReadOnlyExerciseSet[];
   // Sets from a previous session to diff against. Matched by set type and
   // within-type order. When provided, each card shows a comparison hint like
@@ -111,6 +114,7 @@ export type ExerciseSetTableProps =
   | ReadOnlyExerciseSetTableProps;
 
 export type SetCardModel = {
+  footer?: ReactNode;
   standalone?: boolean;
   previousSummary?: string;
   key: string;
@@ -234,8 +238,9 @@ export function buildWorkoutSetCards(
           setType,
           restSeconds:
             props.setTypesById.get(setType)?.defaultRestSeconds ?? null,
-          fieldValues: reconcileValuesForType(
-            set.fieldValues,
+          ...switchSetFields(
+            set,
+            type?.fields ?? [],
             fieldsForType(props, setType),
           ),
         }),

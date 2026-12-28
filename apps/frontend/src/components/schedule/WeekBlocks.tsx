@@ -1,3 +1,4 @@
+import { WorkoutMuscleThumbnail } from '@/components/workout/WorkoutMuscleAvatar';
 import { Image, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
@@ -203,6 +204,38 @@ type DayBlockProps = {
   palette: TonePalette;
 };
 
+type DayWorkoutArtProps = {
+  template: ScheduledTemplate | undefined;
+  color: string;
+};
+
+function DayWorkoutArt({ template, color }: DayWorkoutArtProps) {
+  if (template?.picture) {
+    return (
+      <Image
+        source={{ uri: template.picture }}
+        resizeMode="cover"
+        style={{ width: '100%', height: '100%' }}
+      />
+    );
+  }
+  if (template && !template.icon) {
+    return (
+      <WorkoutMuscleThumbnail
+        size={BLOCK_HEIGHT - 4}
+        volume={template.volume ?? []}
+      />
+    );
+  }
+  return (
+    <ClayIcon
+      name={template?.icon ?? 'dumbbell'}
+      size={GLYPH_SIZE}
+      color={color}
+    />
+  );
+}
+
 function DayBlock({ day, palette }: DayBlockProps) {
   const { t, i18n } = useTranslation();
   const workouts = visibleWorkouts(day);
@@ -217,7 +250,6 @@ function DayBlock({ day, palette }: DayBlockProps) {
     timeZone: 'UTC',
   });
   const rest = day.status === 'rest';
-  const glyph = template?.icon ?? 'dumbbell';
 
   return (
     <View
@@ -256,19 +288,7 @@ function DayBlock({ day, palette }: DayBlockProps) {
               className="absolute inset-0 items-center justify-center"
               style={{ opacity: skin.contentOpacity }}
             >
-              {template?.picture ? (
-                <Image
-                  source={{ uri: template.picture }}
-                  resizeMode="cover"
-                  style={{ width: '100%', height: '100%' }}
-                />
-              ) : (
-                <ClayIcon
-                  name={glyph}
-                  size={GLYPH_SIZE}
-                  color={skin.glyphColor}
-                />
-              )}
+              <DayWorkoutArt template={template} color={skin.glyphColor} />
             </View>
           )}
           {skin.overlay ? (

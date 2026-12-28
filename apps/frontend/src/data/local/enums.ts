@@ -17,10 +17,15 @@ export type WorkoutTemplateColor =
 
 // The ids of the seeded built-in set types. Set types are a user-configurable
 // library (`set_type` table) that OWN their field schema (`set_type_field`).
-// These three are seeded on every launch; users can add/edit their own. A set's
+// Built-ins are seeded on every launch; users can add/edit their own. A set's
 // `setType` holds a type id — built-in ids equal these strings, custom ids are
 // random UUIDs.
-export type WorkoutSetType = 'WARMUP' | 'NORMAL' | 'MAX_EFFORT';
+export type WorkoutSetType =
+  | 'WARMUP'
+  | 'NORMAL'
+  | 'MAX_EFFORT'
+  | 'BACK_OFF'
+  | 'DROP_SET';
 
 /** A set-type id: a built-in id (WorkoutSetType) or a user-created uuid. */
 export type SetTypeId = string;

@@ -70,6 +70,7 @@ function DiscardWorkoutPopup({
 
 type CurrentWorkoutFooterProps = {
   canFinish: boolean;
+  hasUnfinishedSets: boolean;
   shouldPromptForTemplate: boolean;
   navigation: CurrentWorkoutNavigation;
   finishWorkout: FinishWorkout;
@@ -78,6 +79,7 @@ type CurrentWorkoutFooterProps = {
 
 export function CurrentWorkoutFooter({
   canFinish,
+  hasUnfinishedSets,
   shouldPromptForTemplate,
   navigation,
   finishWorkout,
@@ -102,6 +104,20 @@ export function CurrentWorkoutFooter({
 
   const requestFinish = () => {
     if (!canFinish) {
+      return;
+    }
+    if (hasUnfinishedSets) {
+      Alert.alert(
+        t('currentWorkout.alerts.finishEarlyTitle'),
+        t('currentWorkout.alerts.finishEarlyBody'),
+        [
+          { text: t('currentWorkout.alerts.keepTraining'), style: 'cancel' },
+          {
+            text: t('currentWorkout.alerts.saveCompleted'),
+            onPress: () => completeWorkout(t, navigation, finishWorkout),
+          },
+        ],
+      );
       return;
     }
     if (shouldPromptForTemplate) {

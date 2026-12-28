@@ -1,22 +1,13 @@
+import {
+  DEFAULT_PERCENTAGE_GOAL,
+  NO_PROGRESSION_GOAL,
+} from '@/data/local/sets/progressionGoals';
 import type { db } from '@/data/local/database';
 import { setTypeFields, setTypes } from '@/data/local/schema';
 import {
   BUILT_IN_SET_TYPE_FIELDS,
   BUILT_IN_SET_TYPES,
-  builtInSetFieldId,
 } from '@/data/local/builtins';
-import type { ProgressionGoal } from '@/types/setType';
-
-function builtInProgressionGoal(setType: string): ProgressionGoal {
-  if (setType === 'NORMAL') {
-    return {
-      kind: 'linear',
-      fieldId: builtInSetFieldId('NORMAL', 'reps'),
-      increment: 1,
-    };
-  }
-  return { kind: 'none' };
-}
 
 type LocalDatabase = typeof db;
 
@@ -35,7 +26,10 @@ export function seedBuiltInTags(database: LocalDatabase, now: number): void {
         isBuiltIn: true,
         position: index,
         defaultRestSeconds: type.defaultRestSeconds,
-        progressionGoal: builtInProgressionGoal(type.id),
+        progressionGoal:
+          type.id === 'BACK_OFF'
+            ? DEFAULT_PERCENTAGE_GOAL
+            : NO_PROGRESSION_GOAL,
         createdAt: now,
       })),
     )

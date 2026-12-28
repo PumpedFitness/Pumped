@@ -1,5 +1,5 @@
 import {
-  workoutRecordCounts,
+  workoutRecordsBySet,
   type RecordSet,
   type RecordWorkout,
 } from '../workoutRecordCounts';
@@ -16,7 +16,31 @@ const set = (
   weightKg: number | null,
   reps: number,
   exerciseId = 'bench',
-): RecordSet => ({ weightKg, reps, exerciseId });
+): RecordSet => ({ weightKg, reps, exerciseId, id: exerciseId });
+
+function workoutRecordCounts(workouts: RecordWorkout[]) {
+  return new Map(
+    [...workoutRecordsBySet(workouts)].map(
+      ([id, counts]) =>
+        [
+          id,
+          [...counts.values()].reduce((sum, count) => sum + count.length, 0),
+        ] as const,
+    ),
+  );
+}
+
+it('credits a repeated exercise only where the winning metric occurred', () => {
+  const records = workoutRecordsBySet([
+    workout('one', 1, [set(20, 12), { ...set(60, 6), id: 'second' }]),
+  ]);
+  expect(records.get('one')).toEqual(
+    new Map([
+      ['bench', ['maxReps']],
+      ['second', ['topWeight', 'volumeSet', 'estimated1Rm']],
+    ]),
+  );
+});
 
 it('counts historical improvements in chronological order and keeps old achievements', () => {
   const counts = workoutRecordCounts([
@@ -65,4 +89,21 @@ it('ignores unfinished workouts and invalid or empty sets', () => {
   expect(counts.has('draft')).toBe(false);
   expect(counts.get('empty')).toBe(0);
   expect(counts.get('done')).toBe(4);
+});
+
+it('keeps ties on the first winning set and splits records by metric', () => {
+  const results = workoutRecordsBySet([
+    workout('baseline', 1, [set(50, 5)]),
+    workout('later', 2, [
+      { ...set(55, 10), id: 'volume' },
+      { ...set(90, 3), id: 'heavy' },
+      { ...set(90, 3), id: 'tie' },
+    ]),
+  ]);
+  expect(results.get('later')).toEqual(
+    new Map([
+      ['volume', ['maxReps', 'volumeSet']],
+      ['heavy', ['topWeight', 'estimated1Rm']],
+    ]),
+  );
 });

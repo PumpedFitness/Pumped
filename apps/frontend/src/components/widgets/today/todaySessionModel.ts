@@ -1,3 +1,5 @@
+import { matchesPlannedWorkout } from '@/screens/schedule/components/scheduleWeekModel';
+import type { CurrentWorkout } from '@/stores/currentWorkoutModel';
 import type { TFunction } from 'i18next';
 import type { NextSession } from '@/hooks/useHomeWidgetData';
 import type { TodayWorkout } from '@/hooks/useTodayWorkout';
@@ -66,10 +68,20 @@ export function buildTodayCard(
   t: TFunction,
   today: TodayWorkout,
   session: NextSession | null,
-  hasCurrentWorkout: boolean,
+  currentWorkout: CurrentWorkout | null,
 ): TodayCardModel {
-  const action = (kind: TodayActionKind) =>
-    resolveAction(t, kind, hasCurrentWorkout);
+  const resumingExtra =
+    currentWorkout &&
+    (today.kind === 'pending' || today.kind === 'skipped') &&
+    !matchesPlannedWorkout(
+      currentWorkout,
+      today.template,
+      today.source === 'periodization',
+    );
+  const action = (kind: TodayActionKind): ResolvedAction =>
+    resumingExtra
+      ? { actionKind: 'resume', actionLabel: t('widgets.today.resumeExtra') }
+      : resolveAction(t, kind, currentWorkout !== null);
 
   if (today.kind === 'no-schedule') {
     return {

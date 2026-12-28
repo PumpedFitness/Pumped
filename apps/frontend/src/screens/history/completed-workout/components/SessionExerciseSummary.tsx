@@ -1,3 +1,7 @@
+import type {
+  RecordMetric,
+  SetRecords,
+} from '@/data/local/workouts/workoutRecordCounts';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
@@ -12,6 +16,7 @@ import type { ReadOnlyExerciseSetTableProps } from '@/components/exercise/set-ta
 
 type SessionExerciseSummaryProps = ReadOnlyExerciseSetTableProps & {
   index: number;
+  recordsBySet: SetRecords;
   name: string;
   eyebrow?: string;
   isCollapsed: boolean;
@@ -38,6 +43,7 @@ function SetChange({ change }: SetChangeProps) {
 
 export function SessionExerciseSummary({
   index,
+  recordsBySet,
   name,
   eyebrow,
   isCollapsed,
@@ -46,6 +52,10 @@ export function SessionExerciseSummary({
   ...table
 }: SessionExerciseSummaryProps) {
   const { t } = useTranslation();
+  const recordCount = table.sets.reduce(
+    (sum, set) => sum + (recordsBySet.get(set.id)?.length ?? 0),
+    0,
+  );
   const stats = buildExerciseStats(table.sets, table.setTypesById);
   const change = table.previousSets
     ? stats.sets - table.previousSets.length
@@ -61,12 +71,30 @@ export function SessionExerciseSummary({
         onOpen={onOpen}
         onToggle={onToggleCollapsed}
         accessory={
-          <View
-            pointerEvents="none"
-            className="h-6 w-6 items-center justify-center rounded-full bg-sage"
-          >
-            <ClayIcon name="check" size={14} color={colors.cream} />
-          </View>
+          recordCount > 0 ? (
+            <View
+              pointerEvents="none"
+              accessible
+              accessibilityLabel={t('history.item.records', {
+                count: recordCount,
+              })}
+              className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${
+                isCollapsed ? 'bg-accent-soft' : 'bg-surface-card'
+              }`}
+            >
+              <ClayIcon name="crown" size={16} color={colors.accentPress} />
+              <Text className="text-[12px] font-bold text-accent">
+                {recordCount}
+              </Text>
+            </View>
+          ) : (
+            <View
+              pointerEvents="none"
+              className="h-6 w-6 items-center justify-center rounded-full bg-sage"
+            >
+              <ClayIcon name="check" size={14} color={colors.cream} />
+            </View>
+          )
         }
       >
         <Text
@@ -85,7 +113,44 @@ export function SessionExerciseSummary({
           </Text>
         ) : null}
       </ExerciseBand>
-      {!isCollapsed ? <ExerciseSetTable {...table} standalone /> : null}
+      {!isCollapsed ? (
+        <ExerciseSetTable
+          {...table}
+          standalone
+          renderSetFooter={(id: string) => (
+            <SetRecordsFooter records={recordsBySet.get(id)} />
+          )}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const icons = {
+  topWeight: 'crown',
+  maxReps: 'award',
+  volumeSet: 'target',
+  estimated1Rm: 'trend',
+} as const;
+
+type SetRecordsFooterProps = { records?: readonly RecordMetric[] };
+
+function SetRecordsFooter({ records }: SetRecordsFooterProps) {
+  const { t } = useTranslation();
+  if (!records?.length) return null;
+  return (
+    <View className="mx-3 flex-row flex-wrap gap-1.5 border-t border-border-hairline pt-2 pb-1.5">
+      {records.map(metric => (
+        <View
+          key={metric}
+          className="flex-row items-center gap-1 rounded-full bg-accent-soft px-2 py-1"
+        >
+          <ClayIcon name={icons[metric]} size={14} color={colors.accentPress} />
+          <Text className="text-[12px] font-semibold text-accent">
+            {t(`completedWorkout.records.${metric}`)}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }

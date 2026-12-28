@@ -54,7 +54,7 @@ export function WheelPicker({
     ...Array(padCount).fill(''),
   ];
 
-  useEffect(() => {
+  const alignSelection = useCallback(() => {
     if (!listRef.current || selectedIndex < 0) {
       return;
     }
@@ -71,6 +71,10 @@ export function WheelPicker({
     userScrolledOffsetRef.current = null;
     listRef.current.scrollTo({ y: targetOffset, animated: false });
   }, [selectedIndex, itemHeight]);
+
+  // Android can clamp an early scrollTo to zero while the sheet still has
+  // placeholder content. Reapply the selection when native layout catches up.
+  useEffect(alignSelection, [alignSelection]);
 
   const onScrollBeginDrag = useCallback(() => {
     isUserScrollingRef.current = true;
@@ -121,7 +125,11 @@ export function WheelPicker({
         style={{ top: highlightTop, height: itemHeight }}
       />
       <ScrollView
+        key={items.length}
         ref={listRef}
+        contentOffset={{ x: 0, y: Math.max(0, selectedIndex) * itemHeight }}
+        onLayout={alignSelection}
+        onContentSizeChange={alignSelection}
         showsVerticalScrollIndicator={false}
         snapToInterval={itemHeight}
         decelerationRate="fast"

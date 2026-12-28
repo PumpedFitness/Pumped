@@ -1,3 +1,4 @@
+import { suggestPercentageWeight } from './progressionPercentage';
 import type { TFunction } from 'i18next';
 import { getNumberValue } from '@/data/local/sets/fieldValues';
 import {
@@ -188,7 +189,7 @@ function autoTargetForGoal(
 }
 
 function previousSetForGoal(
-  goal: Exclude<ProgressionGoal, { kind: 'none' }>,
+  goal: Extract<ProgressionGoal, { kind: 'linear' | 'rangeRollover' }>,
   set: WorkoutTemplateSet,
   currentFields: SetTypeFieldDef[],
   performed: PerformedSet[],
@@ -214,7 +215,7 @@ function previousSetForGoal(
 }
 
 function autoTargetForNormalizedGoal(
-  goal: Exclude<ProgressionGoal, { kind: 'none' }>,
+  goal: Extract<ProgressionGoal, { kind: 'linear' | 'rangeRollover' }>,
   currentFields: SetTypeFieldDef[],
   previous: PerformedSet,
   weightUnit: WeightUnit,
@@ -230,37 +231,74 @@ function autoTargetForNormalizedGoal(
   );
 }
 
-function buildAutoSetSuggestion(
-  t: TFunction,
-  set: WorkoutTemplateSet,
-  setOrder: number,
-  setTypesById: Map<string, SetTypeWithFields>,
-  fieldsBySetType: Map<string, SetTypeFieldDef[]>,
-  performed: PerformedSet[],
-  weightUnit: WeightUnit,
-): ProgressionSuggestedSet {
+function buildSetProgressionSuggestion({
+  t,
+  set,
+  setOrder,
+  setTypesById,
+  fieldsBySetType,
+  performed,
+  weightUnit,
+}: SetProgressionSuggestionContext): ProgressionSuggestedSet {
   const currentFields = fieldsForSet(set, fieldsBySetType);
   const goal = normalizeProgressionGoal(
     progressionGoalForSet(set, setTypesById),
     currentFields,
   );
-  if (
-    goal.kind === 'none' ||
-    !isProgressionGoalCompatible(goal, currentFields)
-  ) {
-    const performedSuggestion = performedSuggestionForSet(
-      set,
-      setOrder,
-      performed,
-      fieldsBySetType,
-      weightUnit,
-    );
-    return lastOnlySuggestion(
-      t,
-      performedSuggestion.lastPerformedText ?? null,
-      performedSuggestion.fieldSuggestions,
-    );
+  const suggestion =
+    goal.kind === 'percentage'
+      ? suggestPercentageWeight(
+          goal,
+          currentFields,
+          performed,
+          fieldsBySetType,
+          weightUnit,
+        )
+      : goal.kind === 'none'
+      ? null
+      : suggestProgressionFromPrevious(
+          goal,
+          set,
+          currentFields,
+          performed,
+          setOrder,
+          weightUnit,
+        );
+
+  if (suggestion) {
+    return {
+      ...suggestion,
+      displayText: suggestion.displayText
+        ? t('progression.suggestion.suggested', {
+            target: suggestion.displayText,
+          })
+        : undefined,
+      isLastPerformanceOnly: false,
+    };
   }
+  const last = performedSuggestionForSet(
+    set,
+    setOrder,
+    performed,
+    fieldsBySetType,
+    weightUnit,
+  );
+  return lastOnlySuggestion(
+    t,
+    last.lastPerformedText ?? null,
+    last.fieldSuggestions,
+  );
+}
+
+function suggestProgressionFromPrevious(
+  goal: Extract<ProgressionGoal, { kind: 'linear' | 'rangeRollover' }>,
+  set: WorkoutTemplateSet,
+  currentFields: SetTypeFieldDef[],
+  performed: PerformedSet[],
+  setOrder: number,
+  weightUnit: WeightUnit,
+) {
+  if (!isProgressionGoalCompatible(goal, currentFields)) return null;
   const previous = previousSetForGoal(
     goal,
     set,
@@ -268,32 +306,9 @@ function buildAutoSetSuggestion(
     performed,
     setOrder,
   );
-  const suggestion = previous
+  return previous
     ? autoTargetForNormalizedGoal(goal, currentFields, previous, weightUnit)
     : null;
-  if (!suggestion) {
-    const performedSuggestion = performedSuggestionForSet(
-      set,
-      setOrder,
-      performed,
-      fieldsBySetType,
-      weightUnit,
-    );
-    return lastOnlySuggestion(
-      t,
-      performedSuggestion.lastPerformedText ?? null,
-      performedSuggestion.fieldSuggestions,
-    );
-  }
-  return {
-    ...suggestion,
-    displayText: suggestion.displayText
-      ? t('progression.suggestion.suggested', {
-          target: suggestion.displayText,
-        })
-      : undefined,
-    isLastPerformanceOnly: false,
-  };
 }
 
 type ProgressionSuggestionContext = {
@@ -312,71 +327,6 @@ type SetProgressionSuggestionContext = Omit<
   set: WorkoutTemplateSet;
   setOrder: number;
 };
-
-type SetProgressionSuggestionStrategy = (
-  context: SetProgressionSuggestionContext,
-) => ProgressionSuggestedSet;
-
-const setProgressionSuggestionStrategies: Record<
-  ProgressionGoal['kind'],
-  SetProgressionSuggestionStrategy
-> = {
-  none: ({ t, set, setOrder, fieldsBySetType, performed, weightUnit }) => {
-    const performedSuggestion = performedSuggestionForSet(
-      set,
-      setOrder,
-      performed,
-      fieldsBySetType,
-      weightUnit,
-    );
-    return lastOnlySuggestion(
-      t,
-      performedSuggestion.lastPerformedText ?? null,
-      performedSuggestion.fieldSuggestions,
-    );
-  },
-  linear: context =>
-    buildAutoSetSuggestion(
-      context.t,
-      context.set,
-      context.setOrder,
-      context.setTypesById,
-      context.fieldsBySetType,
-      context.performed,
-      context.weightUnit,
-    ),
-  rangeRollover: context =>
-    buildAutoSetSuggestion(
-      context.t,
-      context.set,
-      context.setOrder,
-      context.setTypesById,
-      context.fieldsBySetType,
-      context.performed,
-      context.weightUnit,
-    ),
-};
-
-function normalizedProgressionGoalForSet({
-  set,
-  setTypesById,
-  fieldsBySetType,
-}: Pick<
-  SetProgressionSuggestionContext,
-  'set' | 'setTypesById' | 'fieldsBySetType'
->): ProgressionGoal {
-  return normalizeProgressionGoal(
-    progressionGoalForSet(set, setTypesById),
-    fieldsForSet(set, fieldsBySetType),
-  );
-}
-
-function buildSetProgressionSuggestion(
-  context: SetProgressionSuggestionContext,
-): ProgressionSuggestedSet {
-  const goal = normalizedProgressionGoalForSet(context);
-  return setProgressionSuggestionStrategies[goal.kind](context);
-}
 
 export function buildProgressionSuggestionResult(
   context: ProgressionSuggestionContext,

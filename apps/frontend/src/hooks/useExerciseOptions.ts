@@ -1,17 +1,17 @@
-import { useMemo } from 'react';
+import { sharedQuery } from './sharedQuery';
 import { asc } from 'drizzle-orm';
 import { BODY_HIGHLIGHTER_MUSCLE_GROUPS } from '@/components/body';
 import { exercises, exerciseTypes } from '@/data/local/schema';
 import { useRepository } from '@/data/local/useRepository';
 import type { ExerciseOption } from '@/types/exercise';
 
+const readOptions = sharedQuery<ExerciseOption[]>();
+
 export function useExerciseOptions(): ExerciseOption[] {
   const exerciseRepo = useRepository(exercises);
   const typeRepo = useRepository(exerciseTypes);
 
-  // Repos change identity when their table changes, so this recomputes
-  // exactly when the underlying data does — stable identity otherwise.
-  return useMemo(() => {
+  return readOptions([exerciseRepo.version, typeRepo.version], () => {
     const allExercises = exerciseRepo.query({ orderBy: asc(exercises.name) });
     const typeMap = new Map(typeRepo.query().map(t => [t.id, t.name]));
     const mgMap = new Map<string, string>(
@@ -30,5 +30,5 @@ export function useExerciseOptions(): ExerciseOption[] {
         .map(id => mgMap.get(id))
         .filter(name => name != null),
     }));
-  }, [exerciseRepo, typeRepo]);
+  });
 }

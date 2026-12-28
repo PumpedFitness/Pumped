@@ -204,6 +204,27 @@
       "when": 1789820000000,
       "tag": "0028_periodizations",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1798156800000,
+      "tag": "0029_history_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1798407900000,
+      "tag": "0030_back_off_progression",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1798500000000,
+      "tag": "0031_kettlebell_equipment",
+      "breakpoints": true
     }
   ]
 }

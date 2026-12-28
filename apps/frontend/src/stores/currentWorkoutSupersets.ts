@@ -4,7 +4,11 @@
 // removing one takes a set from every member. Keeping that here rather than in
 // the store means the "all members stay level" rule has exactly one home.
 
+import { randomUUID } from 'expo-crypto';
 import {
+  alignSetCount,
+  blockExercises,
+  moveInArray,
   groupIntoBlocks,
   normalizeSupersets,
 } from '@/data/local/workouts/supersets';
@@ -108,4 +112,64 @@ export function roundIndexOfSet(
   setId: string,
 ): number {
   return exercise.sets.findIndex(set => set.id === setId);
+}
+
+export type BlockChange =
+  | { kind: 'move'; from: number; to: number }
+  | { kind: 'combine'; from: number; to: number }
+  | { kind: 'split'; from: number };
+
+export function changeWorkoutBlocks(
+  workout: CurrentWorkout,
+  change: BlockChange,
+): CurrentWorkout {
+  const blocks = groupIntoBlocks(workout.exercises, workout.supersets);
+  const source = blocks[change.from];
+  if (!source) return workout;
+  if (change.kind === 'split') {
+    if (source.kind !== 'superset') return workout;
+    return settleWorkoutSupersets(
+      workout,
+      workout.exercises.map(item =>
+        item.supersetId === source.group.id
+          ? { ...item, supersetId: null }
+          : item,
+      ),
+    );
+  }
+  const target = blocks[change.to];
+  if (!target || target === source) return workout;
+  if (change.kind === 'move') {
+    return settleWorkoutSupersets(
+      workout,
+      moveInArray(blocks, change.from, change.to).flatMap(blockExercises),
+    );
+  }
+  const group =
+    target.kind === 'superset'
+      ? target.group
+      : source.kind === 'superset'
+      ? source.group
+      : { id: randomUUID(), restSeconds: null, transitionRestSeconds: null };
+  // Keep the longer member intact. Only pad shorter members with unlogged sets.
+  const members = [...blockExercises(target), ...blockExercises(source)];
+  const rounds = Math.max(...members.map(item => item.sets.length));
+  const merged = members.map(member => ({
+    ...member,
+    supersetId: group.id,
+    sets: alignSetCount(member.sets, rounds, () => createCurrentWorkoutSet(0)),
+  }));
+  const exercises = blocks.flatMap(block =>
+    block === source ? [] : block === target ? merged : blockExercises(block),
+  );
+  return settleWorkoutSupersets(
+    {
+      ...workout,
+      supersets: [
+        ...workout.supersets.filter(item => item.id !== group.id),
+        group,
+      ],
+    },
+    exercises,
+  );
 }

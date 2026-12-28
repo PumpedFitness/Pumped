@@ -5,6 +5,7 @@ import {
   linearProgressionFields,
 } from '@/data/local/sets/progressionGoals';
 import type { ProgressionGoal } from '@/types/setType';
+import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { RangeRolloverProgressionEditor } from '@/components/exercise/set-table/RangeRolloverProgressionEditor';
 import type { DraftField } from './draft';
 import { ProgressionNumberInputRow } from './ProgressionNumberInputRow';
@@ -153,12 +154,49 @@ function incrementSuffix(
   return undefined;
 }
 
+type PercentageGoalEditorProps = {
+  goal: Extract<ProgressionGoal, { kind: 'percentage' }>;
+  onChange: (goal: ProgressionGoal) => void;
+};
+
+function PercentageGoalEditor({ goal, onChange }: PercentageGoalEditorProps) {
+  const { t } = useTranslation();
+  return (
+    <View className="gap-3 rounded-[16px] bg-surface-card p-3">
+      <SegmentedControl
+        value={goal.basis}
+        options={[
+          { value: 'estimated1Rm', label: t('progression.modes.estimated1Rm') },
+          { value: 'lastSet', label: t('progression.modes.lastSet') },
+        ]}
+        onChange={basis =>
+          onChange({
+            ...goal,
+            basis: basis === 'lastSet' ? 'lastSet' : 'estimated1Rm',
+          })
+        }
+      />
+      <ProgressionNumberInputRow
+        label={t('progression.modes.percentage')}
+        value={goal.percent}
+        decimals={0}
+        suffix="%"
+        onChange={percent => onChange({ ...goal, percent })}
+      />
+    </View>
+  );
+}
+
 export function ProgressionGoalDetails({
   goal,
   fields,
   onChange,
 }: ProgressionGoalDetailsProps) {
   const { t } = useTranslation();
+
+  if (goal.kind === 'percentage') {
+    return <PercentageGoalEditor goal={goal} onChange={onChange} />;
+  }
 
   if (goal.kind === 'rangeRollover') {
     const progressionFields = fields.map((field, index) => ({

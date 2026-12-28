@@ -18,9 +18,10 @@ import {
 import {
   type CurrentWorkout,
   buildTemplateSyncInput,
+  completedWorkoutSnapshot,
   currentWorkoutElapsedMs,
   hasWorkoutStructureChanged,
-  isCurrentWorkoutComplete,
+  canFinishCurrentWorkout,
   requireCurrentWorkout,
 } from '@/stores/currentWorkoutModel';
 import { useCurrentWorkoutStore } from '@/stores/currentWorkoutStore';
@@ -121,12 +122,13 @@ export function useCurrentWorkout() {
 
   const finishWorkout = useCallback(
     (input?: FinishCurrentWorkoutInput): WorkoutFinishSummary => {
-      const workout = requireCurrentWorkout(
+      const draft = requireCurrentWorkout(
         useCurrentWorkoutStore.getState().currentWorkout,
       );
-      if (!isCurrentWorkoutComplete(workout, getSetTypeFieldDefs)) {
-        throw new Error(i18n.t('errors.completeEverySet'));
+      if (!canFinishCurrentWorkout(draft, getSetTypeFieldDefs)) {
+        throw new Error(i18n.t('errors.completeOneSet'));
       }
+      const workout = completedWorkoutSnapshot(draft);
       if (input?.updateTemplate) {
         if (!workout.workoutTemplateId) {
           throw new Error(i18n.t('errors.templateNotFound'));
@@ -135,7 +137,7 @@ export function useCurrentWorkout() {
         if (!template) {
           throw new Error(i18n.t('errors.templateNotFound'));
         }
-        saveWorkoutTemplate(buildTemplateSyncInput(workout, template));
+        saveWorkoutTemplate(buildTemplateSyncInput(draft, template));
       }
       const endedAt = Date.now();
       const session = saveCompletedWorkout({
@@ -170,7 +172,7 @@ export function useCurrentWorkout() {
   const canFinish = useMemo(
     () =>
       currentWorkout
-        ? isCurrentWorkoutComplete(currentWorkout, getSetTypeFieldDefs)
+        ? canFinishCurrentWorkout(currentWorkout, getSetTypeFieldDefs)
         : false,
     [currentWorkout],
   );

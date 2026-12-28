@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { TrackIllnessSheet } from '@/components/health/TrackIllnessSheet';
-import { useStartSession } from '@/hooks/useStartSession';
 import { QuickActions } from './QuickActions';
 import { useQuickActions } from './useQuickActions';
 
@@ -20,11 +19,10 @@ type WidgetProps = { colSpan: number; width: number; editing: boolean };
  * once: the grid's own remove badge for the whole widget, and per-circle
  * add/remove inside it.
  */
-export function QuickActionsWidget({ editing }: WidgetProps) {
+export function QuickActionsWidget({ editing, width }: WidgetProps) {
   const { t } = useTranslation();
-  const startSession = useStartSession();
   const [illnessSheet, setIllnessSheet] = useState(false);
-  const quick = useQuickActions(startSession, () => setIllnessSheet(true));
+  const quick = useQuickActions(() => setIllnessSheet(true));
 
   if (quick.actions.length === 0 && !editing) {
     // Everything removed and nothing to edit — the widget keeps its slot in
@@ -35,6 +33,7 @@ export function QuickActionsWidget({ editing }: WidgetProps) {
   return (
     <>
       <QuickActions
+        width={width}
         actions={quick.actions}
         available={quick.available}
         editing={editing}

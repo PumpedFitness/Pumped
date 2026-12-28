@@ -12,7 +12,6 @@ import { ConnectedCurrentWorkoutOverlay } from '@/components/workout/current-wor
 import { ConnectedTourOverlay } from '@/components/tour';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import { screenTestID } from './testIDs';
-import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -111,29 +110,10 @@ function withScreenTestID(
   return ScreenWithTestID;
 }
 
-const ALL_SCREENS = TABS.map(tab => ({
+export const TAB_SCREENS = TABS.map(tab => ({
   ...tab,
   component: withScreenTestID(tab.name, tab.component),
 }));
-
-/**
- * Der Erholungs-Tab erscheint erst, wenn eine Gesundheitsquelle verbunden ist.
- *
- * Ein Tab, der nur eine Aufforderung zum Verbinden zeigt, wäre ein Platzhalter
- * in der wertvollsten Leiste der App. Wer keinen Tracker nutzt, soll ihn nie zu
- * sehen bekommen — verbunden wird in den Einstellungen oder im Wizard.
- *
- * Die Liste ist bewusst am Modulrand vorgerechnet: Screen-Identität muss über
- * Renders stabil bleiben, sonst hängt React Navigation jeden Tab neu ein.
- */
-const SCREENS_WITHOUT_RECOVERY = ALL_SCREENS.filter(
-  screen => screen.name !== 'Recovery',
-);
-
-export function useTabScreens() {
-  const hasRecoveryTab = useHealthSettingsStore(state => state.sourceConnected);
-  return hasRecoveryTab ? ALL_SCREENS : SCREENS_WITHOUT_RECOVERY;
-}
 
 /**
  * Shared chrome around either tab navigator: the background container with the

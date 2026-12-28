@@ -14,6 +14,7 @@ import {
 
 const storage = createMMKV({ id: 'health-settings-storage' });
 
+const PREVIEW_KEY = 'preview_health';
 const MODEL_KEY = 'estimator_model';
 const CONNECTED_KEY = 'source_connected';
 const LAST_SYNC_KEY = 'last_synced_at';
@@ -35,14 +36,9 @@ function readThresholds(): ScoreThresholds {
 }
 
 type HealthSettingsState = {
-  /**
-   * Ob eine Quelle verbunden ist.
-   *
-   * Persistiert und synchron, weil die Tab-Leiste davon abhängt: Ein
-   * asynchroner Zustand ließe den Erholungs-Tab bei jedem Start kurz
-   * auftauchen oder verschwinden.
-   */
   sourceConnected: boolean;
+  previewHealth: boolean;
+  setPreviewHealth: (enabled: boolean) => void;
   setSourceConnected: (connected: boolean) => void;
   /**
    * Das gewählte Schätzmodell. Vorgabe ist `rec` — HRV-geführt, wie im
@@ -86,6 +82,12 @@ export const useHealthSettingsStore = create<HealthSettingsState>(
 
     return {
       modelId: stored !== undefined && isModelId(stored) ? stored : 'rec',
+      previewHealth: __DEV__ && storage.getBoolean(PREVIEW_KEY) === true,
+      setPreviewHealth: previewHealth => {
+        if (!__DEV__) return;
+        storage.set(PREVIEW_KEY, previewHealth);
+        set({ previewHealth });
+      },
       sourceConnected: storage.getBoolean(CONNECTED_KEY) ?? false,
       lastSyncedAt: storage.getNumber(LAST_SYNC_KEY) ?? null,
       scale: normalizeScale(storage.getNumber(SCALE_KEY)),
@@ -108,6 +110,8 @@ export const useHealthSettingsStore = create<HealthSettingsState>(
         set({ lastSyncedAt });
       },
       setSourceConnected: sourceConnected => {
+        if (sourceConnected && get().previewHealth)
+          get().setPreviewHealth(false);
         storage.set(CONNECTED_KEY, sourceConnected);
         set({ sourceConnected });
       },

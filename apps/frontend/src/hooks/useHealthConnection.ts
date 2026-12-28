@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { create } from 'zustand';
 import { healthSources } from '@/data/local/health/source';
-import { syncHealthData } from '@/data/local/health/syncService';
+import {
+  syncHealthData,
+  type SyncProgress,
+} from '@/data/local/health/syncService';
 import { AuthError } from '@/lib/health/sources/errors';
-import type { SourceId, SourceState } from '@/lib/health/sources/types';
+import type {
+  SourceId,
+  SourceState,
+  HealthSource,
+} from '@/lib/health/sources/types';
 import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
 
 /** Eine Quelle, so weit die Oberfläche sie kennen muss. */
@@ -27,8 +35,6 @@ export type HealthConnection = {
   readonly state: SourceState | null;
   readonly isConnected: boolean;
   readonly isBusy: boolean;
-  /** Was gerade geladen wird, für die Statuszeile. */
-  readonly progressLabel: string | null;
   /** Klartext für die UI. `null`, solange nichts schiefging. */
   readonly error: string | null;
   /** Anmeldung abgelaufen — hier hilft nur ein erneutes Verbinden. */
@@ -59,18 +65,23 @@ export type HealthConnection = {
  *
  * Die Einstellungen zeigen jede Quelle mit ihrer eigenen Zeile, und eine, die es
  * auf diesem Gerät nicht gibt, soll ihren Grund nennen können statt bloß
- * ausgegraut dazustehen. Eine Quelle, deren Abfrage scheitert, gilt als getrennt
- * — sie darf die anderen nicht mitreißen.
+ * ausgegraut dazustehen. Eine fehlgeschlagene Prüfung ist kein Widerruf.
  */
-function readAllStates(): Promise<ReadonlyMap<SourceId, SourceState>> {
-  return Promise.all(
-    healthSources.all.map(entry =>
-      entry
-        .getState()
-        .catch((): SourceState => ({ kind: 'disconnected' }))
-        .then(next => [entry.descriptor.id, next] as const),
-    ),
-  ).then(entries => new Map(entries));
+async function readAllStates() {
+  const states = new Map<SourceId, SourceState>();
+  await Promise.all(
+    healthSources.all.map(async entry => {
+      try {
+        states.set(entry.descriptor.id, await entry.getState());
+      } catch (error) {
+        states.set(entry.descriptor.id, {
+          kind: 'unavailable',
+          reason: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }),
+  );
+  return states;
 }
 
 function describeSources(
@@ -87,6 +98,38 @@ function describeSources(
   }));
 }
 
+// A sync can outlive the screen that started it. Only the progress bar
+// subscribes to window updates, so charts don't rerender on every page.
+export const useHealthSync = create<{
+  activeId: SourceId;
+  states: ReadonlyMap<SourceId, SourceState>;
+  busy: boolean;
+  progress: SyncProgress | null;
+}>(() => ({
+  activeId: healthSources.active.descriptor.id,
+  states: new Map(),
+  busy: false,
+  progress: null,
+}));
+
+function updateConnection(id: SourceId, kind: 'connected' | 'disconnected') {
+  useHealthSync.setState(current => ({
+    activeId: id,
+    states: new Map(current.states).set(id, { kind }),
+  }));
+  useHealthSettingsStore.getState().setSourceConnected(kind === 'connected');
+}
+
+function beginOperation() {
+  if (useHealthSync.getState().busy) return false;
+  useHealthSync.setState({ busy: true, progress: null });
+  return true;
+}
+
+function endOperation() {
+  useHealthSync.setState({ busy: false, progress: null });
+}
+
 export function useHealthConnection(): HealthConnection {
   const setSourceConnected = useHealthSettingsStore(
     store => store.setSourceConnected,
@@ -96,14 +139,9 @@ export function useHealthConnection(): HealthConnection {
     store => store.setLastSyncedAt,
   );
 
-  const [activeId, setActiveId] = useState<SourceId>(
-    healthSources.active.descriptor.id,
-  );
-  const [states, setStates] = useState<ReadonlyMap<SourceId, SourceState>>(
-    new Map(),
-  );
-  const [isBusy, setBusy] = useState(false);
-  const [progressLabel, setProgressLabel] = useState<string | null>(null);
+  const activeId = useHealthSync(store => store.activeId);
+  const states = useHealthSync(store => store.states);
+  const isBusy = useHealthSync(state => state.busy);
   const [error, setError] = useState<string | null>(null);
   const [needsReauth, setNeedsReauth] = useState(false);
 
@@ -113,12 +151,19 @@ export function useHealthConnection(): HealthConnection {
   const state = states.get(activeId) ?? null;
 
   useEffect(() => {
+    const snapshot = useHealthSync.getState();
+    if (snapshot.busy) return;
     let active = true;
 
     void readAllStates().then(next => {
-      if (!active) return;
-      setStates(next);
-      setSourceConnected(next.get(activeId)?.kind === 'connected');
+      // A newer connection or a user-initiated disconnect supersedes this read.
+      const current = useHealthSync.getState();
+      if (!active || current.busy || current.states !== snapshot.states) return;
+      useHealthSync.setState({ states: next });
+      const kind = next.get(activeId)?.kind;
+      if (kind === 'connected' || kind === 'disconnected') {
+        setSourceConnected(kind === 'connected');
+      }
     });
 
     return () => {
@@ -126,34 +171,33 @@ export function useHealthConnection(): HealthConnection {
     };
   }, [activeId, setSourceConnected]);
 
-  const runSync = useCallback(async (): Promise<boolean> => {
-    const result = await syncHealthData({
-      source,
-      onProgress: progress => setProgressLabel(progress.label),
-    });
-    setProgressLabel(null);
+  const runSync = useCallback(
+    async (target: HealthSource): Promise<boolean> => {
+      const result = await syncHealthData({
+        source: target,
+        onProgress: progress => useHealthSync.setState({ progress }),
+      });
 
-    if (result.needsReauth) {
-      setNeedsReauth(true);
-      setError(result.abortedBy);
-      setStates(current =>
-        new Map(current).set(source.descriptor.id, { kind: 'disconnected' }),
+      if (result.needsReauth) {
+        setNeedsReauth(true);
+        setError(result.abortedBy);
+        updateConnection(target.descriptor.id, 'disconnected');
+        return false;
+      }
+
+      const failed = result.outcomes.filter(
+        outcome => outcome.status === 'failed',
       );
-      setSourceConnected(false);
-      return false;
-    }
-
-    const failed = result.outcomes.filter(
-      outcome => outcome.status === 'failed',
-    );
-    // Ein Teilausfall ist kein Fehlschlag: Die übrigen Metriken sind da, und
-    // der Score rechnet mit weniger Termen weiter. Sichtbar bleibt es trotzdem.
-    setError(failed.length === 0 ? null : failed[0].error);
-    // Auch nach einem Teilausfall: Es **wurde** nachgesehen, und genau das sagt
-    // die Zeile im Kopf aus. Nur der Abbruch mangels Anmeldung zählt nicht.
-    setLastSyncedAt(Date.now());
-    return true;
-  }, [setLastSyncedAt, setSourceConnected, source]);
+      // Ein Teilausfall ist kein Fehlschlag: Die übrigen Metriken sind da, und
+      // der Score rechnet mit weniger Termen weiter. Sichtbar bleibt es trotzdem.
+      setError(failed.length === 0 ? null : failed[0].error);
+      // Auch nach einem Teilausfall: Es **wurde** nachgesehen, und genau das sagt
+      // die Zeile im Kopf aus. Nur der Abbruch mangels Anmeldung zählt nicht.
+      setLastSyncedAt(Date.now());
+      return true;
+    },
+    [setLastSyncedAt],
+  );
 
   const connectSource = useCallback(
     async (id: SourceId): Promise<boolean> => {
@@ -162,7 +206,7 @@ export function useHealthConnection(): HealthConnection {
       );
       if (target === undefined) return false;
 
-      setBusy(true);
+      if (!beginOperation()) return false;
       setError(null);
       setNeedsReauth(false);
       try {
@@ -171,15 +215,8 @@ export function useHealthConnection(): HealthConnection {
         // einer anderen Quelle gehört. Wer vorher räumt und dann am Consent
         // scheitert, steht ohne Daten und ohne Verbindung da.
         await healthSources.activate(target);
-        setActiveId(id);
-        setStates(current => new Map(current).set(id, { kind: 'connected' }));
-        setSourceConnected(true);
-        await syncHealthData({
-          source: target,
-          onProgress: progress => setProgressLabel(progress.label),
-        });
-        setLastSyncedAt(Date.now());
-        return true;
+        updateConnection(id, 'connected');
+        return await runSync(target);
       } catch (caught) {
         // Ein Abbruch ist keine Störung — der Nutzer hat sich entschieden.
         if (caught instanceof AuthError && caught.kind === 'cancelled') {
@@ -188,11 +225,10 @@ export function useHealthConnection(): HealthConnection {
         setError(caught instanceof Error ? caught.message : String(caught));
         return false;
       } finally {
-        setBusy(false);
-        setProgressLabel(null);
+        endOperation();
       }
     },
-    [setLastSyncedAt, setSourceConnected],
+    [runSync],
   );
 
   const connect = useCallback(
@@ -201,32 +237,29 @@ export function useHealthConnection(): HealthConnection {
   );
 
   const disconnect = useCallback(async () => {
-    setBusy(true);
+    if (!beginOperation()) return;
     try {
       await source.disconnect();
-      setStates(current =>
-        new Map(current).set(source.descriptor.id, { kind: 'disconnected' }),
-      );
-      setSourceConnected(false);
+      updateConnection(source.descriptor.id, 'disconnected');
       setError(null);
       setNeedsReauth(false);
     } finally {
-      setBusy(false);
+      endOperation();
     }
-  }, [setSourceConnected, source]);
+  }, [source]);
 
   const sync = useCallback(async (): Promise<boolean> => {
-    setBusy(true);
+    if (!beginOperation()) return false;
     try {
-      return await runSync();
+      setError(null);
+      return await runSync(source);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
       return false;
     } finally {
-      setBusy(false);
-      setProgressLabel(null);
+      endOperation();
     }
-  }, [runSync]);
+  }, [runSync, source]);
 
   const sources = useMemo(
     () => describeSources(states, activeId),
@@ -237,7 +270,6 @@ export function useHealthConnection(): HealthConnection {
     state,
     isConnected: state?.kind === 'connected',
     isBusy,
-    progressLabel,
     error,
     needsReauth,
     sourceName: source.descriptor.name,

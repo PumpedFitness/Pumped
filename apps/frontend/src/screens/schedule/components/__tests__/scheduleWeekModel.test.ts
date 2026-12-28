@@ -1,5 +1,7 @@
 import {
+  buildEmbeddedPlanWeek,
   buildScheduleWeek,
+  matchesPlannedWorkout,
   completedByDay,
   visibleWorkouts,
   weekCounts,
@@ -26,6 +28,7 @@ test('a rest-day workout adds a training day without changing the rotation or pl
   const logged = [15, 17, 19, 19].map((date, index) => ({
     id: String(index),
     name: 'Pull',
+    workoutTemplateId: null,
     startedAt: new Date(2026, 11, date, 0, 15).getTime(),
     picture: null,
     icon: null,
@@ -67,4 +70,57 @@ test('a rest-day workout adds a training day without changing the rotation or pl
   expect(visibleWorkouts(week.days[1])[0].name).toBe('Pull');
   expect(visibleWorkouts(week.days[5])).toHaveLength(2);
   expect(week.tomorrow.templates[0].name).toBe('Push');
+});
+
+test('an extra session leaves the planned workout available and counts one training day', () => {
+  const extra = {
+    ...template,
+    id: 'extra',
+    name: 'Workout',
+    workoutTemplateId: null,
+  };
+  const day = (sessions: (typeof extra)[]) =>
+    buildEmbeddedPlanWeek(
+      () => [template],
+      monday,
+      new Map([[monday, sessions]]),
+      [],
+    ).days[0];
+  const pending = day([extra]);
+  expect(pending.status).toBe('planned');
+  expect(visibleWorkouts(pending).map(item => item.name)).toEqual([
+    'Push',
+    'Workout',
+  ]);
+  const done = day([extra, { ...extra, id: 'trained', name: 'Push' }]);
+  expect(done.status).toBe('done');
+  expect(visibleWorkouts(done).map(item => item.name)).toEqual([
+    'Push',
+    'Workout',
+  ]);
+  expect(weekCounts([done])).toEqual({ done: 1, planned: 1 });
+});
+
+test('library workouts match by template id even after a rename', () => {
+  expect(
+    matchesPlannedWorkout(
+      { workoutTemplateId: null, name: template.name },
+      template,
+      false,
+    ),
+  ).toBe(false);
+  expect(
+    matchesPlannedWorkout(
+      { workoutTemplateId: 'other', name: template.name },
+      template,
+      false,
+    ),
+  ).toBe(false);
+  expect(
+    matchesPlannedWorkout(
+      { workoutTemplateId: template.id, name: 'Old name' },
+      template,
+      false,
+    ),
+  ).toBe(true);
 });

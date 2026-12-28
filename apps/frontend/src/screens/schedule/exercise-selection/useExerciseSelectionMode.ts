@@ -13,7 +13,10 @@ type SelectionPayload = Omit<ExerciseSelectionResult, 'id'>;
  * flagging the one list, where "make this a superset" would mean "make the
  * entire workout one superset".
  */
-export function useExerciseSelectionMode(initialSelectedExerciseIds: string[]) {
+export function useExerciseSelectionMode(
+  initialSelectedExerciseIds: string[],
+  single = false,
+) {
   const [mode, setMode] = useState<ExerciseSelectionMode>('individual');
   const [selectedIds, setSelectedIds] = useState(initialSelectedExerciseIds);
   const [supersetIds, setSupersetIds] = useState<string[]>([]);
@@ -31,9 +34,9 @@ export function useExerciseSelectionMode(initialSelectedExerciseIds: string[]) {
         setSupersetIds(update);
         return;
       }
-      setSelectedIds(update);
+      setSelectedIds(single ? [exerciseId] : update);
     },
-    [isSuperset],
+    [isSuperset, single],
   );
 
   const startSuperset = useCallback(() => {
@@ -64,7 +67,9 @@ export function useExerciseSelectionMode(initialSelectedExerciseIds: string[]) {
     isSuperset,
     activeIds,
     selectedCount: activeIds.length,
-    canConfirm: isSuperset ? supersetIds.length >= 2 : true,
+    canConfirm: isSuperset
+      ? supersetIds.length >= 2
+      : !single || selectedIds.length === 1,
     toggle,
     startSuperset,
     cancelSuperset,

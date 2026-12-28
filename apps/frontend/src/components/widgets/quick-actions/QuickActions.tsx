@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { ClayIcon, colors, shadows, type IconName } from '@pumped/ui';
 
 export type QuickAction = {
@@ -16,6 +15,7 @@ export type QuickActionOption = {
 };
 
 type QuickActionsProps = {
+  width: number;
   actions: QuickAction[];
   /** Catalog entries not currently on the home screen — only shown while editing. */
   available: QuickActionOption[];
@@ -95,6 +95,7 @@ function QuickActionCircle({
  * grow or shrink as actions are added and removed.
  */
 export function QuickActions({
+  width,
   actions,
   available,
   editing,
@@ -103,18 +104,10 @@ export function QuickActions({
   addLabel,
   removeLabel,
 }: QuickActionsProps) {
-  const [rowWidth, setRowWidth] = useState(0);
-  const onLayout = (event: LayoutChangeEvent) =>
-    setRowWidth(event.nativeEvent.layout.width);
-
-  const size = (rowWidth - GAP * (COLUMNS - 1)) / COLUMNS;
+  const size = (width - GAP * (COLUMNS - 1)) / COLUMNS;
 
   return (
-    <View
-      onLayout={onLayout}
-      className="flex-row flex-wrap"
-      style={{ columnGap: GAP, rowGap: 16 }}
-    >
+    <View className="flex-row flex-wrap" style={{ columnGap: GAP, rowGap: 16 }}>
       {size > 0 &&
         actions.map(action => (
           <QuickActionCircle

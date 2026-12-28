@@ -15,7 +15,8 @@ export type ExerciseOption = {
 
 export type ExerciseSelectionResult = {
   id: string;
-  /** The complete selection, replacing the caller's exercise list. */
+  /** In replacement mode exerciseIds contains only the chosen substitute. */
+  replaceExerciseId?: string;
   exerciseIds: string[];
   /** The subset the user confirmed as a new superset, if they used that mode.
    *  Additive on purpose: `exerciseIds` keeps its meaning, so callers that do

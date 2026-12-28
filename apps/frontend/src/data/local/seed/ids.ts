@@ -20,6 +20,11 @@ export const EXERCISE_TYPE_IDS = {
   machine: 'default-et-machine',
   band: 'default-et-band',
   bodyweight: 'default-et-bodyweight',
+  barbell: 'default-et-barbell',
+  dumbbell: 'default-et-dumbbell',
+  cable: 'default-et-cable',
+  plate: 'default-et-plate',
+  kettlebell: 'default-et-kettlebell',
 } as const;
 
 export const EXERCISE_IDS = {

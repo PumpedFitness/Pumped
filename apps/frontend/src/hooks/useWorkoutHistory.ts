@@ -4,7 +4,8 @@ import {
   getWorkoutSession,
   listWorkoutSessions,
 } from '@/data/local/workouts/sessions';
-import { useTableQuery } from '@/data/local/tableVersions';
+import { sharedQuery } from './sharedQuery';
+import { useTableVersion } from '@/data/local/tableVersions';
 import {
   healthRawSample,
   performedSets,
@@ -14,11 +15,14 @@ import { resolveSetWeightReps } from '@/data/local/sets/setTypes';
 import type { ExerciseOption } from '@/types/exercise';
 import type { PerformedSet, WorkoutSessionDetails } from '@/types/workout';
 import { useExerciseOptions } from './useExerciseOptions';
-import { workoutRecordCounts } from '@/data/local/workouts/workoutRecordCounts';
+import {
+  workoutRecordsBySet,
+  type SetRecords,
+} from '@/data/local/workouts/workoutRecordCounts';
 import { loadWorkoutHeartRateAverages } from '@/data/local/workouts/workoutHeartRate';
 
 // Volume = weight × reps, resolved generically from the set type's fields.
-function performedSetVolume(set: PerformedSet): number {
+export function performedSetVolume(set: PerformedSet): number {
   const { weight, reps } = resolveSetWeightReps(set);
   return (weight ?? 0) * reps;
 }
@@ -30,13 +34,14 @@ export type WorkoutHistoryItem = WorkoutSessionDetails & {
   muscleGroupNames: string[];
   totalVolumeKg: number;
   recordCount: number;
+  recordsBySet: SetRecords;
   averageHeartRate: number | null;
 };
 
 function buildWorkoutHistoryItem(
   session: WorkoutSessionDetails,
   exerciseById: Map<string, ExerciseOption>,
-  recordCount: number,
+  recordsBySet: SetRecords,
   averageHeartRate: number | null,
 ): WorkoutHistoryItem {
   const exerciseIds = [
@@ -57,7 +62,11 @@ function buildWorkoutHistoryItem(
 
   return {
     ...session,
-    recordCount,
+    recordsBySet,
+    recordCount: [...recordsBySet.values()].reduce(
+      (sum, count) => sum + count.length,
+      0,
+    ),
     averageHeartRate,
     durationMinutes: Math.max(
       1,
@@ -96,12 +105,17 @@ function loadCompletedHistory(
     .filter(session => session.endedAt !== null)
     .map(session => getWorkoutSession(session.id))
     .filter((session): session is WorkoutSessionDetails => session !== null);
-  const recordCounts = workoutRecordCounts(
+  const recordCounts = workoutRecordsBySet(
     sessions.map(session => ({
       ...session,
       sets: session.sets.map(set => {
         const { weight, reps } = resolveSetWeightReps(set);
-        return { exerciseId: set.exerciseId, weightKg: weight, reps };
+        return {
+          exerciseId: set.exerciseId,
+          id: set.id,
+          weightKg: weight,
+          reps,
+        };
       }),
     })),
   );
@@ -109,22 +123,25 @@ function loadCompletedHistory(
     buildWorkoutHistoryItem(
       session,
       exerciseById,
-      recordCounts.get(session.id) ?? 0,
+      recordCounts.get(session.id) ?? new Map(),
       null,
     ),
   );
 }
 
+const readHistory = sharedQuery<WorkoutHistoryItem[]>();
+const readHeartRates =
+  sharedQuery<ReturnType<typeof loadWorkoutHeartRateAverages>>();
+
 export function useWorkoutHistory(): UseWorkoutHistoryResult {
   const exerciseOptions = useExerciseOptions();
-  const history = useTableQuery(
-    [workoutSessions, performedSets],
-    () => loadCompletedHistory(exerciseOptions),
-    [exerciseOptions],
+  const version = useTableVersion(workoutSessions, performedSets);
+  const history = readHistory([version, exerciseOptions], () =>
+    loadCompletedHistory(exerciseOptions),
   );
-
-  const heartRates = useTableQuery(
-    [workoutSessions, healthRawSample],
+  const healthVersion = useTableVersion(workoutSessions, healthRawSample);
+  const heartRates = readHeartRates(
+    [healthVersion],
     loadWorkoutHeartRateAverages,
   );
   const workouts = useMemo(

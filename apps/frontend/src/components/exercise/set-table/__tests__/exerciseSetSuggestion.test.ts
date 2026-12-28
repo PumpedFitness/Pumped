@@ -1,3 +1,4 @@
+import { formatSetNumber } from '../setCardFields';
 import type { SetTypeFieldDef, SetTypeFieldConfig } from '@/types/setType';
 import type { SetFieldValue } from '@/types/workout';
 import {
@@ -124,4 +125,14 @@ describe('fillEmptyFieldsFromSuggestion', () => {
       values,
     );
   });
+});
+
+test('set values display up to two decimals without rounding quarter kilos away', () => {
+  expect([41.25, 43.75, 82.5, 50, 12.346].map(formatSetNumber)).toEqual([
+    '41.25',
+    '43.75',
+    '82.5',
+    '50',
+    '12.35',
+  ]);
 });

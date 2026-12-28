@@ -1,12 +1,16 @@
+import { HealthSyncProgress } from '@/components/health/HealthSyncProgress';
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
+import { CTAButton } from '@pumped/ui/clay/CTAButton';
 import { useTranslation } from 'react-i18next';
 import { ScreenHeader } from '@pumped/ui/clay/ScreenHeader';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { colors, motion } from '@pumped/ui/theme/tokens';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
+import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
 import { useHealthConnection } from '@/hooks/useHealthConnection';
 import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
 import { formatChartDate, formatMetric, syncedAtKey } from './formatMetric';
@@ -39,35 +43,77 @@ function useMinuteTick(): number {
 
 type HealthSegment = (typeof SEGMENTS)[number];
 
-/**
- * Der Erholungs-Screen.
- *
- * Drei Abschnitte, wie die Fragen morgens aufeinander folgen: **Recovery** ist
- * das Urteil und woraus es entsteht, **Sleep** die Nacht dahinter, **Vitals**
- * die Verläufe. Vorher lag alles in einer langen Bahn und die Vitals hinter
- * einem Verweis auf einen eigenen Screen — der Umschalter stellt die drei auf
- * dieselbe Ebene, wie Library und Plan es auch tun.
- *
- * Jede Zahl kommt mit ihrer Referenz; wo die Historie zu dünn ist, steht der
- * Stand der Historie statt einer erfundenen Spanne.
- */
 export function HealthScreen() {
+  const connection = useHealthConnection();
+  const connected = useHealthSettingsStore(state => state.sourceConnected);
+  const preview = useHealthSettingsStore(state => state.previewHealth);
+  if (!connected && !preview) return <ConnectHealthPrompt />;
+  return (
+    <RecoveryDashboard
+      connection={connection}
+      preview={preview && !connected}
+    />
+  );
+}
+
+function ConnectHealthPrompt() {
+  const { t } = useTranslation();
+  const navigation = useNavigation();
+  return (
+    <ScrollView contentContainerClassName="flex-grow px-5 pt-4 pb-8">
+      <ScreenHeader
+        title={t('tabs.recovery')}
+        trailing={<ProfileAvatarButton />}
+      />
+      <View className="flex-1 items-center justify-center py-8">
+        <View className="w-full max-w-[420px] items-center rounded-[28px] bg-surface-card px-5 py-6">
+          <View className="size-16 items-center justify-center rounded-full bg-accent-soft">
+            <ClayIcon name="pulse" size={32} color={colors.accent} />
+          </View>
+          <Text className="t-title mt-4 text-center">
+            {t('health.connectTitle')}
+          </Text>
+          <Text className="mt-2 text-center text-[15px] leading-[22px] text-muted">
+            {t('health.connectBody')}
+          </Text>
+          <CTAButton
+            testID="recovery_choose_source"
+            className="mt-6 self-stretch"
+            label={t('health.chooseSource')}
+            onPress={() =>
+              navigation.navigate('SettingsGroup', { group: 'recovery' })
+            }
+          />
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+type RecoveryDashboardProps = {
+  preview: boolean;
+  connection: ReturnType<typeof useHealthConnection>;
+};
+
+function RecoveryDashboard({ preview, connection }: RecoveryDashboardProps) {
   const { t, i18n } = useTranslation();
   const [segment, setSegment] = useState<HealthSegment>('recovery');
-  const snapshot = useHealthSnapshot();
-  const connection = useHealthConnection();
+  const snapshot = useHealthSnapshot(new Date(), preview);
   const { result } = snapshot;
 
-  const now = useMinuteTick();
-
-  const synced = syncedAtKey(connection.lastSyncedAt, now);
+  const statusLine = useHealthStatus(
+    connection,
+    snapshot.referenceDate.daysStale,
+    preview,
+  );
   const refresh = (
     <RefreshControl
       refreshing={connection.isBusy}
       onRefresh={() => {
         // Ohne Verbindung gäbe es nichts zu holen; der Zug liefe ins Leere und
         // endete in einer Fehlermeldung, die nichts erklärt.
-        if (connection.isConnected) void connection.sync();
+        if (connection.isConnected && !connection.isBusy)
+          void connection.sync();
       }}
       tintColor={colors.muted}
     />
@@ -85,28 +131,22 @@ export function HealthScreen() {
           title={t('tabs.recovery')}
           trailing={<ProfileAvatarButton />}
         />
-        <View className="flex-1 items-center justify-center px-5">
-          <ClayIcon name="pulse" size={34} color={colors.muted} />
-          <Text className="text-[17px] font-semibold text-foreground mt-4 text-center">
-            {t('health.metrics.emptyTitle')}
-          </Text>
-          <Text className="text-[13.5px] text-muted mt-2 text-center leading-[20px]">
-            {t('health.metrics.emptyBody')}
-          </Text>
-        </View>
+        {connection.isBusy ? (
+          <HealthSyncProgress />
+        ) : (
+          <View className="flex-1 items-center justify-center px-5">
+            <ClayIcon name="pulse" size={34} color={colors.muted} />
+            <Text className="text-[17px] font-semibold text-foreground mt-4 text-center">
+              {t('health.metrics.emptyTitle')}
+            </Text>
+            <Text className="text-[13.5px] text-muted mt-2 text-center leading-[20px]">
+              {t('health.metrics.emptyBody')}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     );
   }
-
-  // Rangfolge: was gerade passiert, dann wie alt die **Messung** ist, sonst
-  // wann zuletzt nachgesehen wurde. Die mittlere Stufe hat Vorrang, weil nur
-  // sie zum Handeln auffordert — ein frischer Sync über alten Daten sähe sonst
-  // nach Aktualität aus.
-  const statusLine = connection.isBusy
-    ? connection.progressLabel ?? t('health.settings.syncing')
-    : snapshot.referenceDate.daysStale > 0
-    ? t('health.metrics.stale', { count: snapshot.referenceDate.daysStale })
-    : t(synced.key, { count: synced.count });
 
   return (
     <ScrollView
@@ -123,14 +163,17 @@ export function HealthScreen() {
           status: statusLine,
         })}
       />
+      <HealthSyncProgress />
 
       <SegmentedControl
         className="mb-4"
         value={segment}
-        options={SEGMENTS.map(value => ({
-          value,
-          label: t(`health.segments.${value}`),
-        }))}
+        options={SEGMENTS.filter(value => !preview || value !== 'illness').map(
+          value => ({
+            value,
+            label: t(`health.segments.${value}`),
+          }),
+        )}
         onChange={value => setSegment(value as HealthSegment)}
       />
 
@@ -210,4 +253,24 @@ export function HealthScreen() {
       </Animated.View>
     </ScrollView>
   );
+}
+
+function useHealthStatus(
+  connection: ReturnType<typeof useHealthConnection>,
+  daysStale: number,
+  preview: boolean,
+) {
+  const { t } = useTranslation();
+  const synced = syncedAtKey(connection.lastSyncedAt, useMinuteTick());
+  // Rangfolge: was gerade passiert, dann wie alt die **Messung** ist, sonst
+  // wann zuletzt nachgesehen wurde. Die mittlere Stufe hat Vorrang, weil nur
+  // sie zum Handeln auffordert — ein frischer Sync über alten Daten sähe sonst
+  // nach Aktualität aus.
+  return preview
+    ? t('health.preview')
+    : connection.isBusy
+    ? t('health.settings.syncing')
+    : daysStale > 0
+    ? t('health.metrics.stale', { count: daysStale })
+    : t(synced.key, { count: synced.count });
 }

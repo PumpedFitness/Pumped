@@ -32,8 +32,7 @@ type DraggableWidgetProps = {
   dragging: boolean;
   settling: boolean;
   settlePoint: { x: number; y: number };
-  baseX: SharedValue<number>;
-  baseY: SharedValue<number>;
+  origin: { x: number; y: number };
   onDragStart: () => void;
   onDragMove: (id: string, translationX: number, translationY: number) => void;
   onDragPosition: (absoluteY: number) => void;
@@ -50,8 +49,7 @@ export function DraggableWidget({
   dragging,
   settling,
   settlePoint,
-  baseX,
-  baseY,
+  origin,
   onDragStart,
   onDragMove,
   onDragPosition,
@@ -82,18 +80,14 @@ export function DraggableWidget({
 
   useLayoutEffect(() => {
     if (settling) {
-      translateX.value = withTiming(settlePoint.x - baseX.value, {
+      translateX.value = withTiming(settlePoint.x - origin.x, {
         duration: DROP_SETTLE_MS,
       });
       translateY.value = withTiming(
-        settlePoint.y - baseY.value,
+        settlePoint.y - origin.y,
         { duration: DROP_SETTLE_MS },
         finished => {
           if (finished) {
-            baseX.value = settlePoint.x;
-            baseY.value = settlePoint.y;
-            translateX.value = 0;
-            translateY.value = 0;
             runOnJS(onSettleComplete)();
           }
         },
@@ -106,8 +100,8 @@ export function DraggableWidget({
     }
   }, [
     dragging,
-    baseX,
-    baseY,
+    origin.x,
+    origin.y,
     onSettleComplete,
     settlePoint.x,
     settlePoint.y,

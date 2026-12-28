@@ -6,6 +6,7 @@ import {
 } from '@/data/local/health/rawStore';
 import * as schema from '@/data/local/schema';
 import { useTableQuery } from '@/data/local/tableVersions';
+import { previewHealthInput } from '@/lib/health/preview';
 import type { Annotation } from '@/lib/health/algorithms/annotations';
 import {
   analyseSleep,
@@ -84,7 +85,10 @@ export type HealthSnapshot = {
  * `now` ist injizierbar, damit sich der Stichtag testen lässt, ohne die Uhr zu
  * stellen.
  */
-export function useHealthSnapshot(now: Date = new Date()): HealthSnapshot {
+export function useHealthSnapshot(
+  now: Date = new Date(),
+  preview = false,
+): HealthSnapshot {
   const modelId = useHealthSettingsStore(state => state.modelId);
   const scale = useHealthSettingsStore(state => state.scale);
   const thresholds = useHealthSettingsStore(state => state.thresholds);
@@ -102,9 +106,9 @@ export function useHealthSnapshot(now: Date = new Date()): HealthSnapshot {
       schema.healthAnnotations,
     ],
     () => {
-      const annotations = loadAnnotations();
+      const annotations = preview ? [] : loadAnnotations();
       const { series, nights } = buildMetricSeries(
-        loadMetricSeriesInput(),
+        preview ? previewHealthInput(new Date(today)) : loadMetricSeriesInput(),
         annotations,
       );
       const referenceDate = resolveReferenceDate(series, new Date(today));
@@ -137,14 +141,14 @@ export function useHealthSnapshot(now: Date = new Date()): HealthSnapshot {
         sleepScore: sleepScore(nights, referenceDate.date, annotations),
         annotations,
         heartRateCurve:
-          sleepAnalysis.lastNight === null
+          preview || sleepAnalysis.lastNight === null
             ? []
             : loadHeartRateCurve(
                 sleepAnalysis.lastNight.startTs,
                 sleepAnalysis.lastNight.endTs,
               ),
         nightBreathing:
-          sleepAnalysis.lastNight === null
+          preview || sleepAnalysis.lastNight === null
             ? {}
             : loadNightBreathing(
                 sleepAnalysis.lastNight.startTs,
@@ -158,6 +162,6 @@ export function useHealthSnapshot(now: Date = new Date()): HealthSnapshot {
           relationships(series, metric, days, referenceDate.date),
       };
     },
-    [modelId, today, scale, thresholdKey],
+    [modelId, today, scale, thresholdKey, preview],
   );
 }

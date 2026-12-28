@@ -1,3 +1,4 @@
+import { HealthSyncProgress } from '@/components/health/HealthSyncProgress';
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -63,6 +64,8 @@ function ModelSetting() {
 export function HealthSettings() {
   const { t } = useTranslation();
   const connection = useHealthConnection();
+  const preview = useHealthSettingsStore(state => state.previewHealth);
+  const setPreview = useHealthSettingsStore(state => state.setPreviewHealth);
   const snapshot = useHealthSnapshot();
 
   const confirmDisconnect = () => {
@@ -93,7 +96,7 @@ export function HealthSettings() {
     if (entry.state?.kind === 'unavailable') return entry.state.reason;
     if (entry.isActive) {
       if (connection.isBusy) {
-        return connection.progressLabel ?? t('health.settings.syncing');
+        return t('health.settings.syncing');
       }
       if (connection.needsReauth) return t('health.settings.needsReauth');
     }
@@ -139,12 +142,21 @@ export function HealthSettings() {
 
   return (
     <SettingsSection label={t('health.settings.title')}>
+      {__DEV__ && !connection.isConnected ? (
+        <ListRow
+          icon={<ClayIcon name="pulse" size={18} color={colors.accent} />}
+          label={t('health.preview')}
+          detail={preview ? t('health.previewOn') : t('health.previewOff')}
+          onPress={() => setPreview(!preview)}
+          testID="health_preview"
+        />
+      ) : null}
       {connection.sources.map(entry => (
         <ListRow
           key={entry.id}
           icon={<ClayIcon name="pulse" size={18} color={colors.accent} />}
           label={entry.name}
-          detail={sourceDetail(entry)}
+          subtitle={sourceDetail(entry)}
           trailing={
             entry.isActive && entry.state?.kind === 'connected'
               ? undefined
@@ -156,6 +168,7 @@ export function HealthSettings() {
         />
       ))}
 
+      <HealthSyncProgress />
       {connection.isConnected ? (
         <ListRow
           icon={<ClayIcon name="swap" size={18} color={colors.accent} />}

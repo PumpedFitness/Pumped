@@ -28,6 +28,7 @@ export function LibraryScreen() {
         />
       </View>
       <GroupedSearch
+        resetOnTabChange
         placeholder={t('library.searchAll')}
         groups={[
           {

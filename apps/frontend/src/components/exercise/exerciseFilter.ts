@@ -20,7 +20,19 @@ export function filterExercises(
     return options;
   }
 
-  return options.filter(exercise =>
-    exerciseSearchText(exercise).toLocaleLowerCase().includes(normalized),
-  );
+  // Keep the original order (including library usage ranking) within each tier.
+  const exact: ExerciseOption[] = [];
+  const names: ExerciseOption[] = [];
+  const metadata: ExerciseOption[] = [];
+  for (const exercise of options) {
+    const name = exercise.name.toLocaleLowerCase();
+    if (name === normalized) exact.push(exercise);
+    else if (name.includes(normalized)) names.push(exercise);
+    else if (
+      exerciseSearchText(exercise).toLocaleLowerCase().includes(normalized)
+    ) {
+      metadata.push(exercise);
+    }
+  }
+  return [...exact, ...names, ...metadata];
 }

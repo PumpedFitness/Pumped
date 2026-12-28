@@ -1,4 +1,5 @@
 <resources>
   <color name="splashscreen_background">#EAE3D5</color>
   <color name="colorPrimary">#023c69</color>
+  <color name="pumped_icon_background">#E2542C</color>
 </resources>

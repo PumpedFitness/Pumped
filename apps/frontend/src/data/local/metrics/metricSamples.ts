@@ -1,3 +1,4 @@
+import { estimateOneRepMax } from '@/utils/estimateOneRepMax';
 // Raw time-series samples for the trackable metrics. Every metric — body
 // measurement or training stat — reduces to the same `{ t, value }` shape so the
 // widgets can bucket, aggregate and chart any of them through one pipeline.
@@ -117,11 +118,6 @@ function perSession(
 
 function maxOf(values: number[]): number | null {
   return values.length > 0 ? Math.max(...values) : null;
-}
-
-/** Epley — the same estimate the exercise analytics use. */
-function estimateOneRepMax(weight: number, reps: number): number {
-  return weight * (1 + reps / 30);
 }
 
 function bodyEntries(

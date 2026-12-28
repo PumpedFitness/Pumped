@@ -79,6 +79,7 @@ export type RootStackParamList = {
     | undefined;
   ExerciseSelection: {
     selectedExerciseIds: string[];
+    replaceExerciseId?: string;
     returnRouteKey: string;
     /** Offer "Create superset". Only callers that can act on the grouped
      *  result pass this — the live session cannot, so it stays a plain list. */

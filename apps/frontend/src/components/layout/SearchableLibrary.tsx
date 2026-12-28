@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
@@ -12,11 +13,13 @@ import { EmptyState } from '@pumped/ui/clay/EmptyState';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors, motion } from '@pumped/ui/theme/tokens';
 
-import { SearchFilter } from './SearchFilter';
+import { TabBarInsetSpacer } from './TabBarInsetSpacer';
+import { MuscleFilter } from './MuscleFilter';
 
 const PREVIEW_SIZE = 3;
 
 export type SearchGroupProps = {
+  virtualized?: boolean;
   title: string;
   searchQuery: string;
   onResetScope: () => void;
@@ -27,6 +30,7 @@ type SearchableLibraryProps<T> = SearchGroupProps & {
   items: T[];
   keyExtractor: (item: T) => string;
   getSearchText: (item: T) => string;
+  searchItems?: (items: T[], query: string) => T[];
   renderItem: (item: T) => ReactNode;
   onCreate: () => void;
   namespace: string;
@@ -39,9 +43,11 @@ type SearchableLibraryProps<T> = SearchGroupProps & {
 const DEFAULT_ITEM_GAP = 12;
 
 export function SearchableLibrary<T>({
+  virtualized,
   items,
   keyExtractor,
   getSearchText,
+  searchItems,
   renderItem,
   onCreate,
   namespace,
@@ -67,31 +73,18 @@ export function SearchableLibrary<T>({
   const tk = (sub: string): string => t(`${namespace}.${sub}` as never);
 
   const query = searchQuery.trim().toLocaleLowerCase();
-  const filtered = items.filter(
-    item =>
-      (!query || getSearchText(item).toLocaleLowerCase().includes(query)) &&
-      (!checked.length ||
-        getMuscles?.(item).some(name => checked.includes(name))),
-  );
-  const defaultEmpty = (
-    <EmptyState
-      className="bg-surface-card"
-      bodyClassName="max-w-64"
-      title={tk('empty.title')}
-      body={tk('empty.body')}
-      action={
-        <Button
-          className="rounded-full"
-          variant="secondary"
-          feedbackVariant="scale"
-          onPress={onCreate}
-        >
-          <Button.Label>{tk('empty.createCta')}</Button.Label>
-        </Button>
-      }
-    />
-  );
-
+  const matches = !query
+    ? items
+    : searchItems
+    ? searchItems(items, query)
+    : items.filter(item =>
+        getSearchText(item).toLocaleLowerCase().includes(query),
+      );
+  const filtered = !checked.length
+    ? matches
+    : matches.filter(item =>
+        getMuscles?.(item).some(name => checked.includes(name)),
+      );
   const defaultNoMatch = (
     <EmptyState
       className="bg-surface-card"
@@ -133,6 +126,37 @@ export function SearchableLibrary<T>({
     </View>
   );
 
+  const header = (
+    <View style={{ gap: itemGap }}>
+      {heading}
+      <MuscleFilter
+        muscles={muscles}
+        selected={checked}
+        onChange={setSelected}
+      />
+    </View>
+  );
+  const empty =
+    items.length === 0 ? (
+      <EmptyLibrary tk={tk} onCreate={onCreate} />
+    ) : (
+      defaultNoMatch
+    );
+  if (virtualized) {
+    return (
+      <LibraryResults
+        items={filtered}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
+        header={header}
+        empty={empty}
+        itemGap={itemGap}
+        query={query}
+        selected={selected}
+      />
+    );
+  }
+
   const list =
     filtered.length > 0
       ? visible.map(item => (
@@ -153,36 +177,81 @@ export function SearchableLibrary<T>({
             {renderItem(item)}
           </Animated.View>
         ))
-      : items.length === 0
-      ? defaultEmpty
-      : defaultNoMatch;
+      : empty;
 
   return (
     <View style={{ gap: itemGap }}>
-      {heading}
-      {muscles.length > 0 && (
-        <View className="flex-row gap-2">
-          <SearchFilter
-            label={t('common.filterMuscle')}
-            testID="filter-by-muscle"
-            value={checked}
-            options={[
-              { value: 'all', label: t('common.searchAll') },
-              ...muscles.map(name => ({ value: name, label: name })),
-            ]}
-            onChange={choice =>
-              setSelected(
-                choice === 'all'
-                  ? []
-                  : checked.includes(choice)
-                  ? checked.filter(name => name !== choice)
-                  : [...checked, choice],
-              )
-            }
-          />
-        </View>
-      )}
+      {header}
       {list}
     </View>
+  );
+}
+
+type LibraryResultsProps<T> = Pick<
+  SearchableLibraryProps<T>,
+  'items' | 'keyExtractor' | 'renderItem'
+> & {
+  header: React.ReactElement;
+  empty: React.ReactElement;
+  itemGap: number;
+  query: string;
+  selected: string[];
+};
+
+function LibraryResults<T>({
+  items,
+  keyExtractor,
+  renderItem,
+  header,
+  empty,
+  itemGap,
+  query,
+  selected,
+}: LibraryResultsProps<T>) {
+  const ref = useRef<FlatList<T>>(null);
+  useScrollToTop(ref);
+  useEffect(() => {
+    ref.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [query, selected]);
+  return (
+    <FlatList
+      ref={ref}
+      data={items}
+      keyExtractor={keyExtractor}
+      renderItem={({ item }) => <>{renderItem(item)}</>}
+      ListHeaderComponent={header}
+      ListEmptyComponent={empty}
+      ListFooterComponent={TabBarInsetSpacer}
+      contentContainerClassName="px-5 pb-8"
+      contentContainerStyle={{ gap: itemGap }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+      initialNumToRender={8}
+      maxToRenderPerBatch={5}
+      windowSize={5}
+    />
+  );
+}
+
+type EmptyLibraryProps = { tk: (key: string) => string; onCreate: () => void };
+function EmptyLibrary({ tk, onCreate }: EmptyLibraryProps) {
+  return (
+    <EmptyState
+      className="bg-surface-card"
+      bodyClassName="max-w-64"
+      title={tk('empty.title')}
+      body={tk('empty.body')}
+      action={
+        <Button
+          className="rounded-full"
+          variant="secondary"
+          feedbackVariant="scale"
+          onPress={onCreate}
+        >
+          <Button.Label>{tk('empty.createCta')}</Button.Label>
+        </Button>
+      }
+    />
   );
 }

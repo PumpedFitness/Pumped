@@ -33,6 +33,8 @@ appId: ${APP_ID}
 - assertNotVisible: Share
 - assertNotVisible: Delete exercise
 - assertVisible:
+    id: exercise-form-save
+- assertNotVisible:
     id: page-header-action
 - swipe:
     direction: UP

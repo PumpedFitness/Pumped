@@ -1,11 +1,17 @@
+import { useTranslation } from 'react-i18next';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useCurrentWorkoutStore } from '@/stores/currentWorkoutStore';
 import { Pressable, Text, View } from 'react-native';
 import { colors, shadows } from '@pumped/ui/theme/tokens';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
 import type { ExerciseSectionState } from '@/components/exercise/ExerciseSectionHeader';
 
+export type ExerciseLink = { exerciseId: string; name: string };
+
 type SessionBlockBandProps = {
   index: number;
-  title: string;
+  title: ExerciseLink | ExerciseLink[];
+  onArrange: () => void;
   /** Small label above the title — what kind of block this is. */
   eyebrow?: string;
   eyebrowIcon?: IconName;
@@ -36,6 +42,7 @@ const ON_ACCENT_CHIP = 'rgba(244, 242, 239, 0.22)';
 export function SessionBlockBand({
   index,
   title,
+  onArrange,
   eyebrow,
   eyebrowIcon,
   statusLabel,
@@ -43,35 +50,22 @@ export function SessionBlockBand({
   onRemove,
   removeAccessibilityLabel,
 }: SessionBlockBandProps) {
+  const { t } = useTranslation();
+  const navigation = useNavigation();
+
   const isActive = state === 'active';
-  const isFinished = state === 'finished';
+
   // Only the active band inverts. The others keep ink titles: they are what you
   // are scrolling towards, and a muted title made the whole plan unreadable.
   const ink = isActive ? colors.cream : colors.ink;
   const meta = isActive ? colors.cream : colors.muted;
 
-  const status = isFinished ? (
-    <View className="h-6 w-6 items-center justify-center rounded-full bg-moss">
-      <ClayIcon name="check" size={13} color={colors.cream} />
-    </View>
-  ) : (
-    <View
-      className="rounded-full px-2 py-1"
-      style={{ backgroundColor: isActive ? ON_ACCENT_CHIP : colors.cardSunk }}
-    >
-      <Text
-        className="text-[12px] font-bold tabular-nums"
-        style={{ color: isActive ? colors.cream : colors.muted }}
-      >
-        {statusLabel}
-      </Text>
-    </View>
-  );
+  const status = <BlockStatus state={state} statusLabel={statusLabel} />;
 
   return (
     <View className="bg-background px-4 pb-2 pt-1.5">
       <View
-        className="flex-row items-center gap-2.5 rounded-[22px] px-3 py-2.5"
+        className="flex-row items-center gap-1.5 rounded-[22px] px-2 py-2.5"
         style={[
           {
             backgroundColor: isActive ? colors.accent : colors.card,
@@ -84,7 +78,13 @@ export function SessionBlockBand({
           isActive ? shadows.row : null,
         ]}
       >
-        <View
+        <Pressable
+          onPress={onArrange}
+          onLongPress={onArrange}
+          hitSlop={5}
+          accessibilityRole="button"
+          accessibilityLabel={t('currentWorkout.arrange')}
+          testID={`arrange-exercise-${index}`}
           className="h-7 w-7 items-center justify-center rounded-full"
           style={{ backgroundColor: isActive ? colors.cream : colors.cardSunk }}
         >
@@ -94,9 +94,9 @@ export function SessionBlockBand({
           >
             {index + 1}
           </Text>
-        </View>
+        </Pressable>
 
-        <View className="min-w-0 flex-1 gap-0.5">
+        <View className="min-w-0 flex-1 gap-0.5 justify-center min-h-8">
           {/* With an eyebrow the status rides up beside it, so a two-exercise
               superset name gets the whole second line instead of truncating
               against a chip. */}
@@ -116,18 +116,63 @@ export function SessionBlockBand({
               {status}
             </View>
           ) : null}
-          <Text className="t-heading" numberOfLines={1} style={{ color: ink }}>
-            {title}
-          </Text>
+          {!Array.isArray(title) ? (
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-8 justify-center"
+              onPress={() =>
+                navigation.navigate('EditExercise', {
+                  exerciseId: title.exerciseId,
+                })
+              }
+            >
+              <Text
+                className="t-heading"
+                numberOfLines={1}
+                style={{ color: ink }}
+              >
+                {title.name}
+              </Text>
+            </Pressable>
+          ) : (
+            <Text
+              className="t-heading"
+              numberOfLines={2}
+              style={{ color: ink }}
+            >
+              {title.map((member, i) => (
+                <Text
+                  key={member.exerciseId}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    navigation.navigate('EditExercise', {
+                      exerciseId: member.exerciseId,
+                    })
+                  }
+                >
+                  {i > 0 ? ' · ' : ''}
+                  {member.name}
+                </Text>
+              ))}
+            </Text>
+          )}
         </View>
 
         {eyebrow ? null : status}
+        {!Array.isArray(title) ? (
+          <ReplaceExerciseButton
+            title={title.name}
+            exerciseId={title.exerciseId}
+            meta={meta}
+            testID={`replace-exercise-${index}`}
+          />
+        ) : null}
 
         {onRemove ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={removeAccessibilityLabel}
-            hitSlop={6}
+            hitSlop={3}
             className="h-8 w-8 items-center justify-center rounded-full"
             onPress={onRemove}
           >
@@ -135,6 +180,69 @@ export function SessionBlockBand({
           </Pressable>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+type ReplaceExerciseButtonProps = {
+  exerciseId: string;
+  title: string;
+  meta: string;
+  testID?: string;
+};
+export function ReplaceExerciseButton({
+  exerciseId,
+  title,
+  meta,
+  testID,
+}: ReplaceExerciseButtonProps) {
+  const { t } = useTranslation();
+  const navigation = useNavigation();
+  const route = useRoute();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('currentWorkout.replaceA11y', {
+        name: title,
+      })}
+      testID={testID}
+      hitSlop={3}
+      className="h-8 w-8 items-center justify-center"
+      onPress={() =>
+        navigation.navigate('ExerciseSelection', {
+          selectedExerciseIds:
+            useCurrentWorkoutStore
+              .getState()
+              .currentWorkout?.exercises.map(item => item.exerciseId) ?? [],
+          returnRouteKey: route.key,
+          replaceExerciseId: exerciseId,
+        })
+      }
+    >
+      <ClayIcon name="swap" size={17} color={meta} />
+    </Pressable>
+  );
+}
+
+type BlockStatusProps = Pick<SessionBlockBandProps, 'state' | 'statusLabel'>;
+function BlockStatus({ state, statusLabel }: BlockStatusProps) {
+  const isFinished = state === 'finished';
+  const isActive = state === 'active';
+  return isFinished ? (
+    <View className="h-6 w-6 items-center justify-center rounded-full bg-moss">
+      <ClayIcon name="check" size={13} color={colors.cream} />
+    </View>
+  ) : (
+    <View
+      className="rounded-full px-2 py-1"
+      style={{ backgroundColor: isActive ? ON_ACCENT_CHIP : colors.cardSunk }}
+    >
+      <Text
+        className="text-[12px] font-bold tabular-nums"
+        style={{ color: isActive ? colors.cream : colors.muted }}
+      >
+        {statusLabel}
+      </Text>
     </View>
   );
 }

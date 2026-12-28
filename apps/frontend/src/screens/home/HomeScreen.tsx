@@ -1,3 +1,7 @@
+import {
+  HomeWidgetDataContext,
+  useHomeWidgetSnapshot,
+} from '@/hooks/useHomeWidgetData';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
@@ -10,7 +14,7 @@ import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { TabBarInsetSpacer } from '@/components/layout/TabBarInsetSpacer';
 import { WidgetGrid } from '@/components/widgets/grid/WidgetGrid';
 import { useHomescreenStore } from '@/stores/homescreenStore';
-import { useHomeWidgetData } from '@/hooks/useHomeWidgetData';
+
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { HomeEditFooter } from './components/HomeEditFooter';
 import { buildPlanStatus, formatDateLabel } from './homePresenter';
@@ -31,10 +35,11 @@ export function HomeScreen() {
   const [editing, setEditing] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const scrollY = useSharedValue(0);
+  const data = useHomeWidgetSnapshot();
   const layout = useHomescreenStore(s => s.layout);
   const setLayout = useHomescreenStore(s => s.setLayout);
   const removeWidget = useHomescreenStore(s => s.removeWidget);
-  const data = useHomeWidgetData();
+
   const autoScroll = useHomeAutoScroll(scrollRef, scrollY, windowHeight);
 
   const dateLabel = useMemo(
@@ -45,45 +50,47 @@ export function HomeScreen() {
   useEffect(() => autoScroll.stop, [autoScroll.stop]);
 
   return (
-    <AppShell showTabBar padTop={false}>
-      <ScrollView
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onLayout={autoScroll.onLayout}
-        onContentSizeChange={autoScroll.onContentSizeChange}
-        onScroll={autoScroll.onScroll}
-        contentContainerClassName="pb-6 px-5 pt-4"
-      >
-        <ScreenHeader
-          className="mb-5"
-          title={t('tabs.home')}
-          subtitle={`${dateLabel} · ${buildPlanStatus(t, data)}`}
-          trailing={<ProfileAvatarButton />}
-        />
+    <HomeWidgetDataContext.Provider value={data}>
+      <AppShell showTabBar padTop={false}>
+        <ScrollView
+          ref={scrollRef}
+          showsVerticalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onLayout={autoScroll.onLayout}
+          onContentSizeChange={autoScroll.onContentSizeChange}
+          onScroll={autoScroll.onScroll}
+          contentContainerClassName="pb-6 px-5 pt-4"
+        >
+          <ScreenHeader
+            className="mb-5"
+            title={t('tabs.home')}
+            subtitle={`${dateLabel} · ${buildPlanStatus(t, data)}`}
+            trailing={<ProfileAvatarButton />}
+          />
 
-        <WidgetGrid
-          layout={layout}
-          editing={editing}
-          scrollOffset={scrollY}
-          onEditStart={() => setEditing(true)}
-          onDragPosition={autoScroll.onDragPosition}
-          onDragEnd={autoScroll.stop}
-          onLayoutChange={setLayout}
-          onRemove={removeWidget}
-        />
+          <WidgetGrid
+            layout={layout}
+            editing={editing}
+            scrollOffset={scrollY}
+            onEditStart={() => setEditing(true)}
+            onDragPosition={autoScroll.onDragPosition}
+            onDragEnd={autoScroll.stop}
+            onLayoutChange={setLayout}
+            onRemove={removeWidget}
+          />
 
-        <HomeEditFooter
-          editing={editing}
-          onToggleEdit={() => setEditing(prev => !prev)}
-          onAddWidget={() => navigation.navigate('WidgetPicker')}
-          editLabel={t('home.edit.editHome')}
-          doneLabel={t('home.edit.donePill')}
-          addWidgetLabel={t('home.edit.addWidget')}
-        />
+          <HomeEditFooter
+            editing={editing}
+            onToggleEdit={() => setEditing(prev => !prev)}
+            onAddWidget={() => navigation.navigate('WidgetPicker')}
+            editLabel={t('home.edit.editHome')}
+            doneLabel={t('home.edit.donePill')}
+            addWidgetLabel={t('home.edit.addWidget')}
+          />
 
-        <TabBarInsetSpacer />
-      </ScrollView>
-    </AppShell>
+          <TabBarInsetSpacer />
+        </ScrollView>
+      </AppShell>
+    </HomeWidgetDataContext.Provider>
   );
 }

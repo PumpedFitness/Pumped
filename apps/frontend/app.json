@@ -2,6 +2,7 @@
   "expo": {
     "name": "Pumped",
     "slug": "pumped",
+    "icon": "./src/assets/brand/icon.png",
     "version": "0.0.1",
     "scheme": "pumped",
     "newArchEnabled": true,
@@ -12,7 +13,9 @@
     "android": {
       "package": "com.pumpedapp",
       "adaptiveIcon": {
-        "backgroundColor": "#0F1113"
+        "foregroundImage": "./src/assets/brand/adaptive-foreground.png",
+        "monochromeImage": "./src/assets/brand/adaptive-foreground.png",
+        "backgroundColor": "#E2542C"
       },
       "permissions": [
         "android.permission.CAMERA",

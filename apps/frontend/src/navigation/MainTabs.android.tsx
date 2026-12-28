@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import {
-  useTabScreens,
+  TAB_SCREENS,
   TabsScaffold,
   type MainTabParamList,
 } from './mainTabsShared';
@@ -15,7 +15,6 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabs() {
   const { t } = useTranslation();
-  const screens = useTabScreens();
 
   return (
     <TabsScaffold>
@@ -35,7 +34,7 @@ export function MainTabs() {
           tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         }}
       >
-        {screens.map(({ name, component, labelKey, icon }) => (
+        {TAB_SCREENS.map(({ name, component, labelKey, icon }) => (
           <Tab.Screen
             key={name}
             name={name}

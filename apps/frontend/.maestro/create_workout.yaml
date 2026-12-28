@@ -32,11 +32,21 @@ appId: ${APP_ID}
 - tapOn: 'e.g. Barbell Bench Press'
 - inputText: 'Maestro Exercise'
 - runFlow: subflows/dismiss-keyboard.yaml
+- assertVisible: '^How to$'
+- tapOn: 'Equipment type'
+- tapOn: 'Kettlebell'
+- assertVisible: 'Kettlebell'
+- tapOn: 'Muscle groups'
+- tapOn: '^Abs$'
+- tapOn:
+    id: muscle-filter-done
+- waitForAnimationToEnd
+- assertVisible: '^Abs$'
 - tapOn: 'Add Exercise'
 - assertVisible: 'Exercise Library'
 # The auto-focused search input can retain stray text while the create screen
 # is pushed above it. Always replace its contents instead of appending a query.
-- tapOn: 'Search name, muscle, or type'
+- tapOn: 'Search name, muscle, or equipment'
 - eraseText
 - inputText: 'Maestro'
 - runFlow: subflows/dismiss-keyboard.yaml

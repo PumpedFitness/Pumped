@@ -1,6 +1,12 @@
-import { useFocusEffect, useScrollToTop } from '@react-navigation/native';
+import {
+  useNavigation,
+  useRoute,
+  useFocusEffect,
+  useScrollToTop,
+} from '@react-navigation/native';
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   type ComponentType,
@@ -14,6 +20,7 @@ import { TabBarInsetSpacer } from './TabBarInsetSpacer';
 import type { SearchGroupProps } from './SearchableLibrary';
 
 type GroupedSearchProps = {
+  resetOnTabChange?: boolean;
   placeholder: string;
   groups: {
     value: string;
@@ -24,6 +31,7 @@ type GroupedSearchProps = {
 };
 
 export function GroupedSearch({
+  resetOnTabChange,
   placeholder,
   groups,
   header,
@@ -45,6 +53,20 @@ export function GroupedSearch({
     }, [hasOverview]),
   );
 
+  const navigation = useNavigation();
+  const route = useRoute();
+  useEffect(() => {
+    if (!resetOnTabChange) return;
+    // A detail screen can blur the tab too. Reset only on a tab index change.
+    return navigation.addListener('state', event => {
+      const { routes, index } = event.data.state;
+      if (routes[index]?.key === route.key) return;
+      setQuery('');
+      setScope('all');
+      scroll.current?.scrollTo({ y: 0, animated: false });
+    });
+  }, [navigation, resetOnTabChange, route.key]);
+
   const revealResults = () =>
     scroll.current?.scrollTo({ y: searchTop.current, animated: false });
   const select = (value: string) => {
@@ -52,76 +74,98 @@ export function GroupedSearch({
     revealResults();
   };
 
-  return (
-    <ScrollView
-      ref={scroll}
+  const controls = (
+    <View
+      className="bg-background flex-row px-5 pt-4 pb-3 gap-3"
       onLayout={
         header
-          ? event => setViewportHeight(event.nativeEvent.layout.height)
+          ? event => setControlsHeight(event.nativeEvent.layout.height)
           : undefined
       }
-      className="flex-1"
-      stickyHeaderIndices={[header ? 1 : 0]}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      showsVerticalScrollIndicator={false}
+      onFocus={revealResults}
     >
-      {header ? (
-        <View
-          onLayout={event => {
-            searchTop.current = event.nativeEvent.layout.height;
+      <View className="flex-1">
+        <SearchInput
+          placeholder={placeholder}
+          accessibilityLabel={placeholder}
+          value={query}
+          onChangeText={value => {
+            setQuery(value);
+            revealResults();
           }}
-        >
-          {header(select)}
-        </View>
-      ) : null}
-      <View
-        className="bg-background flex-row px-5 pt-4 pb-3 gap-3"
-        onLayout={
-          header
-            ? event => setControlsHeight(event.nativeEvent.layout.height)
-            : undefined
-        }
-        onFocus={revealResults}
-      >
-        <View className="flex-1">
-          <SearchInput
-            placeholder={placeholder}
-            accessibilityLabel={placeholder}
-            value={query}
-            onChangeText={value => {
-              setQuery(value);
-              revealResults();
-            }}
-          />
-        </View>
-        <SearchFilter
-          options={[
-            { value: 'all', label: t('common.searchAll') },
-            ...groups.map(({ value, label }) => ({ value, label })),
-          ]}
-          value={scope}
-          onChange={select}
         />
       </View>
-      <View
-        className="gap-6 px-5 pb-8"
-        style={{ minHeight: Math.max(0, viewportHeight - controlsHeight) }}
-      >
-        {groups.map(({ value, label, component: Group }) =>
-          scope === 'all' || scope === value ? (
-            <View key={value}>
-              <Group
-                title={label}
-                searchQuery={query}
-                onShowAll={scope === 'all' ? () => select(value) : undefined}
-                onResetScope={() => select('all')}
-              />
+      <SearchFilter
+        options={[
+          { value: 'all', label: t('common.searchAll') },
+          ...groups.map(({ value, label }) => ({ value, label })),
+        ]}
+        value={scope}
+        onChange={select}
+      />
+    </View>
+  );
+
+  // Without a scrolling overview the selected category owns its scroll view.
+  // Keep the search field mounted across scope changes so it retains focus.
+  const selected = !header && groups.find(group => group.value === scope);
+  const SelectedGroup = selected && selected.component;
+  return (
+    <View className="flex-1">
+      {!header && controls}
+      {selected && SelectedGroup ? (
+        <SelectedGroup
+          title={selected.label}
+          searchQuery={query}
+          onResetScope={() => select('all')}
+          virtualized
+        />
+      ) : (
+        <ScrollView
+          ref={scroll}
+          onLayout={
+            header
+              ? event => setViewportHeight(event.nativeEvent.layout.height)
+              : undefined
+          }
+          className="flex-1"
+          stickyHeaderIndices={header ? [1] : undefined}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
+          {header ? (
+            <View
+              onLayout={event => {
+                searchTop.current = event.nativeEvent.layout.height;
+              }}
+            >
+              {header(select)}
             </View>
-          ) : null,
-        )}
-      </View>
-      <TabBarInsetSpacer />
-    </ScrollView>
+          ) : null}
+          {header ? controls : null}
+          <View
+            className="gap-6 px-5 pb-8"
+            style={{ minHeight: Math.max(0, viewportHeight - controlsHeight) }}
+          >
+            {groups.map(({ value, label, component: Group }) =>
+              scope === 'all' || scope === value ? (
+                <View key={value}>
+                  <Group
+                    title={label}
+                    searchQuery={query}
+                    onShowAll={
+                      scope === 'all' ? () => select(value) : undefined
+                    }
+                    onResetScope={() => select('all')}
+                  />
+                </View>
+              ) : null,
+            )}
+          </View>
+          <TabBarInsetSpacer />
+        </ScrollView>
+      )}
+    </View>
   );
 }

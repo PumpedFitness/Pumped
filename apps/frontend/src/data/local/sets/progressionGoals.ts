@@ -8,7 +8,8 @@ type RoleField = Pick<
 export type ProgressionGoalLabelKey =
   | 'progression.modes.none'
   | 'progression.modes.linear'
-  | 'progression.modes.rangeRollover';
+  | 'progression.modes.rangeRollover'
+  | 'progression.modes.percentage';
 
 export type GoalDefinition = {
   kind: ProgressionGoal['kind'];
@@ -28,6 +29,20 @@ export type ProgressionGoalOption = Pick<
 export const NO_PROGRESSION_GOAL: ProgressionGoal = { kind: 'none' };
 
 export const DEFAULT_LINEAR_INCREMENT = 1;
+
+export const DEFAULT_PERCENTAGE_GOAL = {
+  kind: 'percentage',
+  basis: 'estimated1Rm',
+  percent: 75,
+} as const satisfies ProgressionGoal;
+
+export function percentageWeightField(
+  fields: RoleField[],
+): RoleField | undefined {
+  return fields.find(
+    field => field.unit === 'amount' && field.dataType === 'number',
+  );
+}
 
 const DEFAULT_RANGE_MIN = 5;
 const DEFAULT_RANGE_MAX = 8;
@@ -218,6 +233,24 @@ const progressionGoalDefinitions: GoalDefinition[] = [
     normalize: normalizeLinearGoal,
   },
   {
+    kind: 'percentage',
+    labelKey: 'progression.modes.percentage',
+    isAvailable: fields => percentageWeightField(fields) !== undefined,
+    createDefaultGoal: () => DEFAULT_PERCENTAGE_GOAL,
+    normalize: (goal, fields) => {
+      if (goal.kind !== 'percentage' || !percentageWeightField(fields)) {
+        return NO_PROGRESSION_GOAL;
+      }
+      return {
+        kind: 'percentage',
+        basis: goal.basis === 'lastSet' ? 'lastSet' : 'estimated1Rm',
+        percent: Number.isFinite(goal.percent)
+          ? Math.min(100, Math.max(1, goal.percent))
+          : DEFAULT_PERCENTAGE_GOAL.percent,
+      };
+    },
+  },
+  {
     kind: 'rangeRollover',
     labelKey: 'progression.modes.rangeRollover',
     isAvailable: fields => rangeRolloverFields(fields).length > 1,
@@ -277,7 +310,8 @@ export function normalizeProgressionGoal(
   if (
     goal?.kind !== 'none' &&
     goal?.kind !== 'linear' &&
-    goal?.kind !== 'rangeRollover'
+    goal?.kind !== 'rangeRollover' &&
+    goal?.kind !== 'percentage'
   ) {
     return NO_PROGRESSION_GOAL;
   }

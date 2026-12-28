@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from 'heroui-native';
 
 type ExerciseSelectionFooterProps = {
+  replacing: boolean;
   isSuperset: boolean;
   selectedCount: number;
   canConfirm: boolean;
@@ -12,6 +13,7 @@ type ExerciseSelectionFooterProps = {
 };
 
 export function ExerciseSelectionFooter({
+  replacing,
   isSuperset,
   selectedCount,
   canConfirm,
@@ -49,12 +51,14 @@ export function ExerciseSelectionFooter({
             canConfirm ? 'text-accent-foreground' : 'text-muted'
           }`}
         >
-          {t(
-            isSuperset
-              ? 'exerciseSelection.superset.confirm'
-              : 'exerciseSelection.useExercises',
-            { count: selectedCount },
-          )}
+          {replacing
+            ? t('currentWorkout.replace')
+            : t(
+                isSuperset
+                  ? 'exerciseSelection.superset.confirm'
+                  : 'exerciseSelection.useExercises',
+                { count: selectedCount },
+              )}
         </Button.Label>
       </Button>
 

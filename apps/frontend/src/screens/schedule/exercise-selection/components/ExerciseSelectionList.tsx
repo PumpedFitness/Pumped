@@ -1,5 +1,6 @@
+import { MuscleFilter } from '@/components/layout/MuscleFilter';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseOption, ExerciseSelectionResult } from '@/types/exercise';
 import { colors } from '@pumped/ui/theme/tokens';
@@ -13,6 +14,7 @@ import { ExerciseSelectionHeader } from './ExerciseSelectionHeader';
 
 type ExerciseSelectionListProps = {
   exercises: ExerciseOption[];
+  replaceExerciseId?: string;
   initialSelectedExerciseIds: string[];
   /** Whether the caller can act on a superset result. */
   allowSupersets: boolean;
@@ -23,6 +25,7 @@ type ExerciseSelectionListProps = {
 
 export function ExerciseSelectionList({
   exercises,
+  replaceExerciseId,
   initialSelectedExerciseIds,
   allowSupersets,
   onCancel,
@@ -31,10 +34,32 @@ export function ExerciseSelectionList({
 }: ExerciseSelectionListProps) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  const selection = useExerciseSelectionMode(initialSelectedExerciseIds);
+  const replacing = replaceExerciseId !== undefined;
+  const [selected, setSelected] = useState(
+    () =>
+      exercises.find(item => item.id === replaceExerciseId)?.muscleGroupNames ??
+      [],
+  );
+  const muscles = useMemo(
+    () =>
+      [...new Set(exercises.flatMap(item => item.muscleGroupNames))].sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [exercises],
+  );
+  const selection = useExerciseSelectionMode(
+    replacing ? [] : initialSelectedExerciseIds,
+    replacing,
+  );
   const filteredExercises = useMemo(
-    () => filterExercises(exercises, searchQuery),
-    [exercises, searchQuery],
+    () =>
+      filterExercises(exercises, searchQuery).filter(
+        item =>
+          (!replacing || !initialSelectedExerciseIds.includes(item.id)) &&
+          (!selected.length ||
+            item.muscleGroupNames.some(name => selected.includes(name))),
+      ),
+    [exercises, searchQuery, selected, replacing, initialSelectedExerciseIds],
   );
 
   const confirm = () => {
@@ -46,6 +71,7 @@ export function ExerciseSelectionList({
   return (
     <>
       <ExerciseSelectionHeader
+        replacing={replacing}
         isSuperset={selection.isSuperset}
         selectedCount={selection.selectedCount}
         searchQuery={searchQuery}
@@ -56,13 +82,24 @@ export function ExerciseSelectionList({
         onCreateExercise={onCreateExercise}
       />
 
-      <ScrollView
+      <View className="px-5 pb-3">
+        <MuscleFilter
+          muscles={muscles}
+          selected={selected}
+          onChange={setSelected}
+        />
+      </View>
+      <FlatList
+        data={filteredExercises}
+        initialNumToRender={8}
+        windowSize={5}
+        keyboardDismissMode="on-drag"
+        keyExtractor={item => item.id}
         className="flex-1"
         contentContainerClassName="gap-2 px-5 pb-28"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-      >
-        {filteredExercises.map(exercise => {
+        renderItem={({ item: exercise }) => {
           const metadata = [...exercise.muscleGroupNames, exercise.typeName]
             .filter(Boolean)
             .join(' · ');
@@ -77,9 +114,8 @@ export function ExerciseSelectionList({
               onPress={() => selection.toggle(exercise.id)}
             />
           );
-        })}
-
-        {filteredExercises.length === 0 && (
+        }}
+        ListEmptyComponent={
           <EmptyState
             icon={<ClayIcon name="search" size={24} color={colors.muted} />}
             title={t('library.empty.title')}
@@ -97,10 +133,11 @@ export function ExerciseSelectionList({
               </Pressable>
             }
           />
-        )}
-      </ScrollView>
+        }
+      />
 
       <ExerciseSelectionFooter
+        replacing={replacing}
         isSuperset={selection.isSuperset}
         selectedCount={selection.selectedCount}
         canConfirm={selection.canConfirm}

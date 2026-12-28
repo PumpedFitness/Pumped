@@ -1,3 +1,4 @@
+import { WorkoutMuscleVolume } from './WorkoutMuscleVolume';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
@@ -91,6 +92,11 @@ export function CompletedWorkoutDetails({
           <View key={set.id} className="h-1 flex-1 rounded-full bg-sage" />
         ))}
       </View>
+      <WorkoutMuscleVolume
+        sets={workout.sets}
+        exerciseById={exerciseById}
+        weightUnit={weightUnit}
+      />
       {workout.notes ? (
         <View className="gap-1 rounded-xl bg-surface-card/60 px-3 py-2">
           <Text className="t-eyebrow">{t('completedWorkout.notes')}</Text>

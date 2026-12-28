@@ -93,7 +93,7 @@ export function formatSetNumber(value: number | null): string {
   if (value === null) {
     return '';
   }
-  return Number.isInteger(value) ? value.toString() : value.toFixed(1);
+  return String(Number(value.toFixed(2)));
 }
 
 function unitSuffix(
@@ -170,7 +170,7 @@ function displayedDelta(
       ? displayWeight(currentValue, weightUnit) -
         displayWeight(previousValue, weightUnit)
       : currentValue - previousValue;
-  return Math.round(delta * 10) / 10;
+  return Math.round(delta * 100) / 100;
 }
 
 function deltaLabel(

@@ -38,7 +38,7 @@ export function CompletedWorkoutExercises({
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const exercises = groupCompletedExercises(workout);
   const [collapsedExercises, setCollapsedExercises] = useState<Set<string>>(
-    () => new Set(exercises.slice(1).map(exercise => exercise.key)),
+    () => new Set(exercises.map(exercise => exercise.key)),
   );
   // Supersets are labelled A, B, … in the order they were performed, so two
   // exercises that alternated read as one block instead of two unrelated ones.
@@ -69,6 +69,7 @@ export function CompletedWorkoutExercises({
             key={exercise.key}
             readOnly
             index={index}
+            recordsBySet={workout.recordsBySet}
             name={option?.name ?? t('common.unknownExercise')}
             eyebrow={
               supersetLabel

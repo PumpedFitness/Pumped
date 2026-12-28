@@ -11,6 +11,7 @@ import { confirmDeleteWorkout } from './confirmDeleteWorkout';
 type BaseWorkoutHistoryListProps = {
   workouts: WorkoutHistoryItem[];
   hasSearchQuery: boolean;
+  hasPeriodFilter?: boolean;
   onWorkoutPress: (workoutId: string) => void;
 };
 
@@ -57,6 +58,7 @@ function groupWorkouts(
 export function WorkoutHistoryList({
   workouts,
   hasSearchQuery,
+  hasPeriodFilter,
   onWorkoutPress,
   ...deleteProps
 }: WorkoutHistoryListProps) {
@@ -78,12 +80,16 @@ export function WorkoutHistoryList({
         title={
           hasSearchQuery
             ? t('history.empty.searchTitle')
+            : hasPeriodFilter
+            ? t('history.calendar.empty')
             : t('history.empty.noneTitle')
         }
         bodyClassName="max-w-[280px]"
         body={
           hasSearchQuery
             ? t('history.empty.searchBody')
+            : hasPeriodFilter
+            ? t('history.calendar.hint')
             : t('history.empty.noneBody')
         }
       />

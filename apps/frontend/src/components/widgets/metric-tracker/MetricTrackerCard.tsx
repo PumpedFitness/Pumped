@@ -1,3 +1,4 @@
+import { WidgetValue } from '@/components/widgets/shell/WidgetValue';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@pumped/ui/clay/Card';
@@ -121,19 +122,7 @@ function MetricValue({
   const delta = previous != null ? current - previous : null;
   return (
     <>
-      <View className="flex-row items-baseline">
-        <Text
-          className="text-[30px] font-[800] tracking-[-0.9px] text-foreground"
-          numberOfLines={1}
-        >
-          {format(current)}
-        </Text>
-        {unitLabel ? (
-          <Text className="ml-[3px] text-[13px] font-[600] text-muted">
-            {unitLabel}
-          </Text>
-        ) : null}
-      </View>
+      <WidgetValue value={format(current)} unit={unitLabel} />
       {delta != null && showDelta ? (
         <Text className="text-[12px] font-[600] text-muted">
           {t('widgets.metricTracker.delta', {

@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { exerciseWorkoutCounts } from '@/data/local/workouts/sessions';
 import { useTableQuery } from '@/data/local/tableVersions';
-import { exerciseSearchText } from '@/components/exercise/exerciseFilter';
+import {
+  exerciseSearchText,
+  filterExercises,
+} from '@/components/exercise/exerciseFilter';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -79,7 +82,7 @@ export function ExerciseLibrary(props: SearchGroupProps) {
           compact={!!props.onShowAll}
           metadata={
             props.onShowAll
-              ? undefined
+              ? exercise.typeName ?? undefined
               : [...exercise.muscleGroupNames, exercise.typeName]
                   .filter(Boolean)
                   .join(' · ')
@@ -108,6 +111,7 @@ export function ExerciseLibrary(props: SearchGroupProps) {
       getMuscles={item => item.muscleGroupNames}
       keyExtractor={exercise => exercise.id}
       getSearchText={exerciseSearchText}
+      searchItems={filterExercises}
       renderItem={renderRow}
       namespace="library"
       itemGap={10}

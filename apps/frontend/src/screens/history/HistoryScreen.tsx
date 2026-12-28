@@ -1,5 +1,9 @@
+import { HistoryCalendar } from './components/HistoryCalendar';
+import { periodBounds, type HistoryPeriod } from './components/historyPeriod';
 import { useMemo, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
+import { colors } from '@pumped/ui/theme/tokens';
 import { useTranslation } from 'react-i18next';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeBottomTabScreenProps } from '@react-navigation/bottom-tabs/unstable';
@@ -23,6 +27,16 @@ export function HistoryScreen({ navigation }: HistoryScreenProps) {
   const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const { workouts, deleteWorkout } = useWorkoutHistory();
+  const [period, setPeriod] = useState<HistoryPeriod>(() => ({
+    anchor: new Date(),
+    months: 1,
+  }));
+  const inPeriod = useMemo(() => {
+    const { start, end } = periodBounds(period);
+    return workouts.filter(
+      w => w.startedAt >= start.getTime() && w.startedAt < end.getTime(),
+    );
+  }, [period, workouts]);
   const earliest = useMemo(() => {
     const oldest = workouts[workouts.length - 1];
     return oldest === undefined
@@ -35,9 +49,18 @@ export function HistoryScreen({ navigation }: HistoryScreenProps) {
 
   const filteredWorkouts = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
-    if (!query) return workouts;
+    const visible = period.day
+      ? inPeriod.filter(w => {
+          const date = new Date(w.startedAt);
+          return (
+            date.getMonth() === period.anchor.getMonth() &&
+            date.getDate() === period.day
+          );
+        })
+      : inPeriod;
+    if (!query) return visible;
 
-    return workouts.filter(workout =>
+    return visible.filter(workout =>
       [
         workout.name,
         workout.notes ?? '',
@@ -48,7 +71,7 @@ export function HistoryScreen({ navigation }: HistoryScreenProps) {
         .toLocaleLowerCase()
         .includes(query),
     );
-  }, [searchQuery, workouts]);
+  }, [searchQuery, inPeriod, period.day, period.anchor]);
 
   return (
     <AppShell showTabBar>
@@ -68,9 +91,26 @@ export function HistoryScreen({ navigation }: HistoryScreenProps) {
                   since: earliest,
                 })
           }
-          trailing={<ProfileAvatarButton />}
+          trailing={
+            <View className="flex-row gap-2">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('tabs.trends')}
+                onPress={() => navigation.navigate('Trends')}
+                className="w-11 h-11 rounded-full items-center justify-center border border-border-hairline bg-surface-card active:opacity-70"
+              >
+                <ClayIcon name="trend" size={20} color={colors.muted} />
+              </Pressable>
+              <ProfileAvatarButton />
+            </View>
+          }
         />
 
+        <HistoryCalendar
+          period={period}
+          onChange={setPeriod}
+          workouts={inPeriod}
+        />
         <SearchInput
           accessibilityLabel={t('history.searchA11y')}
           placeholder={t('history.searchPlaceholder')}
@@ -80,6 +120,7 @@ export function HistoryScreen({ navigation }: HistoryScreenProps) {
 
         <WorkoutHistoryList
           deletable
+          hasPeriodFilter={workouts.length > 0}
           workouts={filteredWorkouts}
           hasSearchQuery={searchQuery.trim().length > 0}
           onWorkoutPress={workoutId =>

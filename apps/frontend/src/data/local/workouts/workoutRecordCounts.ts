@@ -1,5 +1,6 @@
 export type RecordSet = {
   exerciseId: string;
+  id: string;
   weightKg: number | null;
   reps: number;
 };
@@ -10,8 +11,15 @@ export type RecordWorkout = {
   sets: RecordSet[];
 };
 
-function metrics(set: RecordSet): [string, number][] {
-  const values: [string, number][] = [];
+export type RecordMetric =
+  | 'topWeight'
+  | 'maxReps'
+  | 'volumeSet'
+  | 'estimated1Rm';
+export type SetRecords = ReadonlyMap<string, readonly RecordMetric[]>;
+
+function metrics(set: RecordSet): [RecordMetric, number][] {
+  const values: [RecordMetric, number][] = [];
   if (Number.isFinite(set.reps) && set.reps > 0)
     values.push(['maxReps', set.reps]);
   if (
@@ -33,25 +41,30 @@ function metrics(set: RecordSet): [string, number][] {
 
 /** Personal bests achieved at the time, one per exercise/metric per workout.
  * Matches the four metrics used by exercise analytics; ties are not new PRs. */
-export function workoutRecordCounts(
+export function workoutRecordsBySet(
   workouts: RecordWorkout[],
-): Map<string, number> {
+): Map<string, SetRecords> {
   const best = new Map<string, number>();
-  const counts = new Map<string, number>();
+  const counts = new Map<string, SetRecords>();
   const completed = workouts
     .filter(workout => workout.endedAt !== null)
     .sort((a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id));
   for (const workout of completed) {
-    const improved = new Set<string>();
+    const improved = new Map<string, { id: string; metric: RecordMetric }>();
     for (const set of workout.sets) {
       for (const [metric, value] of metrics(set)) {
         const key = JSON.stringify([set.exerciseId, metric]);
         if (value <= (best.get(key) ?? 0)) continue;
         best.set(key, value);
-        improved.add(key);
+        improved.set(key, { id: set.id, metric });
       }
     }
-    counts.set(workout.id, improved.size);
+    // A later improvement moves just that metric to the winning set.
+    const records = new Map<string, RecordMetric[]>();
+    for (const { id, metric } of improved.values()) {
+      records.set(id, [...(records.get(id) ?? []), metric]);
+    }
+    counts.set(workout.id, records);
   }
   return counts;
 }

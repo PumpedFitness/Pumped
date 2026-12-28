@@ -75,8 +75,9 @@ appId: ${APP_ID}
 - tapOn: Create exercise
 - assertVisible: New Exercise
 - assertVisible:
+    id: exercise-form-save
+- assertNotVisible:
     id: page-header-action
-- runFlow: subflows/dismiss-keyboard.yaml
 - tapOn:
     id: page-header-back
 - assertVisible: Exercise library

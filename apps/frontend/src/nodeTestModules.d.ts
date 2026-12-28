@@ -10,6 +10,10 @@
 // prüfen.
 
 declare module 'fs' {
+  export function readFileSync(path: string): {
+    readUInt16LE(offset: number): number;
+    readUInt32BE(offset: number): number;
+  };
   export function readFileSync(path: string, encoding: 'utf-8'): string;
 }
 

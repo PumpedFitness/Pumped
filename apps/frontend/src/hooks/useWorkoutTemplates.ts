@@ -5,34 +5,36 @@ import {
   saveWorkoutTemplate,
   type SaveWorkoutTemplateInput,
 } from '@/data/local/workouts/templates';
-import { listWorkoutSessions } from '@/data/local/workouts/sessions';
-import { useTableQuery } from '@/data/local/tableVersions';
+import { sharedQuery } from './sharedQuery';
+import { useTableVersion } from '@/data/local/tableVersions';
 import {
-  workoutSessions,
+  workoutTemplateSupersets,
   workoutTemplateExercises,
   workoutTemplateSets,
   workoutTemplates,
 } from '@/data/local/schema';
 import type { ExerciseOption } from '@/types/exercise';
-import type { WorkoutSession, WorkoutTemplate } from '@/types/workout';
+import type { WorkoutTemplate } from '@/types/workout';
 import { useExerciseOptions } from './useExerciseOptions';
 
 type UseWorkoutTemplatesResult = {
   templates: WorkoutTemplate[];
-  sessions: WorkoutSession[];
+
   exerciseOptions: ExerciseOption[];
   saveTemplate: (input: SaveWorkoutTemplateInput) => WorkoutTemplate;
   deleteTemplate: (templateId: string) => void;
 };
 
+const readTemplates = sharedQuery<WorkoutTemplate[]>();
+
 export function useWorkoutTemplates(): UseWorkoutTemplatesResult {
-  const templates = useTableQuery(
-    [workoutTemplates, workoutTemplateExercises, workoutTemplateSets],
-    () => listWorkoutTemplates(),
+  const version = useTableVersion(
+    workoutTemplates,
+    workoutTemplateExercises,
+    workoutTemplateSets,
+    workoutTemplateSupersets,
   );
-  const sessions = useTableQuery([workoutSessions], () =>
-    listWorkoutSessions(),
-  );
+  const templates = readTemplates([version], listWorkoutTemplates);
   const exerciseOptions = useExerciseOptions();
 
   // Writes notify table subscribers, so every reader re-renders — no manual
@@ -48,7 +50,7 @@ export function useWorkoutTemplates(): UseWorkoutTemplatesResult {
 
   return {
     templates,
-    sessions,
+
     exerciseOptions,
     saveTemplate,
     deleteTemplate,

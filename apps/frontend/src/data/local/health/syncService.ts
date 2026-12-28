@@ -1,9 +1,4 @@
-import {
-  ESSENTIAL_METRIC_IDS,
-  FieldId,
-  METRIC_ID_LABEL,
-  MetricId,
-} from '@/lib/health/ids';
+import { ESSENTIAL_METRIC_IDS, FieldId, MetricId } from '@/lib/health/ids';
 import {
   downsampleToBuckets,
   type TimedValue,
@@ -20,6 +15,7 @@ import {
   recentNights,
   recordSync,
   writeRawBatch,
+  writeMetricPages,
 } from './rawStore';
 import { recentWorkouts, type WorkoutWindow } from './workoutWindows';
 
@@ -58,17 +54,45 @@ export type SyncResult = {
   readonly needsReauth: boolean;
 };
 
+export type SyncProgress = {
+  readonly metric: MetricId;
+  readonly phase: 'metric' | 'nights' | 'workouts';
+  readonly index: number;
+  readonly total: number;
+  readonly fraction: number;
+};
+
+type Report = (completed: number, total: number) => void;
+
 export type SyncOptions = {
   readonly source: HealthSource;
   readonly metrics?: readonly MetricId[];
   readonly now?: Date;
-  readonly onProgress?: (progress: {
-    readonly metric: MetricId;
-    readonly label: string;
-    readonly index: number;
-    readonly total: number;
-  }) => void;
+  readonly onProgress?: (progress: SyncProgress) => void;
 };
+
+async function syncMetric(
+  source: HealthSource,
+  metric: MetricId,
+  now: Date,
+  report: Report,
+) {
+  let newest: Date | null = null;
+  await writeMetricPages(write =>
+    source.load(
+      metric,
+      { from: sinceFor(metric), to: null },
+      batch => {
+        write(batch);
+        if (batch.newest && (!newest || batch.newest > newest))
+          newest = batch.newest;
+        return Promise.resolve();
+      },
+      report,
+    ),
+  );
+  recordSync(metric, newest, now);
+}
 
 /**
  * Holt alle Metriken einer Quelle in die Rohschicht.
@@ -85,7 +109,26 @@ export async function syncHealthData(
   const metrics = options.metrics ?? ESSENTIAL_METRIC_IDS;
   const outcomes: MetricSyncOutcome[] = [];
 
-  for (const [index, metric] of metrics.entries()) {
+  const heartRate = options.source.metrics.has(MetricId.heartRate);
+  const total =
+    metrics.filter(metric => options.source.metrics.has(metric)).length +
+    (heartRate ? 2 : 0);
+  let next = 0;
+  const begin = (metric: MetricId, phase: SyncProgress['phase']): Report => {
+    const index = next++;
+    const report: Report = (done, count) =>
+      options.onProgress?.({
+        metric,
+        phase,
+        index,
+        total,
+        fraction: (index + done / count) / total,
+      });
+    report(0, 1);
+    return report;
+  };
+
+  for (const metric of metrics) {
     if (!options.source.metrics.has(metric)) {
       // Kein Fehlerfall: eine Quelle mit weniger Metriken ist eine Quelle mit
       // weniger Termen.
@@ -93,30 +136,8 @@ export async function syncHealthData(
       continue;
     }
 
-    options.onProgress?.({
-      metric,
-      label: METRIC_ID_LABEL[metric],
-      index,
-      total: metrics.length,
-    });
-
-    let newest: Date | null = null;
     try {
-      await options.source.load(
-        metric,
-        { from: sinceFor(metric), to: null },
-        batch => {
-          writeRawBatch(batch);
-          if (
-            batch.newest !== null &&
-            (newest === null || batch.newest > newest)
-          ) {
-            newest = batch.newest;
-          }
-          return Promise.resolve();
-        },
-      );
-      recordSync(metric, newest, now);
+      await syncMetric(options.source, metric, now, begin(metric, 'metric'));
       outcomes.push({ metric, status: 'synced' });
     } catch (error) {
       if (error instanceof AuthError && error.kind === 'needs_reauth') {
@@ -132,10 +153,18 @@ export async function syncHealthData(
 
   // Erst nach dem Schlaf: Die Nachtfenster stehen erst fest, wenn die Sessions
   // geschrieben sind.
-  if (options.source.metrics.has(MetricId.heartRate)) {
+  if (heartRate) {
     try {
-      const nights = await syncNightHeartRate(options.source, now);
-      const workouts = await syncRecentWorkoutHeartRate(options.source, now);
+      const nights = await syncNightHeartRate(
+        options.source,
+        now,
+        begin(MetricId.heartRate, 'nights'),
+      );
+      const workouts = await syncRecentWorkoutHeartRate(
+        options.source,
+        now,
+        begin(MetricId.heartRate, 'workouts'),
+      );
       outcomes.push({
         metric: MetricId.heartRate,
         status: 'synced',
@@ -167,11 +196,14 @@ const RECENT_WORKOUT_DAYS = 3;
 async function syncRecentWorkoutHeartRate(
   source: HealthSource,
   now: Date,
+  report: Report,
 ): Promise<string> {
   const workouts = recentWorkouts(RECENT_WORKOUT_DAYS, now);
   let written = 0;
-  for (const workout of workouts) {
+  if (!workouts.length) report(1, 1);
+  for (const [index, workout] of workouts.entries()) {
     written += await syncWorkoutHeartRate(source, workout);
+    report(index + 1, workouts.length);
   }
   return `${workouts.length} workouts, ${written} points`;
 }
@@ -244,11 +276,13 @@ const HEART_RATE_NIGHTS = 5;
 async function syncNightHeartRate(
   source: HealthSource,
   now: Date,
+  report: Report,
 ): Promise<string> {
   const nights = recentNights(HEART_RATE_NIGHTS);
   let written = 0;
 
-  for (const night of nights) {
+  if (!nights.length) report(1, 1);
+  for (const [index, night] of nights.entries()) {
     const samples: TimedValue[] = [];
     await source.load(
       MetricId.heartRate,
@@ -264,6 +298,7 @@ async function syncNightHeartRate(
       },
     );
 
+    report(index + 1, nights.length);
     const buckets = downsampleToBuckets(samples);
     if (buckets.length === 0) continue;
 

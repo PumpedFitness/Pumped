@@ -1,3 +1,4 @@
+import { muscleMapHighlights } from '@/components/body/MuscleMapThumbnail';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { WorkoutAvatar } from '@/components/workout/WorkoutAvatar';
@@ -26,6 +27,10 @@ export function WorkoutPreview({ workout, exercises }: WorkoutPreviewProps) {
     day: 'numeric',
   });
 
+  const muscleGroups = new Map(
+    exercises.map(exercise => [exercise.id, exercise.muscleGroupIds]),
+  );
+
   return (
     <View className="gap-4">
       <ShareHero
@@ -38,6 +43,12 @@ export function WorkoutPreview({ workout, exercises }: WorkoutPreviewProps) {
         leading={
           <WorkoutAvatar
             picture={null}
+            highlights={muscleMapHighlights(
+              workout.sets.map(entry => ({
+                muscleGroupIds: muscleGroups.get(entry.exerciseId) ?? [],
+                sets: 1,
+              })),
+            )}
             icon={workout.icon}
             color={workout.color}
             size={52}

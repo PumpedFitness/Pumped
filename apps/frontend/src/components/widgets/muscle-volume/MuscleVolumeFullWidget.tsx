@@ -41,8 +41,9 @@ export function MuscleVolumeFullWidget(_props: WidgetProps) {
             {muscleVolume.map((row, index) => (
               <View key={row.name} className="flex-row items-center gap-[10px]">
                 <Text
-                  className="w-[56px] text-[12px] font-[600] text-muted"
+                  className="w-[82px] text-[12px] font-[600] text-muted"
                   numberOfLines={1}
+                  adjustsFontSizeToFit
                 >
                   {row.name}
                 </Text>

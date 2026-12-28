@@ -1,3 +1,5 @@
+import type { BodyPartHighlight } from '@/components/body';
+import { MuscleMapThumbnail } from '@/components/body/MuscleMapThumbnail';
 import { Image, View } from 'react-native';
 import type { WorkoutTemplateColor } from '@/data/local/enums';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
@@ -10,6 +12,7 @@ type WorkoutAvatarProps = {
   color: WorkoutTemplateColor | null;
   size: number;
   radius?: number;
+  highlights?: readonly BodyPartHighlight[];
 };
 
 function withAlpha(hex: string, alpha: number): string {
@@ -20,14 +23,14 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-// A workout's visual identity: its photo if set, otherwise a color-tinted tile
-// with its logo glyph (or the default dumbbell). Shared by history + schedule.
+// A workout uses its chosen media or a generated muscle map.
 export function WorkoutAvatar({
   picture,
   icon,
   color,
   size,
   radius,
+  highlights,
 }: WorkoutAvatarProps) {
   const borderRadius = radius ?? Math.round(size * 0.34);
 
@@ -51,11 +54,15 @@ export function WorkoutAvatar({
         backgroundColor: withAlpha(hex, 0.16),
       }}
     >
-      <ClayIcon
-        name={icon ?? 'dumbbell'}
-        size={Math.round(size * 0.46)}
-        color={hex}
-      />
+      {icon || !highlights ? (
+        <ClayIcon
+          name={icon ?? 'dumbbell'}
+          size={Math.round(size * 0.46)}
+          color={hex}
+        />
+      ) : (
+        <MuscleMapThumbnail highlights={highlights} size={size} />
+      )}
     </View>
   );
 }

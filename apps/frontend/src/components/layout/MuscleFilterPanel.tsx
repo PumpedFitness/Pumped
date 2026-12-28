@@ -13,6 +13,7 @@ type MuscleFilterPanelProps = {
   onToggle: (value: string) => void;
   onDone: () => void;
   height: number;
+  resetLabel?: string;
 };
 
 const sections = ['upper', 'arms', 'lower'] as const;
@@ -30,6 +31,7 @@ export function MuscleFilterPanel({
   onToggle,
   onDone,
   height,
+  resetLabel,
 }: MuscleFilterPanelProps) {
   const { t } = useTranslation();
   const muscles = BODY_HIGHLIGHTER_MUSCLE_GROUPS.filter(group =>
@@ -124,7 +126,7 @@ export function MuscleFilterPanel({
           className="flex-1 min-h-11 items-center justify-center rounded-full bg-surface-sunk"
         >
           <Text className="t-label text-foreground">
-            {t('common.searchAll')}
+            {resetLabel ?? t('common.searchAll')}
           </Text>
         </Pressable>
         <Pressable

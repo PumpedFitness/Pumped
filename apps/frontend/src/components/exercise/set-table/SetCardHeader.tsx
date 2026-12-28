@@ -93,33 +93,27 @@ export function SetCardIdentity({
 
   if (card.standalone && card.readOnly) {
     return (
-      <>
-        <View className="w-1/4 items-center justify-center px-1">
+      <View className="flex-row items-start justify-between gap-3 px-3 pt-1.5">
+        <View className="shrink">
           <SetTypeLabel card={card} />
         </View>
         {card.previousSummary || card.progressionBadgeText ? (
-          <>
-            <View className="my-2.5 w-px bg-border-soft" />
-            <View className="w-[31%] items-center px-2 py-2">
-              <Text className="mb-1.5 text-center text-[9px] font-semibold uppercase tracking-[0.6px] text-muted">
-                {t('completedWorkout.previous')}
-              </Text>
-              {card.previousSummary ? (
-                <Text
-                  className="text-center text-[15px] font-bold leading-[22px] tabular-nums text-foreground"
-                  style={{ includeFontPadding: false }}
-                >
-                  {card.previousSummary}
-                </Text>
-              ) : (
-                <Text className="text-center text-[12px] font-bold leading-[22px] text-sage">
-                  {card.progressionBadgeText}
-                </Text>
-              )}
-            </View>
-          </>
+          <View className="max-w-[65%] items-end">
+            <Text className="text-[9px] font-semibold uppercase tracking-[0.6px] text-muted">
+              {t('completedWorkout.previous')}
+            </Text>
+            <Text
+              className={
+                card.previousSummary
+                  ? 'text-right text-[13px] font-bold tabular-nums text-foreground'
+                  : 'text-right text-[12px] font-bold text-sage'
+              }
+            >
+              {card.previousSummary ?? card.progressionBadgeText}
+            </Text>
+          </View>
         ) : null}
-      </>
+      </View>
     );
   }
   if (card.standalone)

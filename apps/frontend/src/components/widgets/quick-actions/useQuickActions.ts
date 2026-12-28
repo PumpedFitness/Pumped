@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CommonActions, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
+import { useCurrentWorkoutStore } from '@/stores/currentWorkoutStore';
+import { openCurrentWorkout } from '@/navigation/openCurrentWorkout';
 import { useHomescreenStore } from '@/stores/homescreenStore';
 import type { QuickAction, QuickActionOption } from './QuickActions';
 import {
@@ -22,16 +23,8 @@ type UseQuickActions = {
  * Resolves the user's stored quick-action keys into rendered actions, and the
  * remaining catalog into the add-options shown while editing. Press handlers
  * live here rather than in the registry so the registry stays serialisable.
- *
- * `trackIllness` opens a sheet rather than navigating, and a sheet needs a
- * render surface — so it comes in as a callback from the widget that owns it,
- * the same way `startSession` does. A hook returning bare `onPress` closures
- * has nowhere to mount one itself.
  */
-export function useQuickActions(
-  startSession: () => void,
-  trackIllness: () => void,
-): UseQuickActions {
+export function useQuickActions(trackIllness: () => void): UseQuickActions {
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -39,24 +32,14 @@ export function useQuickActions(
   const addQuickAction = useHomescreenStore(s => s.addQuickAction);
   const removeQuickAction = useHomescreenStore(s => s.removeQuickAction);
 
-  const goToTab = useCallback(
-    (screen: 'Schedule' | 'Library' | 'History') =>
-      navigation.dispatch(
-        CommonActions.navigate({ name: 'Main', params: { screen } }),
-      ),
-    [navigation],
-  );
-
   const handlers: Record<QuickActionKey, () => void> = {
-    startWorkout: startSession,
-    logLift: startSession,
-    timer: startSession,
+    startWorkout: () => {
+      const { currentWorkout, startEmptyWorkout } =
+        useCurrentWorkoutStore.getState();
+      if (!currentWorkout) startEmptyWorkout(t('home.quick.emptyWorkoutName'));
+      openCurrentWorkout(navigation);
+    },
     weighIn: () => navigation.navigate('AddMetric', { metric: 'weight' }),
-    trends: () =>
-      navigation.dispatch(CommonActions.navigate({ name: 'Trends' })),
-    schedule: () => goToTab('Schedule'),
-    library: () => goToTab('Library'),
-    history: () => goToTab('History'),
     newExercise: () => navigation.navigate('CreateExercise'),
     trackIllness,
   };

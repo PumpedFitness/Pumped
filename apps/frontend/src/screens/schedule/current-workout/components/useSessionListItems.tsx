@@ -21,6 +21,7 @@ import { blockState, type SessionBlock } from './sessionBlocks';
 
 type UseSessionListItemsOptions = {
   blocks: SessionBlock[];
+  onArrange: () => void;
   activeId: string | undefined;
   nameFor: (exerciseId: string) => string;
   setOffset: (index: number, y: number) => void;
@@ -60,6 +61,7 @@ function bodyOpacity(state: ExerciseTrayState): number {
  */
 export function useSessionListItems({
   blocks,
+  onArrange,
   activeId,
   nameFor,
   setOffset,
@@ -110,9 +112,11 @@ export function useSessionListItems({
           {block.kind === 'superset' ? (
             <SessionSupersetHeader
               index={index}
-              title={block.exercises
-                .map(item => nameFor(item.exerciseId))
-                .join(' · ')}
+              onArrange={onArrange}
+              title={block.exercises.map(({ exerciseId }) => ({
+                exerciseId,
+                name: nameFor(exerciseId),
+              }))}
               currentRound={block.currentRound}
               rounds={block.rounds}
               state={state}
@@ -120,6 +124,7 @@ export function useSessionListItems({
           ) : (
             <SessionExerciseHeader
               index={index}
+              onArrange={onArrange}
               name={nameFor(block.exercise.exerciseId)}
               exercise={block.exercise}
               state={state}
@@ -172,6 +177,7 @@ export function useSessionListItems({
     return { items, stickyIndices };
   }, [
     blocks,
+    onArrange,
     activeId,
     nameFor,
     weightUnit,

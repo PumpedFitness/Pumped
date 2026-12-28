@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from 'heroui-native';
+import { useCurrentWorkoutStore } from '@/stores/currentWorkoutStore';
 import { useCurrentWorkout } from '@/hooks/useCurrentWorkout';
 import { useAppSettingsStore } from '@/stores/appSettingsStore';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
@@ -69,6 +70,26 @@ function applyExerciseSelection(
   selection: ExerciseSelectionResult,
   updateExercises: (exerciseIds: string[]) => void,
 ) {
+  const previous = selection.replaceExerciseId;
+  if (previous) {
+    const next = selection.exerciseIds[0];
+    const replace = () =>
+      useCurrentWorkoutStore.getState().replaceExercise(previous, next);
+    const original = currentExercises.find(
+      item => item.exerciseId === previous,
+    );
+    if (!original || !next) return;
+    if (!original.sets.some(set => set.isDone)) return replace();
+    Alert.alert(
+      t('currentWorkout.replaceDone'),
+      t('currentWorkout.replaceBody'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('currentWorkout.replace'), onPress: replace },
+      ],
+    );
+    return;
+  }
   const selectedIds = new Set(selection.exerciseIds);
   const removesCompletedExercise = currentExercises.some(
     exercise =>
@@ -215,6 +236,7 @@ export function CurrentWorkout({
 
         <CurrentWorkoutFooter
           canFinish={canFinish}
+          hasUnfinishedSets={completedSetCount < allSets.length}
           shouldPromptForTemplate={structureChanged}
           navigation={navigation}
           finishWorkout={finishWorkout}

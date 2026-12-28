@@ -126,8 +126,8 @@ export function SummaryTab({
 
       <View className="flex-row gap-2">
         <MetaChip
-          label={t('exerciseOverview.summary.type')}
-          value={typeName ?? t('exerciseOverview.noType')}
+          label={t('exerciseForm.equipmentType')}
+          value={typeName ?? t('exerciseOverview.noEquipmentType')}
         />
         <MetaChip
           label={t('exerciseOverview.summary.created')}

@@ -1,3 +1,7 @@
+import {
+  MuscleMapThumbnail,
+  muscleMapHighlights,
+} from '@/components/body/MuscleMapThumbnail';
 import type { ReactNode } from 'react';
 import { standardMedia } from '@/data/local/seed/standardExercises';
 import type { ExerciseOption } from '@/types/exercise';
@@ -90,14 +94,13 @@ function ExerciseThumbnail({
   selected,
   compact,
 }: ExerciseThumbnailProps) {
+  const size = compact ? 'h-9 w-9' : 'h-11 w-11';
   const preview = exercise.picture
     ? { uri: exercise.picture }
     : standardMedia(exercise)?.thumbnail;
   return (
     <View
-      className={`${
-        compact ? 'h-9 w-9' : 'h-11 w-11'
-      } items-center justify-center rounded-[14px] ${
+      className={`${size} overflow-hidden items-center justify-center rounded-[14px] ${
         selected ? 'bg-accent' : 'bg-surface-sunk'
       }`}
     >
@@ -107,12 +110,19 @@ function ExerciseThumbnail({
           className="h-full w-full rounded-[14px]"
           resizeMode="contain"
         />
-      ) : (
+      ) : selected ? (
         <ClayIcon
-          name={selected ? 'check' : 'dumbbell'}
+          name="check"
           size={21}
-          color={selected ? colors.accentInk : colors.ink2}
-          stroke={selected ? 2.4 : 1.75}
+          color={colors.accentInk}
+          stroke={2.4}
+        />
+      ) : (
+        <MuscleMapThumbnail
+          highlights={muscleMapHighlights([
+            { muscleGroupIds: exercise.muscleGroupIds, sets: 1 },
+          ])}
+          size={compact ? 36 : 44}
         />
       )}
     </View>

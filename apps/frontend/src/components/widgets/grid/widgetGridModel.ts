@@ -132,8 +132,11 @@ export function targetColumnFromCenter(
   gap: number,
   colSpan: number,
 ): number {
-  const centerColumn = centerX / (unitWidth + gap);
-  return clampColumn(Math.round(centerColumn - (colSpan - 1) / 2), colSpan);
+  const width = colSpan * unitWidth + (colSpan - 1) * gap;
+  return clampColumn(
+    Math.round((centerX - width / 2) / (unitWidth + gap)),
+    colSpan,
+  );
 }
 
 export function targetRowFromCenter(

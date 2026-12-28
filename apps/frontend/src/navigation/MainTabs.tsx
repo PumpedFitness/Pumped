@@ -2,7 +2,7 @@ import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/un
 import { useTranslation } from 'react-i18next';
 import { colors } from '@pumped/ui/theme/tokens';
 import {
-  useTabScreens,
+  TAB_SCREENS,
   TabsScaffold,
   type MainTabParamList,
 } from './mainTabsShared';
@@ -12,7 +12,6 @@ const Tab = createNativeBottomTabNavigator<MainTabParamList>();
 
 export function MainTabs() {
   const { t } = useTranslation();
-  const screens = useTabScreens();
 
   return (
     <TabsScaffold>
@@ -23,7 +22,7 @@ export function MainTabs() {
           tabBarInactiveTintColor: colors.muted,
         }}
       >
-        {screens.map(({ name, component, labelKey, sf, sfFocused }) => (
+        {TAB_SCREENS.map(({ name, component, labelKey, sf, sfFocused }) => (
           <Tab.Screen
             key={name}
             name={name}

@@ -1,50 +1,24 @@
 import { standardMedia } from '@/data/local/seed/standardExercises';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
+import { Input } from 'heroui-native';
 import {
-  type ImageSourcePropType,
-  Image,
-  Pressable,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   Text,
-  type TextInput,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '@pumped/ui/theme/tokens';
-import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { Button } from '@pumped/ui/clay/Button';
 import { LibraryPicker } from '@pumped/ui/forms/LibraryPicker';
-import { ModalHeader } from '@/components/layout/ModalHeader';
+import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { LabeledField } from './LabeledField';
-import { PickerRow } from './PickerRow';
+import { ExerciseMusclePicker } from './ExerciseMusclePicker';
+import { ExercisePhotoControl } from './ExercisePhotoControl';
+import { ExerciseClassificationRow } from './ExerciseClassificationRow';
 import { useExerciseDraft, type ExerciseToEdit } from './useExerciseDraft';
-
-type PictureSectionProps = {
-  picture: ImageSourcePropType | undefined;
-  onPickImage: () => void;
-};
-
-function PictureSection({ picture, onPickImage }: PictureSectionProps) {
-  const { t } = useTranslation();
-
-  return (
-    <View className="items-center mt-6">
-      <Pressable onPress={onPickImage}>
-        {picture ? (
-          <Image source={picture} className="w-24 h-24 rounded-full" />
-        ) : (
-          <View className="w-24 h-24 rounded-full bg-surface-sunk items-center justify-center">
-            <ClayIcon name="plus" size={28} color={colors.accent} />
-          </View>
-        )}
-      </Pressable>
-      <Text className="text-[12.5px] text-muted mt-2">
-        {picture ? t('exerciseForm.tapToChange') : t('exerciseForm.addPhoto')}
-      </Text>
-    </View>
-  );
-}
 
 type FormFooterProps = {
   saveDisabled: boolean;
@@ -57,13 +31,14 @@ function FormFooter({ saveDisabled, saveLabel, onSave }: FormFooterProps) {
 
   return (
     <View
-      className="absolute bottom-0 left-0 right-0 flex-col gap-2 px-5 pt-3 border-t border-border-hairline bg-background"
+      className="px-5 pt-3 border-t border-border-hairline bg-background"
       // Keep the save button clear of the system navigation bar — the screen
       // draws edge-to-edge, and a button under the (translucent) bar looks
       // tappable but the bar consumes the touches.
       style={{ paddingBottom: Math.max(insets.bottom + 8, 20) }}
     >
       <Button
+        testID="exercise-form-save"
         variant="primary"
         size="lg"
         block
@@ -110,89 +85,90 @@ export function ExerciseForm({
     handleSave,
   } = useExerciseDraft(exercise, onSaved);
 
-  const nameRef = useRef<TextInput>(null);
-
   const [typePickerVisible, setTypePickerVisible] = useState(false);
   const [mgPickerVisible, setMgPickerVisible] = useState(false);
-
-  useEffect(() => {
-    if (!isEditing) {
-      const timer = setTimeout(() => nameRef.current?.focus(), 400);
-      return () => clearTimeout(timer);
-    }
-  }, [isEditing]);
-
   return (
-    <View className="flex-1">
-      <ModalHeader
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      className="flex-1"
+    >
+      <ScreenHeader
         title={
           isEditing ? t('exerciseForm.editTitle') : t('exerciseForm.newTitle')
         }
-        rightLabel={t('common.save')}
-        rightDisabled={!name.trim()}
-        onLeftPress={onCancel}
-        onRightPress={handleSave}
+        backAccessibilityLabel={t('common.cancel')}
+        onBack={onCancel}
       />
 
       <ScrollView
-        contentContainerClassName="pb-28"
+        contentContainerClassName="gap-6 px-5 py-5"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <PictureSection
-          picture={
-            picture
-              ? { uri: picture }
-              : exercise && standardMedia(exercise)?.thumbnail
-          }
-          onPickImage={() => void pickImage()}
-        />
-
-        {/* Form */}
-        <View className="px-5 mt-7 gap-4">
-          <LabeledField
-            label={t('exerciseForm.nameLabel')}
-            value={name}
-            onChangeText={setName}
-            placeholder={t('exerciseForm.namePlaceholder')}
-            inputRef={nameRef}
-          />
-
-          <LabeledField
-            label={t('exerciseForm.descriptionLabel')}
-            value={description}
-            onChangeText={setDescription}
-            placeholder={t('exerciseForm.descriptionPlaceholder')}
-            multiline
-          />
-
-          <LabeledField
-            label={t('exerciseForm.howToLabel')}
-            value={howTo}
-            onChangeText={setHowTo}
-            placeholder={t('exerciseForm.howToPlaceholder')}
-            multiline
-          />
-
-          <PickerRow
-            label={t('exerciseForm.typeLabel')}
-            value={selectedType?.name}
-            placeholder={t('exerciseForm.typePlaceholder')}
-            onPress={() => setTypePickerVisible(true)}
-          />
-
-          <PickerRow
-            label={t('exerciseForm.muscleGroupsLabel')}
-            value={
-              selectedMgNames.length > 0
-                ? selectedMgNames.join(', ')
-                : undefined
-            }
-            placeholder={t('exerciseForm.muscleGroupsPlaceholder')}
-            numberOfLines={2}
-            onPress={() => setMgPickerVisible(true)}
-          />
+        <View className="gap-3">
+          <Text className="t-eyebrow">{t('exerciseForm.nameLabel')}</Text>
+          <View className="flex-row items-center gap-2">
+            <Input
+              accessibilityLabel={t('exerciseForm.nameLabel')}
+              className="h-[54px] flex-1 rounded-[18px] border-border-hairline bg-surface-card px-4 text-foreground"
+              placeholder={t('exerciseForm.namePlaceholder')}
+              value={name}
+              onChangeText={setName}
+            />
+            <ExercisePhotoControl
+              muscleGroupIds={muscleGroupIds}
+              picture={
+                picture
+                  ? { uri: picture }
+                  : exercise && standardMedia(exercise)?.thumbnail
+              }
+              onPickImage={() => {
+                Keyboard.dismiss();
+                void pickImage();
+              }}
+            />
+          </View>
         </View>
+
+        <View className="gap-3">
+          <Text className="t-eyebrow">{t('exerciseForm.classification')}</Text>
+          <View className="overflow-hidden rounded-[18px] border border-border-hairline bg-surface-card">
+            <ExerciseClassificationRow
+              icon="dumbbell"
+              label={t('exerciseForm.equipmentType')}
+              value={selectedType?.name}
+              placeholder={t('exerciseForm.equipmentPlaceholder')}
+              onPress={() => {
+                Keyboard.dismiss();
+                setTypePickerVisible(true);
+              }}
+            />
+            <View className="mx-4 h-px bg-border-hairline" />
+            <ExerciseClassificationRow
+              icon="user"
+              label={t('exerciseForm.muscleGroupsLabel')}
+              value={selectedMgNames.join(', ') || undefined}
+              placeholder={t('exerciseForm.muscleGroupsPlaceholder')}
+              onPress={() => {
+                Keyboard.dismiss();
+                setMgPickerVisible(true);
+              }}
+            />
+          </View>
+        </View>
+
+        <LabeledField
+          label={t('exerciseForm.descriptionLabel')}
+          value={description}
+          onChangeText={setDescription}
+          placeholder={t('exerciseForm.descriptionPlaceholder')}
+        />
+        <LabeledField
+          label={t('exerciseForm.howToLabel')}
+          value={howTo}
+          onChangeText={setHowTo}
+          placeholder={t('exerciseForm.howToPlaceholder')}
+        />
       </ScrollView>
 
       <FormFooter
@@ -205,10 +181,9 @@ export function ExerciseForm({
         onSave={handleSave}
       />
 
-      {/* Pickers */}
       <LibraryPicker
         visible={typePickerVisible}
-        title={t('exerciseForm.pickers.typeTitle')}
+        title={t('exerciseForm.equipmentType')}
         items={allTypes}
         selectedIds={typeId ? [typeId] : []}
         onClose={() => setTypePickerVisible(false)}
@@ -216,15 +191,23 @@ export function ExerciseForm({
         onCreate={handleCreateType}
       />
 
-      <LibraryPicker
-        visible={mgPickerVisible}
-        title={t('exerciseForm.pickers.muscleGroupsTitle')}
-        items={allMuscleGroups}
-        selectedIds={muscleGroupIds}
-        multiSelect
-        onClose={() => setMgPickerVisible(false)}
-        onChange={setMuscleGroupIds}
-      />
-    </View>
+      {mgPickerVisible && (
+        <ExerciseMusclePicker
+          selected={selectedMgNames}
+          onClose={() => setMgPickerVisible(false)}
+          onToggle={name => {
+            const group = allMuscleGroups.find(item => item.name === name);
+            if (name === 'all') setMuscleGroupIds([]);
+            else if (group) {
+              setMuscleGroupIds(ids =>
+                ids.includes(group.id)
+                  ? ids.filter(id => id !== group.id)
+                  : [...ids, group.id],
+              );
+            }
+          }}
+        />
+      )}
+    </KeyboardAvoidingView>
   );
 }

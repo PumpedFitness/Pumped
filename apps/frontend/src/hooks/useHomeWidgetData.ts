@@ -1,5 +1,5 @@
 import { weekCounts } from '@/screens/schedule/components/scheduleWeekModel';
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useTodayWorkout } from './useTodayWorkout';
 import { useWorkoutHistory } from './useWorkoutHistory';
 import { useUserProfile } from './useUserProfile';
@@ -98,7 +98,15 @@ function buildNextSession(
   };
 }
 
+export const HomeWidgetDataContext = createContext<HomeWidgetData | null>(null);
+
 export function useHomeWidgetData(): HomeWidgetData {
+  const data = useContext(HomeWidgetDataContext);
+  if (!data) throw new Error('Widgets require HomeWidgetDataContext');
+  return data;
+}
+
+export function useHomeWidgetSnapshot(): HomeWidgetData {
   const { today } = useTodayWorkout();
   const { workouts } = useWorkoutHistory();
   const { profile } = useUserProfile();

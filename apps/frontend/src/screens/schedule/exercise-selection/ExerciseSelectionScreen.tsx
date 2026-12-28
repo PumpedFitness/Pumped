@@ -21,6 +21,7 @@ export function ExerciseSelectionScreen({
     <AppView edges={['top', 'bottom']}>
       <ExerciseSelectionList
         exercises={exerciseOptions}
+        replaceExerciseId={route.params.replaceExerciseId}
         initialSelectedExerciseIds={route.params.selectedExerciseIds}
         allowSupersets={route.params.allowSupersets ?? false}
         onCancel={() => navigation.goBack()}
@@ -29,7 +30,11 @@ export function ExerciseSelectionScreen({
           // route key) via setParams — see RootStackParamList.
           navigation.dispatch({
             ...CommonActions.setParams({
-              exerciseSelection: { id: randomUUID(), ...selection },
+              exerciseSelection: {
+                id: randomUUID(),
+                ...selection,
+                replaceExerciseId: route.params.replaceExerciseId,
+              },
             }),
             source: route.params.returnRouteKey,
           });

@@ -2,7 +2,7 @@ import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
-import { WorkoutAvatar } from '@/components/workout/WorkoutAvatar';
+import { WorkoutMuscleAvatar } from '@/components/workout/WorkoutMuscleAvatar';
 import { visibleWorkouts, type WeekDay } from './scheduleWeekModel';
 
 const MS_PER_DAY = 86_400_000;
@@ -56,8 +56,9 @@ function DayMark({ day }: { day: WeekDay }) {
       className={day.status === 'skipped' ? 'opacity-45' : undefined}
       style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
     >
-      <WorkoutAvatar
+      <WorkoutMuscleAvatar
         picture={first.picture}
+        volume={first.volume ?? []}
         icon={first.icon}
         color={first.color}
         size={AVATAR_SIZE}

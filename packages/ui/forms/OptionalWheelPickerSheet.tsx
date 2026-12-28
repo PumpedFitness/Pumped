@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BottomSheet, Button } from 'heroui-native';
@@ -63,15 +63,12 @@ export function OptionalWheelPickerSheet({
   const values = useMemo(() => buildValues(config), [config]);
   const items = useMemo(() => values.map(config.formatValue), [values, config]);
 
-  const [selectedIndex, setSelectedIndex] = useState(() =>
-    nearestIndex(values, value ?? config.defaultValue),
-  );
-
-  useEffect(() => {
-    if (visible) {
-      setSelectedIndex(nearestIndex(values, value ?? config.defaultValue));
-    }
-  }, [config.defaultValue, value, values, visible]);
+  // Resolve the opening value before the wheel mounts, including when a
+  // one-item placeholder is replaced with the real field in the same render.
+  const [pick, setPick] = useState<number | null>(null);
+  if (!visible && pick !== null) setPick(null);
+  const selectedIndex =
+    pick ?? nearestIndex(values, value ?? config.defaultValue);
 
   const selectedValue = values[selectedIndex] ?? config.defaultValue;
 
@@ -96,7 +93,7 @@ export function OptionalWheelPickerSheet({
           <WheelPicker
             items={items}
             selectedIndex={selectedIndex}
-            onChange={setSelectedIndex}
+            onChange={setPick}
             width={180}
           />
         </View>

@@ -12,13 +12,14 @@ import {
   type WorkoutHistoryItem,
 } from './useWorkoutHistory';
 import { useWorkoutTemplates } from './useWorkoutTemplates';
+import { matchesPlannedWorkout } from '@/screens/schedule/components/scheduleWeekModel';
 import { useSchedules } from './useSchedules';
 import { usePeriodizations } from './usePeriodizations';
 import { periodizationWorkoutsForDay } from '@/data/local/periodizations/periodizationResolution';
 import type { WorkoutTemplate } from '@/types/workout';
 
 // The mutually exclusive states today's header can be in. Precedence (highest
-// first): done > skipped > pending — finishing a workout always wins over a
+// first): done > skipped > pending — finishing the planned workout wins over a
 // stale skip flag for the same day.
 export type TodayWorkout =
   | { kind: 'no-schedule' }
@@ -75,7 +76,9 @@ export function useTodayWorkout(): UseTodayWorkoutResult {
     }
 
     const doneToday = workouts.find(
-      workout => localDayIndex(workout.startedAt) === todayIndex,
+      workout =>
+        localDayIndex(workout.startedAt) === todayIndex &&
+        matchesPlannedWorkout(workout, template, !!periodizationTemplate),
     );
     if (doneToday) {
       return { kind: 'done', workout: doneToday };

@@ -4,6 +4,15 @@ apply plugin: "com.facebook.react"
 
 def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
 
+// Metro resolves @pumped/ui outside the app root. Track it so a picker-only
+// change also invalidates the embedded JS bundle on incremental builds.
+tasks.withType(com.facebook.react.tasks.BundleHermesCTask).configureEach {
+    inputs.files(fileTree("${projectRoot}/../../packages/ui") {
+        include "**/*.ts", "**/*.tsx"
+        exclude "node_modules/**"
+    })
+}
+
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.

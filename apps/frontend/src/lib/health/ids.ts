@@ -65,32 +65,6 @@ export const FieldId = {
 export type FieldId = (typeof FieldId)[keyof typeof FieldId];
 
 /**
- * Klartext für die Statuszeile während eines Syncs.
- *
- * Bewusst nicht der Endpunktname der Quelle — der gehört Google, nicht der
- * Größe, und bei einer zweiten Quelle hieße dieselbe Metrik unterwegs plötzlich
- * anders. Übersetzung gehört nach i18n.
- */
-export const METRIC_ID_LABEL: Record<MetricId, string> = {
-  [MetricId.heartRate]: 'heart rate',
-  [MetricId.heartRateVariability]: 'heart rate variability',
-  [MetricId.dailyHeartRateVariability]: 'daily heart rate variability',
-  [MetricId.dailyRestingHeartRate]: 'resting heart rate',
-  [MetricId.sleep]: 'sleep',
-  [MetricId.dailyRespiratoryRate]: 'respiratory rate',
-  [MetricId.respiratoryRateSleepSummary]: 'respiratory rate by sleep stage',
-  [MetricId.oxygenSaturation]: 'oxygen saturation',
-  [MetricId.dailyOxygenSaturation]: 'daily oxygen saturation',
-  [MetricId.dailySleepTemperatureDerivations]: 'skin temperature',
-  [MetricId.steps]: 'steps',
-  [MetricId.activeZoneMinutes]: 'active zone minutes',
-  [MetricId.activeEnergyBurned]: 'active energy',
-  [MetricId.distance]: 'distance',
-  [MetricId.exercise]: 'exercise',
-  [MetricId.dailyVo2Max]: 'VO₂ max',
-};
-
-/**
  * Was die Auswertung braucht.
  *
  * Ohne `heartRate`: Der 3-Sekunden-Takt macht daraus Millionen Zeilen, und

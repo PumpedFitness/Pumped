@@ -249,6 +249,7 @@ export function remapProgressionGoal(
         rangeFieldId: remap(goal.rangeFieldId),
         targetFieldId: remap(goal.targetFieldId),
       };
+    case 'percentage':
     case 'none':
       return goal;
   }

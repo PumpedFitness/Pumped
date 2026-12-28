@@ -6,6 +6,7 @@ import { SearchInput } from '@pumped/ui/forms/SearchInput';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 
 type ExerciseSelectionHeaderProps = {
+  replacing: boolean;
   isSuperset: boolean;
   selectedCount: number;
   searchQuery: string;
@@ -18,6 +19,7 @@ type ExerciseSelectionHeaderProps = {
 };
 
 export function ExerciseSelectionHeader({
+  replacing,
   isSuperset,
   selectedCount,
   searchQuery,
@@ -33,7 +35,9 @@ export function ExerciseSelectionHeader({
     <>
       <ScreenHeader
         title={t(
-          isSuperset
+          replacing
+            ? 'currentWorkout.replace'
+            : isSuperset
             ? 'exerciseSelection.superset.title'
             : 'exerciseSelection.libraryTitle',
         )}
@@ -45,6 +49,7 @@ export function ExerciseSelectionHeader({
         )}
         onBack={onCancel}
         actionLabel={t('common.done')}
+        actionDisabled={replacing && !selectedCount}
         onAction={onDone}
       />
 
@@ -61,7 +66,7 @@ export function ExerciseSelectionHeader({
         <View className="flex-row items-center gap-3">
           <View className="flex-1">
             <SearchInput
-              autoFocus
+              autoFocus={!replacing}
               accessibilityLabel={t('library.searchA11y')}
               height={54}
               placeholder={t('library.searchPlaceholder')}

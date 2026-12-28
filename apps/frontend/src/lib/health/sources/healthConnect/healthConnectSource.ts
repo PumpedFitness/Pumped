@@ -107,9 +107,29 @@ export function createHealthConnectSource(
     return client;
   };
 
+  // The Android process loses its native client on restart, even though
+  // Health Connect retains grants. Initializing never prompts for permission.
+  let ready: Promise<HealthConnectClient> | undefined;
+  const initializedClient = () => {
+    const bridge = requireClient();
+    ready ??= bridge
+      .initialize()
+      .then(initialized => {
+        if (!initialized)
+          throw new Error('Health Connect could not be initialised.');
+        return bridge;
+      })
+      .catch(error => {
+        ready = undefined;
+        throw error;
+      });
+    return ready;
+  };
+
   /** Welche Satztypen der Nutzer freigegeben hat. */
   const grantedRecords = async (): Promise<ReadonlySet<RecordType>> => {
-    const granted = await requireClient().getGrantedPermissions();
+    const bridge = await initializedClient();
+    const granted = await bridge.getGrantedPermissions();
     return new Set(
       granted
         .filter(permission => permission.accessType === 'read')
@@ -160,10 +180,7 @@ export function createHealthConnectSource(
     },
 
     async connect(): Promise<void> {
-      const bridge = requireClient();
-      if (!(await bridge.initialize())) {
-        throw new Error('Health Connect could not be initialised.');
-      }
+      const bridge = await initializedClient();
 
       const granted = await bridge.requestPermission(READ_PERMISSIONS);
       if (granted.length === 0) {
@@ -193,10 +210,11 @@ export function createHealthConnectSource(
       metric: MetricId,
       range: LoadRange,
       sink: (batch: RawBatch) => Promise<void>,
+      onWindowComplete?: (completed: number, total: number) => void,
     ): Promise<void> {
       if (!HEALTH_CONNECT_METRICS.has(metric)) return;
-      const bridge = requireClient();
-
+      if (isDisconnected()) throw new Error('Health Connect is disconnected.');
+      const bridge = await initializedClient();
       const granted = await grantedRecords();
       if (!isReadable(metric, granted)) {
         const missing = recordsFor(metric).filter(
@@ -207,8 +225,10 @@ export function createHealthConnectSource(
         );
       }
 
-      for (const window of windowsFor(range)) {
+      const windows = windowsFor(range);
+      for (const [index, window] of windows.entries()) {
         await loadWindow(bridge, metric, window, granted, sink);
+        onWindowComplete?.(index + 1, windows.length);
       }
     },
 

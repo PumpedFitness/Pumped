@@ -9,6 +9,7 @@ export type ExerciseTrayState = ExerciseSectionState;
 
 type SessionExerciseHeaderProps = {
   index: number;
+  onArrange: () => void;
   name: string;
   exercise: CurrentWorkoutExercise;
   state: ExerciseTrayState;
@@ -22,6 +23,7 @@ type SessionExerciseHeaderProps = {
 // Memoized: unchanged exercises don't re-render when a sibling is edited.
 export const SessionExerciseHeader = memo(function SessionExerciseHeader({
   index,
+  onArrange,
   name,
   exercise,
   state,
@@ -33,7 +35,8 @@ export const SessionExerciseHeader = memo(function SessionExerciseHeader({
   return (
     <SessionBlockBand
       index={index}
-      title={name}
+      onArrange={onArrange}
+      title={{ name, exerciseId: exercise.exerciseId }}
       statusLabel={t('currentWorkout.setsDoneShort', {
         done: doneCount,
         total: exercise.sets.length,

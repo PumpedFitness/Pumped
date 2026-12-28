@@ -62,7 +62,7 @@ appId: ${APP_ID}
 - inputText: 'E2E Template'
 - runFlow: subflows/dismiss-keyboard.yaml
 - tapOn: 'Choose exercises'
-- tapOn: 'Search name, muscle, or type'
+- tapOn: 'Search name, muscle, or equipment'
 - inputText: 'E2E'
 - tapOn:
     id: 'exercise-card-E2E Squat'

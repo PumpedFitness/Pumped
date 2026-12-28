@@ -144,7 +144,7 @@ export function TodaySessionWidget(_props: WidgetProps) {
     state => state.sourceConnected,
   );
 
-  const card = buildTodayCard(t, today, nextSession, currentWorkout !== null);
+  const card = buildTodayCard(t, today, nextSession, currentWorkout);
   const recovery = buildRecoveryReadout(t, health.result, health.hasData);
   const progress = weekBlockProgress(days);
 

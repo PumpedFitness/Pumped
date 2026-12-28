@@ -1,3 +1,4 @@
+import { WidgetValue } from '@/components/widgets/shell/WidgetValue';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@pumped/ui/clay/Card';
@@ -19,14 +20,11 @@ function BodyweightValue() {
     );
   }
   return (
-    <View className="flex-row items-baseline">
-      <Text className="text-[30px] font-[800] tracking-[-0.9px] text-cream">
-        {bodyweightValue.toFixed(1)}
-      </Text>
-      <Text className="ml-[3px] text-[13px] font-[600] text-cream-dim">
-        {weightUnitLabel}
-      </Text>
-    </View>
+    <WidgetValue
+      value={bodyweightValue.toFixed(1)}
+      unit={weightUnitLabel}
+      inverted
+    />
   );
 }
 
@@ -34,7 +32,7 @@ export function BodyweightCompactWidget(_props: WidgetProps) {
   const { t } = useTranslation();
   return (
     <Card variant="raised" radius="lg" pad={15}>
-      <View className="gap-[10px]">
+      <View className="min-h-[100px] justify-between gap-[10px]">
         <WidgetLabelRow label={t('widgets.bodyweight.title')} inverted />
         <BodyweightValue />
       </View>

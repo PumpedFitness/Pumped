@@ -19,8 +19,7 @@ type SetCardProps = {
 };
 
 type SetCardFieldsProps = {
-  cells: SetCardField[];
-  standalone?: boolean;
+  card: SetCardModel;
   leading: ReactNode;
   trailing?: ReactNode;
   showValidation: boolean;
@@ -36,7 +35,7 @@ type SetCardFieldRow = {
 
 function buildFieldRows(
   cells: SetCardField[],
-  standalone?: boolean,
+  maxColumns?: number,
 ): SetCardFieldRow[] {
   const rows: SetCardFieldRow[] = [];
   let inlineCells: SetCardField[] = [];
@@ -63,7 +62,7 @@ function buildFieldRows(
       continue;
     }
     inlineCells.push(cell);
-    if (standalone && inlineCells.length === 2) flushInlineRow();
+    if (inlineCells.length === maxColumns) flushInlineRow();
   }
 
   flushInlineRow();
@@ -71,8 +70,7 @@ function buildFieldRows(
 }
 
 function SetCardFields({
-  cells,
-  standalone,
+  card,
   leading,
   trailing,
   showValidation,
@@ -80,9 +78,12 @@ function SetCardFields({
   onOpenWheel,
   onOpenRange,
 }: SetCardFieldsProps) {
-  const rows = buildFieldRows(cells, standalone);
+  const stacked = card.standalone && card.readOnly;
+  const maxColumns = stacked ? 3 : card.standalone ? 2 : undefined;
+  const rows = buildFieldRows(card.fields, maxColumns);
 
   if (rows.length === 0) {
+    if (stacked) return leading;
     return (
       <View className="min-h-14 flex-row overflow-hidden">
         {leading}
@@ -97,10 +98,11 @@ function SetCardFields({
   }
 
   return (
-    <View className="gap-2">
+    <View className={stacked ? undefined : 'gap-2'}>
+      {stacked ? leading : null}
       {rows.map((row, rowIndex) => (
         <View key={row.key} className="flex-row overflow-hidden">
-          {rowIndex === 0 ? (
+          {rowIndex === 0 && !stacked ? (
             <>
               {leading}
               <View className="my-2.5 w-px bg-border-soft" />
@@ -231,8 +233,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
       style={card.isUpcoming ? UPCOMING : undefined}
     >
       <SetCardFields
-        standalone={card.standalone}
-        cells={card.fields}
+        card={card}
         leading={
           <SetCardIdentity
             card={card}
@@ -249,6 +250,7 @@ export const SetCard = memo(function SetCard({ card }: SetCardProps) {
         onOpenWheel={openWheel}
         onOpenRange={openRange}
       />
+      {card.footer}
     </View>
   );
 

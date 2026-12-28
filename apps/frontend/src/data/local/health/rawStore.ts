@@ -37,7 +37,10 @@ function chunked<T>(rows: readonly T[]): T[][] {
  * überarbeitet Schlaf noch Tage später —, und ein Delta-Lauf fasst bewusst
  * überlappend nach. Ein Konflikt ist hier der Normalfall, kein Fehler.
  */
-export function writeRawBatch(batch: RawBatch): void {
+export function writeRawBatch(
+  batch: RawBatch,
+  notify = notifyTableChanged,
+): void {
   if (batch.daily.length > 0) {
     for (const rows of chunked(batch.daily)) {
       db.insert(schema.healthRawDaily)
@@ -59,7 +62,7 @@ export function writeRawBatch(batch: RawBatch): void {
         })
         .run();
     }
-    notifyTableChanged(schema.healthRawDaily);
+    notify(schema.healthRawDaily);
   }
 
   if (batch.samples.length > 0) {
@@ -84,7 +87,7 @@ export function writeRawBatch(batch: RawBatch): void {
         })
         .run();
     }
-    notifyTableChanged(schema.healthRawSample);
+    notify(schema.healthRawSample);
   }
 
   if (batch.sessions.length > 0) {
@@ -114,7 +117,24 @@ export function writeRawBatch(batch: RawBatch): void {
         })
         .run();
     }
-    notifyTableChanged(schema.healthRawSession);
+    notify(schema.healthRawSession);
+  }
+}
+
+// Keep each page durable, but refresh recovery scores once per metric.
+// Publish partial writes even when a later page fails.
+export async function writeMetricPages(
+  load: (write: (batch: RawBatch) => void) => Promise<void>,
+): Promise<void> {
+  const changed = new Set<Parameters<typeof notifyTableChanged>[number]>();
+  try {
+    await load(batch =>
+      writeRawBatch(batch, (...tables) => {
+        for (const table of tables) changed.add(table);
+      }),
+    );
+  } finally {
+    if (changed.size) notifyTableChanged(...changed);
   }
 }
 

@@ -26,6 +26,7 @@ export type CurrentWorkoutSet = {
   restSeconds: number | null;
   progressionGoal?: ProgressionGoal | null;
   fieldValues: SetFieldValue[];
+  hiddenValues?: ReadonlyMap<string, SetFieldValue>;
   isDone: boolean;
   performedAt: number | null;
 };
@@ -75,7 +76,11 @@ export function currentWorkoutElapsedMs(
 export type UpdateCurrentWorkoutSetInput = Partial<
   Pick<
     CurrentWorkoutSet,
-    'setType' | 'restSeconds' | 'progressionGoal' | 'fieldValues'
+    | 'setType'
+    | 'restSeconds'
+    | 'progressionGoal'
+    | 'fieldValues'
+    | 'hiddenValues'
   >
 >;
 
@@ -312,16 +317,28 @@ export function isCurrentWorkoutSetValid(
   return isSetComplete(fields, set.fieldValues, 'actual');
 }
 
-export function isCurrentWorkoutComplete(
+/** Preserve the draft and template. Only checked sets belong in history. */
+export function completedWorkoutSnapshot(
+  workout: CurrentWorkout,
+): CurrentWorkout {
+  const exercises = workout.exercises
+    .map(exercise => ({
+      ...exercise,
+      sets: exercise.sets.filter(set => set.isDone),
+    }))
+    .filter(exercise => exercise.sets.length > 0);
+  return { ...workout, exercises: normalizeCurrentWorkoutExercises(exercises) };
+}
+
+export function canFinishCurrentWorkout(
   workout: CurrentWorkout,
   resolveFields: (setTypeId: SetTypeId) => SetTypeFieldDef[],
 ): boolean {
-  const sets = workout.exercises.flatMap(exercise => exercise.sets);
+  const sets = workout.exercises
+    .flatMap(exercise => exercise.sets)
+    .filter(set => set.isDone);
   return (
     sets.length > 0 &&
-    sets.every(
-      set =>
-        set.isDone && isCurrentWorkoutSetValid(set, resolveFields(set.setType)),
-    )
+    sets.every(set => isCurrentWorkoutSetValid(set, resolveFields(set.setType)))
   );
 }

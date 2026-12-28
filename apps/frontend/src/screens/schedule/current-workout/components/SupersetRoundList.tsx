@@ -1,3 +1,5 @@
+import { ReplaceExerciseButton } from './SessionBlockBand';
+import { useNavigation } from '@react-navigation/native';
 import { Fragment } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +41,7 @@ type SupersetRoundListProps = {
 
 // Members are lettered the way a coach writes them down: A then B, alternating
 // inside every round. More than this many members is not a superset any more.
-const MEMBER_LETTERS = 'ABCDEFGH';
+const MEMBER_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /**
  * A round's surface is deliberately neutral. Tinting it accent as well made a
@@ -88,12 +90,19 @@ function RoundHeader({ label, isCurrent, isDone }: RoundHeaderProps) {
 }
 
 type MemberLabelProps = {
+  exerciseId: string;
   letter: string;
   name: string;
   isCurrent: boolean;
 };
 
-function MemberLabel({ letter, name, isCurrent }: MemberLabelProps) {
+function MemberLabel({
+  exerciseId,
+  letter,
+  name,
+  isCurrent,
+}: MemberLabelProps) {
+  const navigation = useNavigation();
   return (
     <View className="flex-row items-center gap-2">
       <View
@@ -108,12 +117,19 @@ function MemberLabel({ letter, name, isCurrent }: MemberLabelProps) {
         </Text>
       </View>
       <Text
+        accessibilityRole="button"
+        onPress={() => navigation.navigate('EditExercise', { exerciseId })}
         className="t-label min-w-0 flex-1"
         numberOfLines={1}
         style={{ color: isCurrent ? colors.ink : colors.muted }}
       >
         {name}
       </Text>
+      <ReplaceExerciseButton
+        exerciseId={exerciseId}
+        title={name}
+        meta={colors.muted}
+      />
     </View>
   );
 }
@@ -216,6 +232,7 @@ export function SupersetRoundList({
                 <Fragment key={`${exercise.id}-${round}`}>
                   <View className="gap-1.5">
                     <MemberLabel
+                      exerciseId={exercise.exerciseId}
                       letter={MEMBER_LETTERS[memberIndex] ?? '?'}
                       name={nameFor(exercise.exerciseId)}
                       isCurrent={isCurrent}

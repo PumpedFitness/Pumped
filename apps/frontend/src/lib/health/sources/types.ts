@@ -167,6 +167,7 @@ export type HealthSource = {
     metric: MetricId,
     range: LoadRange,
     sink: (batch: RawBatch) => Promise<void>,
+    onWindowComplete?: (completed: number, total: number) => void,
   ): Promise<void>;
 
   /** Gekoppelte Geräte, sofern die Quelle so etwas kennt. */

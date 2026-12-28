@@ -83,6 +83,10 @@ export function WorkoutTemplateEditor({
                 color={draft.color}
                 icon={draft.icon}
                 picture={draft.picture}
+                volume={draft.exercises.map(exercise => ({
+                  exerciseId: exercise.exerciseId,
+                  sets: exercise.sets.length,
+                }))}
                 onColorChange={color => updateDraft({ color })}
                 onIconChange={icon => updateDraft({ icon })}
                 onPictureChange={picture => updateDraft({ picture })}

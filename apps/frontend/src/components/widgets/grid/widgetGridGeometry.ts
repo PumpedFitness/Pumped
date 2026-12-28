@@ -31,13 +31,18 @@ export function buildGridGeometry(
     1,
   );
   const rowCount = contentRows + (dragging ? virtualRows : 0);
-  const rowHeights = Array<number>(rowCount).fill(emptyRowHeight);
+  const rowHeights = Array<number>(rowCount).fill(0);
   placements.forEach(placement => {
     rowHeights[placement.row] = Math.max(
       rowHeights[placement.row],
       measuredHeights.get(placement.id) ?? estimateHeight(placement),
     );
   });
+  // Reserve drop space for vacant rows only. Short cards such as
+  // notifications and a single row of actions use their actual height.
+  for (let row = 0; row < rowCount; row++) {
+    if (rowHeights[row] === 0) rowHeights[row] = emptyRowHeight;
+  }
   const rowTops: number[] = [];
   rowHeights.forEach((height, row) => {
     rowTops[row] = row === 0 ? 0 : rowTops[row - 1] + rowHeights[row - 1] + gap;

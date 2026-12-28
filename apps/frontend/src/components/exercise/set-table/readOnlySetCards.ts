@@ -99,6 +99,7 @@ function buildReadOnlySetCard(
   );
   return {
     key: set.id,
+    footer: props.renderSetFooter?.(set.id),
     index,
     setType: set.setType,
     setTypeLabel: type?.name ?? set.setType,

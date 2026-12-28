@@ -1,5 +1,10 @@
 import { exerciseMedia } from '@/assets/exercises';
 import { EXERCISE_IDS, EXERCISE_TYPE_IDS, MUSCLE_GROUP_IDS } from './ids';
+import {
+  exerciseDescriptions,
+  exerciseEquipment,
+  exerciseHowTo,
+} from './standardExerciseMetadata';
 
 type MediaKey = keyof typeof exerciseMedia;
 type Group = keyof typeof MUSCLE_GROUP_IDS;
@@ -100,100 +105,6 @@ const groups = {
   upright_row: ['shoulders', 'traps'],
 } satisfies Record<AdditionalKey, Group[]>;
 
-const descriptions = {
-  dumbbell_bulgarian_split_squat_left:
-    'Split squat with dumbbells and the rear foot on a bench.',
-  cable_fly_crossovers: 'Standing chest fly with two cable handles.',
-  calf_press_machine: 'Seated calf press against a footplate.',
-  chest_fly_machine:
-    'Seated fly bringing the handles together in front of the chest.',
-  chest_press_machine: 'Seated horizontal press with machine handles.',
-  clean: 'Barbell lift from the floor into a front squat catch.',
-  hip_abduction_machine: 'Seated outward press against thigh pads.',
-  hip_adduction_machine: 'Seated inward squeeze against thigh pads.',
-  incline_barbell_bench_press: 'Barbell chest press on an incline bench.',
-  incline_bench_press_smith_machine: 'Incline chest press with a guided bar.',
-  lat_pulldown_machine: 'Seated vertical pull with independent handles.',
-  lat_pulldown_close_grip_cable: 'Cable pulldown with a narrow neutral grip.',
-  lateral_raise_cable: 'Single-arm shoulder raise from a low cable.',
-  lateral_raise_machine: 'Seated shoulder raise against elbow pads.',
-  leg_extension_machine: 'Seated knee extension against a shin pad.',
-  lying_leg_curl_machine: 'Face-down hamstring curl against an ankle roller.',
-  power_clean: 'Barbell lift from the floor with a catch above parallel.',
-  preacher_curl_barbell:
-    'Barbell curl with the upper arms resting on a sloped pad.',
-  preacher_curl_machine: 'Machine curl with the upper arms supported on a pad.',
-  seated_cable_row_wide_grip: 'Seated horizontal cable pull with a wide bar.',
-  barbell_skull_crusher: 'Lying barbell triceps extension on a flat bench.',
-  t_bar_row: 'Bent-over row with one end of the bar anchored.',
-  triceps_rope_pushdown_unilateral: 'Single-arm cable pushdown with a rope.',
-  back_extension: 'Weighted hip extension on an angled bench.',
-  bow_overhead: 'Standing overhead press with a cambered bar.',
-  bow_press: 'Flat press with a cambered bar.',
-  box_squat: 'Barbell squat to a box.',
-  cable_crunch: 'Kneeling crunch with an overhead rope.',
-  chest_supported_t_bar_row: 'T-bar row with the chest supported on a pad.',
-  dead_hang: 'Straight-arm hang from a pull-up bar.',
-  decline_press: 'Barbell press on a decline bench.',
-  dumbbell_chest_fly: 'Flat dumbbell fly with slightly bent elbows.',
-  dumbbell_rdl: 'Hip hinge with a dumbbell in each hand.',
-  dumbbell_row: 'Single-arm dumbbell row with bench support.',
-  extended_plank: 'Long-lever plank with a weight plate on the back.',
-  face_pull: 'High cable rope pull toward the face.',
-  feet_up_press: 'Flat barbell press with both feet raised.',
-  floor_press: 'Barbell press lying on the floor.',
-  football_bar_row: 'Bent-over row with neutral grips on a multi-grip bar.',
-  front_raise: 'Forward raise with two dumbbells.',
-  front_squat: 'Squat with a barbell in the front rack.',
-  good_morning: 'Standing hip hinge with a barbell across the shoulders.',
-  hack_squat: 'Squat with a guided sled and shoulder pads.',
-  half_rdl: 'Upper half of a barbell Romanian deadlift.',
-  hammer_curl: 'Dumbbell curl with palms facing inward.',
-  high_pull: 'Barbell pull from the floor into a high pull.',
-  jefferson_curl:
-    'Standing spinal roll-down with a barbell on a raised platform.',
-  jefferson_row: 'Seated cable row with spinal flexion and extension.',
-  jump_squat: 'Explosive barbell squat with a jump.',
-  kang_squat: 'Barbell good morning combined with a squat.',
-  kneeling_squat: 'Hip extension from a kneeling position.',
-  landmine_row: 'Close-grip row holding the shaft of an anchored barbell.',
-  leg_press: 'Angled sled leg press with a reclined backrest.',
-  pallof_press: 'Standing anti-rotation press with a cable at chest height.',
-  panda_pull: 'Wide-grip Olympic pull with a dip under the bar.',
-  parallel_leg_raise: 'Straight-leg raise while supported on parallel bars.',
-  pin_press: 'Barbell bench press starting from safety pins.',
-  pin_squat: 'Barbell squat to safety pins.',
-  pull_through: 'Hip hinge with a low cable rope between the legs.',
-  pullover: 'Lying pullover with one dumbbell held in both hands.',
-  pushdown: 'Cable elbow extension with a straight bar.',
-  reverse_bow_press: 'Flat press with an inverted cambered bar.',
-  seated_good_morning: 'Seated hip hinge with a barbell across the shoulders.',
-  seated_palms_up_wrist_curl: 'Seated wrist flexion with an underhand grip.',
-  seated_row: 'Seated pull with independent machine handles.',
-  single_leg_rdl: 'Single-leg hip hinge with a barbell.',
-  speed_squat: 'Barbell back squat with a fast ascent.',
-  sumo_deadlift: 'Wide-stance barbell deadlift with hands inside the knees.',
-  upright_row: 'Standing dumbbell pull with elbows leading upward.',
-} satisfies Record<AdditionalKey, string>;
-
-const equipment: Partial<
-  Record<AdditionalKey, keyof typeof EXERCISE_TYPE_IDS>
-> = {
-  cable_crunch: 'machine',
-  chest_supported_t_bar_row: 'machine',
-  dead_hang: 'bodyweight',
-  face_pull: 'machine',
-  hack_squat: 'machine',
-  jefferson_row: 'machine',
-  kneeling_squat: 'bodyweight',
-  leg_press: 'machine',
-  pallof_press: 'machine',
-  parallel_leg_raise: 'bodyweight',
-  pull_through: 'machine',
-  pushdown: 'machine',
-  seated_row: 'machine',
-};
-
 const mediaById = new Map<string, (typeof exerciseMedia)[MediaKey]>();
 for (const key of Object.keys(starterKeys) as (keyof typeof starterKeys)[]) {
   mediaById.set(EXERCISE_IDS[key], exerciseMedia[starterKeys[key]]);
@@ -205,11 +116,23 @@ export const additionalExercises = (Object.keys(groups) as AdditionalKey[]).map(
     const media = exerciseMedia[key];
     mediaById.set(id, media);
     const type =
-      equipment[key] ?? (/machine|cable|pushdown/.test(key) ? 'machine' : null);
+      exerciseEquipment[key] ??
+      (/machine/.test(key) || /\(machine\)/i.test(media.hevyName)
+        ? 'machine'
+        : /cable|pushdown/.test(key) || /\(cable\)/i.test(media.hevyName)
+        ? 'cable'
+        : /dumbbell/i.test(key) || /dumbbell/i.test(media.hevyName)
+        ? 'dumbbell'
+        : /barbell|clean|snatch|deadlift|squat|press|row|curl|pullover|good_morning|rdl|wrist|high_pull|landmine/i.test(
+            key,
+          ) || /barbell/i.test(media.hevyName)
+        ? 'barbell'
+        : 'bodyweight');
     return {
       id,
       name: media.hevyName,
-      description: descriptions[key],
+      description: exerciseDescriptions[key],
+      howTo: exerciseHowTo[key],
       typeId: type ? EXERCISE_TYPE_IDS[type] : null,
       muscleGroups: groups[key].map(group => MUSCLE_GROUP_IDS[group]),
     };

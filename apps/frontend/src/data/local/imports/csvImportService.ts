@@ -173,11 +173,12 @@ function parseTimestamp(value: string): number | null {
 function normalizeSetType(value: string): WorkoutSetType {
   const normalized = value.toLowerCase().replace(/[^a-z]/g, '');
   if (normalized.includes('warm')) return 'WARMUP';
+  if (normalized.includes('drop')) return 'DROP_SET';
+  if (normalized.includes('backoff')) return 'BACK_OFF';
   if (
     normalized.includes('max') ||
     normalized.includes('amrap') ||
     normalized.includes('failure') ||
-    normalized.includes('drop') ||
     normalized.includes('top')
   ) {
     return 'MAX_EFFORT';

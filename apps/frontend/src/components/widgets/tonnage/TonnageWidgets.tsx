@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { WidgetValue } from '@/components/widgets/shell/WidgetValue';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@pumped/ui/clay/Card';
 import { Badge } from '@pumped/ui/clay/Pill';
@@ -21,14 +22,7 @@ function barColors(n: number): string[] {
 function TonnageValue({ value }: { value: number }) {
   const { t } = useTranslation();
   return (
-    <View className="flex-row items-baseline">
-      <Text className="text-[30px] font-[800] tracking-[-0.9px] text-foreground">
-        {value.toFixed(1)}
-      </Text>
-      <Text className="ml-[3px] text-[13px] font-[600] text-muted">
-        {t('widgets.tonnage.unit')}
-      </Text>
-    </View>
+    <WidgetValue value={value.toFixed(1)} unit={t('widgets.tonnage.unit')} />
   );
 }
 
@@ -37,7 +31,7 @@ export function TonnageCompactWidget(_props: WidgetProps) {
   const { tonnageTonnes } = useHomeWidgetData();
   return (
     <Card radius="lg" pad={15}>
-      <View className="gap-[10px]">
+      <View className="min-h-[98px] justify-between gap-[10px]">
         <WidgetLabelRow label={t('widgets.tonnage.title')} />
         <TonnageValue value={tonnageTonnes} />
       </View>

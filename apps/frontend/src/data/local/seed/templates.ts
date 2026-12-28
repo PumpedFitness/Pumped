@@ -2,10 +2,7 @@ import { eq, type InferInsertModel } from 'drizzle-orm';
 import type { WorkoutSetType } from '@/data/local/enums';
 import type { ProgressionGoal } from '@/types/setType';
 import type { db } from '@/data/local/database';
-import {
-  buildBuiltInFieldValues,
-  builtInSetFieldId,
-} from '@/data/local/builtins';
+import { buildBuiltInFieldValues } from '@/data/local/builtins';
 import {
   schedules,
   scheduleSlots,
@@ -64,12 +61,6 @@ type TemplateSpec = Omit<
 const normalSets = (count: number, reps: number, rpe = 8): SetSpec[] =>
   Array.from({ length: count }, () => ({ reps, rpe }));
 
-const linearReps = (increment = 1): ProgressionGoal => ({
-  kind: 'linear',
-  fieldId: builtInSetFieldId('NORMAL', 'reps'),
-  increment,
-});
-
 const TEMPLATES: TemplateSpec[] = [
   {
     id: TEMPLATE_IDS.push,
@@ -79,10 +70,7 @@ const TEMPLATES: TemplateSpec[] = [
     exercises: [
       templateExercise('bench', EXERCISE_IDS.benchPress, '3 x 6-8 at RPE 8', [
         { type: 'WARMUP', reps: 10 },
-        ...normalSets(3, 8).map(set => ({
-          ...set,
-          progressionGoal: linearReps(),
-        })),
+        ...normalSets(3, 8),
       ]),
       templateExercise(
         'overhead',
@@ -108,13 +96,7 @@ const TEMPLATES: TemplateSpec[] = [
         'squat',
         EXERCISE_IDS.backSquat,
         '3 x 5 with clean reps',
-        [
-          { type: 'WARMUP', reps: 8 },
-          ...normalSets(3, 5).map((set, index) => ({
-            ...set,
-            progressionGoal: index === 0 ? linearReps(2) : null,
-          })),
-        ],
+        [{ type: 'WARMUP', reps: 8 }, ...normalSets(3, 5)],
       ),
       templateExercise('row', EXERCISE_IDS.barbellRow, '3 x 10 with a pause', [
         ...normalSets(2, 10),

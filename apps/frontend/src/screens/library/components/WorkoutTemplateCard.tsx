@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'heroui-native';
 import type { WorkoutTemplate } from '@/types/workout';
-import { WorkoutAvatar } from '@/components/workout/WorkoutAvatar';
+import { WorkoutMuscleAvatar } from '@/components/workout/WorkoutMuscleAvatar';
 import { shadows, colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 
@@ -29,8 +29,12 @@ export function WorkoutTemplateCard({
       style={shadows.row}
       onPress={() => onEdit(template)}
     >
-      <WorkoutAvatar
+      <WorkoutMuscleAvatar
         picture={template.picture}
+        volume={template.exercises.map(exercise => ({
+          exerciseId: exercise.exerciseId,
+          sets: exercise.sets.length,
+        }))}
         icon={template.icon}
         color={template.color}
         size={36}
@@ -116,8 +120,12 @@ export function CompactWorkoutTemplateRow({
       className="min-h-14 flex-row items-center gap-3 rounded-[20px] bg-surface-card pl-3 pr-2.5 py-2 active:bg-surface-sunk"
       style={shadows.row}
     >
-      <WorkoutAvatar
+      <WorkoutMuscleAvatar
         picture={template.picture}
+        volume={template.exercises.map(exercise => ({
+          exerciseId: exercise.exerciseId,
+          sets: exercise.sets.length,
+        }))}
         icon={template.icon}
         color={template.color}
         size={36}

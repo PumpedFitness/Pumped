@@ -1,13 +1,12 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseSectionState } from '@/components/exercise/ExerciseSectionHeader';
-import { SessionBlockBand } from './SessionBlockBand';
+import { SessionBlockBand, type ExerciseLink } from './SessionBlockBand';
 
-// Primitives only, so the band memoizes: the block object is rebuilt on every
-// set edit, and taking it directly would re-render this on every keystroke.
 type SessionSupersetHeaderProps = {
   index: number;
-  title: string;
+  onArrange: () => void;
+  title: ExerciseLink[];
   currentRound: number;
   rounds: number;
   state: ExerciseSectionState;
@@ -22,6 +21,7 @@ type SessionSupersetHeaderProps = {
  */
 export const SessionSupersetHeader = memo(function SessionSupersetHeader({
   index,
+  onArrange,
   title,
   currentRound,
   rounds,
@@ -32,6 +32,7 @@ export const SessionSupersetHeader = memo(function SessionSupersetHeader({
   return (
     <SessionBlockBand
       index={index}
+      onArrange={onArrange}
       title={title}
       eyebrow={t('currentWorkout.superset.eyebrow')}
       eyebrowIcon="swap"

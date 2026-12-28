@@ -1,4 +1,5 @@
-import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { HealthSyncProgress } from '@/components/health/HealthSyncProgress';
+import { View, Text, ScrollView } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
@@ -108,21 +109,14 @@ export function HealthStep() {
             testID="onboarding_health_connect"
           >
             {connection.isBusy
-              ? connection.progressLabel ?? t('onboarding.health.connecting')
+              ? t('onboarding.health.connecting')
               : t('onboarding.health.connect', {
                   source: connection.sourceName,
                 })}
           </Button>
         )}
 
-        {connection.isBusy ? (
-          <View className="flex-row items-center gap-2.5 mt-3.5 px-1">
-            <ActivityIndicator size="small" color={colors.muted} />
-            <Text className="flex-1 text-[12.5px] text-muted">
-              {connection.progressLabel ?? t('onboarding.health.connecting')}
-            </Text>
-          </View>
-        ) : null}
+        <HealthSyncProgress />
 
         {connection.error !== null ? (
           <View className="flex-row items-start gap-2.5 mt-3.5 px-1">

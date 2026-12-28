@@ -71,7 +71,7 @@ export const widgetRegistry: Record<WidgetType, WidgetRegistryEntry> = {
       nameKey: 'widgets.names.tonnage',
       icon: 'trend',
       colSpan: 1,
-      estimatedHeight: 96,
+      estimatedHeight: 130,
     },
   },
   tonnageWide: {
@@ -93,7 +93,7 @@ export const widgetRegistry: Record<WidgetType, WidgetRegistryEntry> = {
       nameKey: 'widgets.names.e1rm',
       icon: 'award',
       colSpan: 1,
-      estimatedHeight: 96,
+      estimatedHeight: 130,
     },
   },
   e1rmWide: {
@@ -137,7 +137,7 @@ export const widgetRegistry: Record<WidgetType, WidgetRegistryEntry> = {
       nameKey: 'widgets.names.bodyweight',
       icon: 'scale',
       colSpan: 1,
-      estimatedHeight: 96,
+      estimatedHeight: 130,
     },
   },
   bodyweightWide: {

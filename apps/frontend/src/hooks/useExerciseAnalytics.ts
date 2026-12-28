@@ -1,3 +1,4 @@
+import { estimateOneRepMax } from '@/utils/estimateOneRepMax';
 import { useMemo } from 'react';
 import { eq } from 'drizzle-orm';
 import { performedSets, workoutSessions } from '@/data/local/schema';
@@ -54,11 +55,6 @@ type SetRow = typeof performedSets.$inferSelect;
 
 function dateKey(timestamp: number): string {
   return new Date(timestamp).toISOString().slice(0, 10);
-}
-
-function estimateOneRepMax(weight: number, reps: number): number {
-  // Epley formula: weight * (1 + reps / 30).
-  return weight * (1 + reps / 30);
 }
 
 function roundMetric(value: number): number {
