@@ -14,7 +14,7 @@ import {
 import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
 import { MODEL_IDS } from '@/lib/health/algorithms/models';
 import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
-import { IndexRowChevron } from './IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 
 const chevron = <IndexRowChevron />;
 

@@ -7,7 +7,7 @@ import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { IndexRowChevron } from './components/IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 import { SettingsScaffold } from './components/SettingsScaffold';
 import { SETTINGS_GROUPS } from './settingsGroups';
 

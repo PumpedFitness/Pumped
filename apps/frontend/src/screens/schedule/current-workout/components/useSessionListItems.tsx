@@ -1,14 +1,9 @@
+import type { SessionSetActions } from './sessionSetActions';
 import { useMemo, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { WeightUnit } from '@/data/local/schema/userProfile';
-import type {
-  CurrentWorkoutExercise,
-  UpdateCurrentWorkoutSetInput,
-} from '@/stores/currentWorkoutModel';
-import type { SetTypeWithFields } from '@/types/setType';
+import type { CurrentWorkoutExercise } from '@/stores/currentWorkoutModel';
 import { colors } from '@pumped/ui/theme/tokens';
-import type { SetTypeOption } from '@/components/exercise/set-table';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import {
   SessionExerciseHeader,
@@ -19,26 +14,13 @@ import { SessionExerciseBody } from './SessionExerciseBody';
 import { SupersetRoundList } from './SupersetRoundList';
 import { blockState, type SessionBlock } from './sessionBlocks';
 
-type UseSessionListItemsOptions = {
+type UseSessionListItemsOptions = SessionSetActions & {
   blocks: SessionBlock[];
   onArrange: () => void;
   activeId: string | undefined;
   nameFor: (exerciseId: string) => string;
   setOffset: (index: number, y: number) => void;
-  weightUnit: WeightUnit;
-  setTypeOptions: SetTypeOption[];
-  setTypesById: Map<string, SetTypeWithFields>;
-  onCreateSetType: (name: string) => string;
   addSet: (exerciseId: string) => void;
-  updateSet: (
-    exerciseId: string,
-    setId: string,
-    values: UpdateCurrentWorkoutSetInput,
-  ) => void;
-  toggleSetDone: (exerciseId: string, setId: string) => boolean;
-  onSetLogged: (restSeconds: number, sourceSetId?: string) => void;
-  activeRestSetId: string | null;
-  removeSet: (exerciseId: string, setId: string) => void;
   removeExercise: (exerciseId: string) => void;
 };
 

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
-import { colors } from '@pumped/ui/theme/tokens';
+import { ClayIcon } from '../icons/ClayIcon';
+import { colors } from '../theme/tokens';
 
 // v2 index-row trailing affordance: a 32px #F1EFEC circle holding a chevron.
 // (README section 4 — "32px #F1EFEC circle with chevron".)

@@ -1,11 +1,9 @@
+import { swipeDismiss } from '@/components/feedback/swipeDismiss';
 import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import {
-  Easing,
-  Extrapolation,
-  interpolate,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -122,39 +120,21 @@ export function RestTimerPill({
 
   // Swipe down to dismiss (end) the rest. activeOffsetY keeps button taps and
   // the expand tap working — only a real downward drag grabs the gesture.
-  const dismiss = Gesture.Pan()
-    .activeOffsetY(8)
-    .failOffsetY(-8)
-    .onUpdate(event => {
+  const dismiss = swipeDismiss(
+    translateY,
+    opacity,
+    DISMISS_DISTANCE,
+    DISMISS_VELOCITY,
+    () => {
       'worklet';
-      translateY.value = Math.max(0, event.translationY);
-      opacity.value = interpolate(
-        translateY.value,
-        [0, DISMISS_DISTANCE * 2],
-        [1, 0.35],
-        Extrapolation.CLAMP,
-      );
-    })
-    .onEnd(event => {
-      'worklet';
-      if (
-        event.translationY > DISMISS_DISTANCE ||
-        event.velocityY > DISMISS_VELOCITY
-      ) {
-        translateY.value = withTiming(120, { duration: motion.fast });
-        opacity.value = withTiming(0, { duration: motion.fast }, finished => {
-          if (finished) {
-            runOnJS(onSkip)();
-          }
-        });
-        return;
-      }
-      translateY.value = withTiming(0, {
-        duration: motion.fast,
-        easing: Easing.out(Easing.cubic),
+      translateY.value = withTiming(120, { duration: motion.fast });
+      opacity.value = withTiming(0, { duration: motion.fast }, finished => {
+        if (finished) {
+          runOnJS(onSkip)();
+        }
       });
-      opacity.value = withTiming(1, { duration: motion.fast });
-    });
+    },
+  );
 
   const barStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,

@@ -23,7 +23,7 @@ import { useLocalFavorites } from '@/hooks/useLocalFavorites';
 import { useUsage } from '@/hooks/useUsage';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import type { ExerciseOption } from '@/types/exercise';
-import { IndexRowChevron } from './IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 import { LibrarySwipeRow } from './LibrarySwipeRow';
 
 export function ExerciseLibrary(props: SearchGroupProps) {

@@ -9,7 +9,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { AnimatedView } from '@pumped/ui/uniwind';
-import { formatElapsedClock } from './sessionTime';
+import { formatElapsedClock } from '@/utils/sessionTime';
 
 type SessionTimerProps = {
   startedAt: number;

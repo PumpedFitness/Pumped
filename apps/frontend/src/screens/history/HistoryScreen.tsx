@@ -7,12 +7,12 @@ import { colors } from '@pumped/ui/theme/tokens';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ScreenHeader } from '@pumped/ui/clay/ScreenHeader';
+import { IndexHeader } from '@pumped/ui/clay/IndexHeader';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { AppShell } from '@/components/layout/AppShell';
 import { TabBarInsetSpacer } from '@/components/layout/TabBarInsetSpacer';
 import { SearchInput } from '@pumped/ui/forms/SearchInput';
-import { WorkoutHistoryList } from './components/WorkoutHistoryList';
+import { WorkoutHistoryList } from '@/components/workout/history/WorkoutHistoryList';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 
@@ -76,7 +76,7 @@ export function HistoryScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader
+        <IndexHeader
           title={t('history.title')}
           subtitle={
             workouts.length === 0

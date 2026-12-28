@@ -1,16 +1,17 @@
+import { WorkoutStat } from '@/components/workout/WorkoutStat';
 import { WorkoutMuscleVolume } from './WorkoutMuscleVolume';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import { useExerciseOptions } from '@/hooks/useExerciseOptions';
 import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
-import { formatVolume } from '@/components/exercise/CompletedExerciseHistorySection';
-import { formatElapsedClock } from '@/screens/schedule/current-workout/components/sessionTime';
+import { formatVolume } from '@/components/exercise/exerciseStats';
+import { formatElapsedClock } from '@/utils/sessionTime';
 import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
 import { CompletedWorkoutExercises } from './CompletedWorkoutExercises';
 import { CompletedWorkoutHeartRate } from './CompletedWorkoutHeartRate';
 import { previousSetsForExercise } from './completedWorkoutModel';
-import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
+import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 
 type CompletedWorkoutDetailsProps = {
@@ -18,23 +19,6 @@ type CompletedWorkoutDetailsProps = {
   allWorkouts: WorkoutHistoryItem[];
   weightUnit: WeightUnit;
 };
-
-type WorkoutStatProps = { icon: IconName; value: string; label: string };
-
-function WorkoutStat({ icon, value, label }: WorkoutStatProps) {
-  return (
-    <View
-      accessible
-      accessibilityLabel={label + ' ' + value}
-      className="flex-row items-center gap-1"
-    >
-      <ClayIcon name={icon} size={16} color={colors.accent} />
-      <Text className="text-[16px] font-bold tabular-nums text-accent">
-        {value}
-      </Text>
-    </View>
-  );
-}
 
 export function CompletedWorkoutDetails({
   workout,

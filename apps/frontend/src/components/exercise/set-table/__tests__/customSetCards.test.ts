@@ -34,7 +34,6 @@ const custom: SetTypeWithFields = {
   })),
 };
 const context = {
-  standalone: true,
   setTypeOptions: [],
   setTypesById: new Map([[custom.id, custom]]),
   weightUnit: 'kg' as const,

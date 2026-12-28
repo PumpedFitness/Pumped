@@ -13,7 +13,7 @@ import {
   builtInSetTypeLabelKey,
 } from '@/data/local/builtins';
 import { deriveSetTypeColor } from '@/data/local/sets/setTypeColor';
-import { getNumberValue } from '@/data/local/sets/fieldValues';
+import { weightAndReps } from '@/data/local/sets/fieldValues';
 import { normalizeProgressionGoal } from '@/data/local/sets/progressionGoals';
 import type { SetTypeFieldDef, SetTypeWithFields } from '@/types/setType';
 import type { PerformedSet } from '@/types/workout';
@@ -126,15 +126,5 @@ export function resolveSetWeightReps(
   set: Pick<PerformedSet, 'setType' | 'fieldValues'>,
 ): { weight: number | null; reps: number } {
   const fields = getSetTypeFieldDefs(set.setType);
-  const weightField = fields.find(field => field.unit === 'amount');
-  const repsField = fields.find(
-    field => field.dataType === 'number' && field.unit === null,
-  );
-  return {
-    weight: weightField
-      ? getNumberValue(set.fieldValues, weightField.id)
-      : null,
-    reps:
-      (repsField ? getNumberValue(set.fieldValues, repsField.id) : null) ?? 0,
-  };
+  return weightAndReps(fields, set.fieldValues);
 }

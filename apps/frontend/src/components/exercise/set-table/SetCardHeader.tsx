@@ -1,10 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ClayIcon, isIconName } from '@pumped/ui/icons/ClayIcon';
 import type { SetCardModel } from './exerciseSetTableModel';
 import { SetTypeLabel } from './SetTypeLabel';
 import { SetDoneCheck } from './SetDoneCheck';
-import { setTypeColorTokens } from './setTypeColors';
 
 type SetCardHeaderProps = {
   card: SetCardModel;
@@ -89,66 +87,43 @@ export function SetCardIdentity({
   onOpenSetTypePicker,
 }: SetCardIdentityProps) {
   const { t } = useTranslation();
-  const tone = setTypeColorTokens(card.setTypeColor);
-
-  if (card.standalone && card.readOnly) {
-    return (
-      <View className="flex-row items-start justify-between gap-3 px-3 pt-1.5">
-        <View className="shrink">
-          <SetTypeLabel card={card} />
-        </View>
-        {card.previousSummary || card.progressionBadgeText ? (
-          <View className="max-w-[65%] items-end">
-            <Text className="text-[9px] font-semibold uppercase tracking-[0.6px] text-muted">
-              {t('completedWorkout.previous')}
-            </Text>
-            <Text
-              className={
-                card.previousSummary
-                  ? 'text-right text-[13px] font-bold tabular-nums text-foreground'
-                  : 'text-right text-[12px] font-bold text-sage'
-              }
-            >
-              {card.previousSummary ?? card.progressionBadgeText}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-    );
-  }
-  if (card.standalone)
+  if (!card.readOnly)
     return (
       <Pressable
+        className="shrink"
+        hitSlop={6}
         accessibilityRole="button"
         accessibilityLabel={t('setTable.a11y.setType', {
           number: card.index + 1,
         })}
         accessibilityValue={{ text: card.setTypeLabel }}
-        className="min-h-11 w-24 items-center justify-center px-1"
         onPress={onOpenSetTypePicker}
       >
         <SetTypeLabel card={card} />
       </Pressable>
     );
   return (
-    <View className="w-11 shrink-0 items-center justify-center">
-      <Pressable
-        accessibilityRole={card.readOnly ? undefined : 'button'}
-        accessibilityLabel={t('setTable.a11y.setType', {
-          number: card.index + 1,
-        })}
-        disabled={card.readOnly}
-        className="h-8 w-8 items-center justify-center rounded-full"
-        style={{ backgroundColor: tone.soft }}
-        onPress={card.readOnly ? undefined : onOpenSetTypePicker}
-      >
-        <ClayIcon
-          name={isIconName(card.setTypeIcon) ? card.setTypeIcon : 'target'}
-          size={15}
-          color={tone.fg}
-        />
-      </Pressable>
-    </View>
+    <>
+      <View className="shrink">
+        <SetTypeLabel card={card} />
+      </View>
+      {card.previousSummary || card.progressionBadgeText ? (
+        <View className="max-w-[65%] items-end">
+          <Text className="text-[9px] font-semibold uppercase tracking-[0.6px] text-muted">
+            {t('completedWorkout.previous')}
+          </Text>
+          <Text
+            className={
+              card.previousSummary
+                ? 'text-right text-[13px] font-bold tabular-nums text-foreground'
+                : 'text-right text-[12px] font-bold text-sage'
+            }
+          >
+            {card.previousSummary ?? card.progressionBadgeText}
+          </Text>
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -158,7 +133,7 @@ export function SetCardHeader({ card, onToggleDone }: SetCardHeaderProps) {
   }
 
   return (
-    <View className="shrink-0 flex-row items-center gap-2 pl-2">
+    <View className="shrink flex-row items-center gap-2">
       <SetCardProgressionSlot card={card} />
       <SetCardActions card={card} onToggleDone={onToggleDone} />
     </View>

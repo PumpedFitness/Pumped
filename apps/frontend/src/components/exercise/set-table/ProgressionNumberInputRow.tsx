@@ -1,27 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Input } from 'heroui-native';
 import { formatNumber } from '@/data/local/sets/progressionGoals';
-
-type ProgressionNumberInputRowProps = {
-  label: string;
-  value: number;
-  decimals: number;
-  suffix?: string;
-  onChange: (value: number) => void;
-};
-
 function parseInputNumber(text: string, fallback: number): number {
   const value = Number(text.replace(',', '.'));
   return Number.isFinite(value) ? value : fallback;
-}
-
-function roundToDecimals(value: number, decimals: number): number {
-  if (decimals === 0) {
-    return Math.round(value);
-  }
-  const factor = 10 ** decimals;
-  return Math.round(value * factor) / factor;
 }
 
 function parseInputText(text: string, allowDecimal: boolean): string {
@@ -42,26 +25,47 @@ function parseInputText(text: string, allowDecimal: boolean): string {
   );
 }
 
+function roundToDecimals(value: number, decimals: number): number {
+  if (decimals === 0) {
+    return Math.round(value);
+  }
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+type ProgressionNumberInputRowProps = {
+  label: string;
+  value: number;
+  decimals: number;
+  onChange: (value: number) => void;
+  suffix?: string;
+};
+
 export function ProgressionNumberInputRow({
   label,
   value,
   decimals,
-  suffix,
   onChange,
+  suffix,
 }: ProgressionNumberInputRowProps) {
   const [text, setText] = useState(formatNumber(value));
-  const safeDecimals = Math.max(0, decimals);
-  const allowDecimal = safeDecimals > 0;
+  const localValueRef = useRef(value);
+  const allowDecimal = decimals > 0;
 
   useEffect(() => {
-    setText(formatNumber(value));
-  }, [value]);
+    const normalizedValue = roundToDecimals(value, decimals);
+    if (normalizedValue !== localValueRef.current) {
+      localValueRef.current = normalizedValue;
+      setText(formatNumber(normalizedValue));
+    }
+  }, [decimals, value]);
 
-  const commitText = (input: string, format: boolean) => {
+  const updateValue = (input: string, format: boolean) => {
     const parsed = roundToDecimals(
-      parseInputNumber(parseInputText(input, allowDecimal), value),
-      safeDecimals,
+      parseInputNumber(input, localValueRef.current),
+      decimals,
     );
+    localValueRef.current = parsed;
     onChange(parsed);
     if (format) {
       setText(formatNumber(parsed));
@@ -69,7 +73,7 @@ export function ProgressionNumberInputRow({
   };
 
   return (
-    <View className="flex-1 gap-1.5">
+    <View className="gap-1.5">
       <Text className="t-caption text-muted">{label}</Text>
       <View className="flex-row items-center gap-2">
         <Input
@@ -80,11 +84,14 @@ export function ProgressionNumberInputRow({
             const nextText = parseInputText(uiText, allowDecimal);
             setText(nextText);
             if (nextText.trim()) {
-              commitText(nextText, false);
+              updateValue(nextText, false);
             }
           }}
           onEndEditing={event => {
-            commitText(event.nativeEvent.text, true);
+            updateValue(
+              parseInputText(event.nativeEvent.text, allowDecimal),
+              true,
+            );
           }}
         />
         {suffix ? <Text className="t-caption text-muted">{suffix}</Text> : null}

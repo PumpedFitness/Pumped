@@ -214,3 +214,17 @@ export function isSetComplete(
     isFieldValueValid(field, getFieldValue(values, field.id), mode),
   );
 }
+
+export function weightAndReps(
+  fields: readonly SetTypeFieldDef[],
+  values: SetFieldValue[],
+) {
+  const weightField = fields.find(field => field.unit === 'amount');
+  const repsField = fields.find(
+    field => field.dataType === 'number' && field.unit === null,
+  );
+  return {
+    weight: weightField ? getNumberValue(values, weightField.id) : null,
+    reps: (repsField ? getNumberValue(values, repsField.id) : null) ?? 0,
+  };
+}

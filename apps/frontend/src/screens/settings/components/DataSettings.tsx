@@ -11,7 +11,7 @@ import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { resetAllData } from '@/data/local/resetAllData';
 import { useCurrentWorkout } from '@/hooks/useCurrentWorkout';
 import { useAuthStore } from '@/stores/authStore';
-import { IndexRowChevron } from './IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 
 const chevron = <IndexRowChevron />;
 

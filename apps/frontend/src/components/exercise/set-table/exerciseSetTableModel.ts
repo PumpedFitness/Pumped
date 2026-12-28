@@ -96,7 +96,6 @@ export type ReadOnlyExerciseSet = Pick<
 
 export type ReadOnlyExerciseSetTableProps = SetTypeContext & {
   readOnly: true;
-  standalone?: boolean;
   renderSetFooter?: (id: string) => ReactNode;
   sets: ReadOnlyExerciseSet[];
   // Sets from a previous session to diff against. Matched by set type and
@@ -115,7 +114,6 @@ export type ExerciseSetTableProps =
 
 export type SetCardModel = {
   footer?: ReactNode;
-  standalone?: boolean;
   previousSummary?: string;
   key: string;
   index: number;
@@ -153,7 +151,6 @@ export function buildTemplateSetCards(
   return props.sets.map((set, index) => {
     const type = props.setTypesById.get(set.setType);
     return {
-      standalone: true,
       key: set.id,
       index,
       setType: set.setType,

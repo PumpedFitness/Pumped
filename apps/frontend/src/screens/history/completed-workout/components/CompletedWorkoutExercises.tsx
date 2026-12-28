@@ -8,7 +8,7 @@ import type { PerformedSet } from '@/types/workout';
 import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
 import type { SetTypeOption } from '@/components/exercise/set-table';
 import type { SetTypeWithFields } from '@/types/setType';
-import { SessionExerciseSummary } from './SessionExerciseSummary';
+import { SessionExerciseSummary } from '@/components/exercise/SessionExerciseSummary';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import {
   groupCompletedExercises,

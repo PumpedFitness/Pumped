@@ -29,27 +29,7 @@ export function WorkoutTemplateCard({
       style={shadows.row}
       onPress={() => onEdit(template)}
     >
-      <WorkoutMuscleAvatar
-        picture={template.picture}
-        volume={template.exercises.map(exercise => ({
-          exerciseId: exercise.exerciseId,
-          sets: exercise.sets.length,
-        }))}
-        icon={template.icon}
-        color={template.color}
-        size={36}
-        radius={12}
-      />
-      <View className="flex-1 gap-1.5">
-        <Text className="text-[16px] font-bold leading-[1.25] text-foreground">
-          {template.name}
-        </Text>
-        {template.description ? (
-          <Text className="text-[12px] font-medium leading-[1.4] text-muted">
-            {template.description}
-          </Text>
-        ) : null}
-      </View>
+      <TemplateIdentity template={template} />
       <View className="shrink-0 gap-2">
         <Button
           testID={`template-options-${template.id}`}
@@ -120,6 +100,17 @@ export function CompactWorkoutTemplateRow({
       className="min-h-14 flex-row items-center gap-3 rounded-[20px] bg-surface-card pl-3 pr-2.5 py-2 active:bg-surface-sunk"
       style={shadows.row}
     >
+      <TemplateIdentity template={template} compact />
+      <PlayButton template={template} onStart={onStart} />
+    </Pressable>
+  );
+}
+
+type TemplateIdentityProps = { template: WorkoutTemplate; compact?: boolean };
+function TemplateIdentity({ template, compact }: TemplateIdentityProps) {
+  return (
+    <>
+      {' '}
       <WorkoutMuscleAvatar
         picture={template.picture}
         volume={template.exercises.map(exercise => ({
@@ -129,15 +120,21 @@ export function CompactWorkoutTemplateRow({
         icon={template.icon}
         color={template.color}
         size={36}
-        radius={14}
+        radius={compact ? 14 : 12}
       />
-      <Text
-        className="flex-1 text-[15px] font-bold text-foreground"
-        numberOfLines={1}
-      >
-        {template.name}
-      </Text>
-      <PlayButton template={template} onStart={onStart} />
-    </Pressable>
+      <View className="flex-1 gap-1.5">
+        <Text
+          numberOfLines={compact ? 1 : undefined}
+          className="text-[16px] font-bold leading-[1.25] text-foreground"
+        >
+          {template.name}
+        </Text>
+        {!compact && template.description ? (
+          <Text className="text-[12px] font-medium leading-[1.4] text-muted">
+            {template.description}
+          </Text>
+        ) : null}
+      </View>
+    </>
   );
 }

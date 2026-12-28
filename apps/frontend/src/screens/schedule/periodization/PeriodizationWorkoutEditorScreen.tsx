@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { SaveWorkoutTemplateInput } from '@/data/local/workouts/templates';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import { WorkoutTemplateEditor } from '@/screens/library/template-editor/components/WorkoutTemplateEditor';
+import { WorkoutTemplateEditor } from '@/components/workout/template-editor/components/WorkoutTemplateEditor';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import { usePeriodizationDesign } from './PeriodizationDesignContext';

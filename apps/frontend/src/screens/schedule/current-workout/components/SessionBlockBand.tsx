@@ -1,10 +1,11 @@
+import { ExerciseBandSurface } from '@/components/exercise/ExerciseBand';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCurrentWorkoutStore } from '@/stores/currentWorkoutStore';
 import { Pressable, Text, View } from 'react-native';
-import { colors, shadows } from '@pumped/ui/theme/tokens';
+import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
-import type { ExerciseSectionState } from '@/components/exercise/ExerciseSectionHeader';
+import type { ExerciseSectionState } from './sessionBlocks';
 
 export type ExerciseLink = { exerciseId: string; name: string };
 
@@ -64,20 +65,7 @@ export function SessionBlockBand({
 
   return (
     <View className="bg-background px-4 pb-2 pt-1.5">
-      <View
-        className="flex-row items-center gap-1.5 rounded-[22px] px-2 py-2.5"
-        style={[
-          {
-            backgroundColor: isActive ? colors.accent : colors.card,
-            borderWidth: 1,
-            borderColor: isActive ? colors.accent : colors.line,
-          },
-          // Lift only what you are on, so the elevation itself points at it.
-          // A neutral shadow, not the accent one — an orange halo under an
-          // already-orange band read as glow rather than as depth.
-          isActive ? shadows.row : null,
-        ]}
-      >
+      <ExerciseBandSurface active={isActive}>
         <Pressable
           onPress={onArrange}
           onLongPress={onArrange}
@@ -179,7 +167,7 @@ export function SessionBlockBand({
             <ClayIcon name="trash" size={16} color={meta} />
           </Pressable>
         ) : null}
-      </View>
+      </ExerciseBandSurface>
     </View>
   );
 }

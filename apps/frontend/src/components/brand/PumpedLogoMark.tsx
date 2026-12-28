@@ -19,6 +19,8 @@ const SKETCH_PATH =
   'M14 14L14 86L21 86L21 14L28 14L28 86L35 86L35 14L42 14L42 86L49 86L49 14L56 14L56 86L63 86L63 14L70 14L70 86L77 86L77 14L84 14L84 86';
 const SKETCH_LENGTH = 862;
 
+const MONOGRAM = 'P';
+
 type PumpedLogoMarkProps = {
   /** Overall tile size, in px. */
   size?: number;
@@ -84,7 +86,7 @@ export function PumpedLogoMark({
               fontWeight="700"
               textAnchor="middle"
             >
-              P
+              {MONOGRAM}
             </SvgText>
           </Mask>
         </Defs>
@@ -99,7 +101,7 @@ export function PumpedLogoMark({
           fontWeight="700"
           textAnchor="middle"
         >
-          P
+          {MONOGRAM}
         </SvgText>
 
         {/* Pencil sketch-fill, clipped to the glyph. */}

@@ -101,17 +101,6 @@ const PATHS = {
  */
 export type IconName = keyof typeof PATHS;
 
-/**
- * Ob eine freie Zeichenkette ein bekanntes Icon benennt.
- *
- * Für Namen, die nicht im Code stehen, sondern aus der Datenbank kommen —
- * eigene Set-Typen etwa tragen ihren Icon-Namen als Text. Ohne die Prüfung
- * landet ein Tippfehler als leere Fläche im Layout.
- */
-export function isIconName(name: string | null | undefined): name is IconName {
-  return name != null && name in PATHS;
-}
-
 type ClayIconProps = {
   name: IconName;
   size?: number;

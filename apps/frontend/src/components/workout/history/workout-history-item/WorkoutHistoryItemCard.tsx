@@ -1,5 +1,6 @@
+import { WorkoutStat } from '@/components/workout/WorkoutStat';
 import { useAppSettingsStore } from '@/stores/appSettingsStore';
-import { formatVolume } from '@/components/exercise/CompletedExerciseHistorySection';
+import { formatVolume } from '@/components/exercise/exerciseStats';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
@@ -103,17 +104,21 @@ export function WorkoutHistoryItemCard({
       </View>
       <View className="flex-row flex-wrap items-center justify-between gap-1">
         {stats.map(({ icon, value }) => (
-          <View key={icon} className="flex-row items-center gap-1">
-            <ClayIcon name={icon} size={15} color={colors.accent} />
-            <Text
-              testID={
-                icon === 'dumbbell' ? `history-volume-${workout.id}` : undefined
-              }
-              className="text-[15px] font-bold text-accent tabular-nums"
-            >
-              {value}
-            </Text>
-          </View>
+          <WorkoutStat
+            key={icon}
+            icon={icon}
+            value={value}
+            testID={
+              icon === 'dumbbell' ? `history-volume-${workout.id}` : undefined
+            }
+            label={
+              icon === 'clock'
+                ? t('completedWorkout.stats.duration')
+                : icon === 'check'
+                ? t('completedWorkout.stats.sets')
+                : t('completedWorkout.stats.volume')
+            }
+          />
         ))}
       </View>
       <View className="flex-row gap-0.5 overflow-hidden">

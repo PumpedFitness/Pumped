@@ -12,7 +12,7 @@ import { OptionSelectorSheet } from '@pumped/ui/forms/OptionSelectorSheet';
 import { colors } from '@pumped/ui/theme/tokens';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import type { Gender } from '@/data/local/schema/userProfile';
-import { IndexRowChevron } from './IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 
 function buildGenderOptions(t: TFunction): { value: Gender; label: string }[] {
   return [

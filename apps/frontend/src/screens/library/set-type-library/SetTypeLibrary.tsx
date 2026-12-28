@@ -16,7 +16,7 @@ import type { UsageInfo } from '@/data/local/usageModel';
 import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
 import { useUsage } from '@/hooks/useUsage';
 import type { SetTypeWithFields } from '@/types/setType';
-import { IndexRowChevron } from '@/screens/library/components/IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 
 type SetTypeRowProps = {
   type: SetTypeWithFields;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-type ScreenHeaderProps = {
+type IndexHeaderProps = {
   title: string;
   subtitle?: string;
   /** Rechts in der Titelzeile — in der App das Profilbild. */
@@ -14,7 +14,7 @@ type ScreenHeaderProps = {
  * Aktion rechts.
  *
  * Jeder Screen der App beginnt so — Text, dann Inhalt. Das war bisher an drei
- * Stellen unterschiedlich ausgedrückt (zwei Kopien einer `IndexScreenHeader`
+ * Stellen unterschiedlich ausgedrückt (zwei Kopien einer `IndexIndexHeader`
  * plus die nackte `t-display`-Klasse); hier steht es einmal.
  *
  * Die Ecke rechts ist der Grund für die Zusammenführung: Sie trägt auf jedem
@@ -22,12 +22,12 @@ type ScreenHeaderProps = {
  * Profil-Tab und bleibt bei fünf Zielen — ab sechs klappt iOS auf ein
  * „More"-Menü um und versteckt zwei davon.
  */
-export function ScreenHeader({
+export function IndexHeader({
   title,
   subtitle,
   trailing,
   className,
-}: ScreenHeaderProps) {
+}: IndexHeaderProps) {
   return (
     <View className={'flex-row items-start gap-3 ' + (className ?? '')}>
       <View className="flex-1">

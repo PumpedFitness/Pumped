@@ -17,6 +17,11 @@ export const resources = {
     translation: {
       share: { send: shareSendEn, receive: shareReceiveEn },
       common: {
+        databaseError: 'Failed to initialize the local database',
+        unknownDatabaseError: 'An unknown database error occurred.',
+        required: 'Required',
+        widgetPosition: '{{widget}} widget position',
+        timerAdjustment: '{{delta}}s',
         searchAll: 'All',
         filterMuscle: 'Muscles',
         muscleSections: {
@@ -1752,6 +1757,13 @@ export const resources = {
     translation: {
       share: { send: shareSendDe, receive: shareReceiveDe },
       common: {
+        databaseError:
+          'Die lokale Datenbank konnte nicht initialisiert werden.',
+        unknownDatabaseError:
+          'Ein unbekannter Datenbankfehler ist aufgetreten.',
+        required: 'Erforderlich',
+        widgetPosition: 'Position des Widgets „{{widget}}“',
+        timerAdjustment: '{{delta}} s',
         searchAll: 'Alle',
         filterMuscle: 'Muskeln',
         muscleSections: {
@@ -1929,6 +1941,7 @@ export const resources = {
             'Sobald du Tage einträgst, an denen du krank warst, stehen sie hier — und bleiben aus deiner Baseline heraus.',
         },
         metric: {
+          sleepScore: 'Schlafscore',
           hrv: 'Herzratenvariabilität',
           rhr: 'Ruhepuls',
           sleep: 'Schlafdauer',
@@ -1956,7 +1969,26 @@ export const resources = {
           recovered: 'Mir geht es besser',
           remove: 'Entfernen',
         },
+        sleepScore: {
+          title: 'Schlafscore',
+          term: {
+            duration: 'Dauer',
+            deep: 'Tiefschlaf',
+            rem: 'REM-Schlaf',
+            efficiency: 'Schlafeffizienz',
+          },
+          status: {
+            in: 'Im Bereich',
+            below: 'Unter dem Bereich',
+            above: 'Über dem Bereich',
+          },
+          usual: 'Üblich: {{low}} – {{high}}',
+          vsUsual: '{{delta}} gegenüber deinem üblichen Wert',
+          target: 'Ziel: mindestens {{value}}',
+          noReference: 'Nicht gemessen',
+        },
         short: {
+          sleepScore: 'Schlaf',
           hrv: 'HRV',
           rhr: 'Ruhepuls',
           sleep: 'Schlaf',
@@ -2038,6 +2070,16 @@ export const resources = {
           reset: 'Auf Vorgabe zurücksetzen',
         },
         metrics: {
+          legendUsual: 'Dein üblicher Bereich',
+          legendReading: 'Dieser Messwert',
+          neverSynced: 'Noch nie geladen',
+          syncedNow: 'Gerade geladen',
+          syncedMinutes_one: 'Vor 1 Min. geladen',
+          syncedMinutes_other: 'Vor {{count}} Min. geladen',
+          syncedHours_one: 'Vor 1 Std. geladen',
+          syncedHours_other: 'Vor {{count}} Std. geladen',
+          syncedDays_one: 'Gestern geladen',
+          syncedDays_other: 'Vor {{count}} Tagen geladen',
           readiness: 'Bereitschaft',
           vitals: 'Vitalwerte',
           vitalsSubtitle:
@@ -2650,17 +2692,10 @@ export const resources = {
             'Verwende die linearen Progressionseinstellungen des Satztyps.',
           none: 'Schlage die Werte aus deinem letzten abgeschlossenen Satz vor.',
         },
-        goal: {
-          kind: {
-            none: 'Keine Progression',
-            linear: 'Lineare Progression',
-            rangeRollover: 'Bereich mit Wechsel',
-          },
-          summary: {
-            none: 'Keine Progression',
-            linear: 'Linear',
-            rangeRollover: 'Bereich mit Wechsel',
-          },
+        summary: {
+          none: 'Keine Progression',
+          linear: 'Linear',
+          rangeRollover: 'Bereich mit Wechsel',
         },
         additionalSet: 'Zusätzlicher Satz',
         suggestion: {

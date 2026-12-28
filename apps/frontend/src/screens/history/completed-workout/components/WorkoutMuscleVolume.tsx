@@ -5,7 +5,7 @@ import {
   BODY_HIGHLIGHTER_MUSCLE_GROUPS,
   BodyPartHighlighter,
 } from '@/components/body';
-import { formatVolume } from '@/components/exercise/CompletedExerciseHistorySection';
+import { formatVolume } from '@/components/exercise/exerciseStats';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import {
   performedSetVolume,

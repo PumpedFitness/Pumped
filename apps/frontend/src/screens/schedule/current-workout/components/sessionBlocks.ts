@@ -6,7 +6,7 @@ import type {
   CurrentWorkout,
   CurrentWorkoutExercise,
 } from '@/stores/currentWorkoutModel';
-import type { ExerciseSectionState } from '@/components/exercise/ExerciseSectionHeader';
+export type ExerciseSectionState = 'active' | 'upcoming' | 'finished';
 import {
   currentSupersetRound,
   currentSupersetSetId,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
-import { CompletedExerciseHistorySection } from '@/components/exercise/CompletedExerciseHistorySection';
+import { SessionExerciseSummary } from '@/components/exercise/SessionExerciseSummary';
 import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
 import { colors } from '@pumped/ui/theme/tokens';
 import type { ExerciseHistoryEntry } from '@/hooks/useExerciseAnalytics';
@@ -21,6 +21,7 @@ type HistoryTabProps = {
 type SetLibrary = ReturnType<typeof useSetTypeLibrary>;
 
 type HistoryCardProps = {
+  index: number;
   entry: ExerciseHistoryEntry;
   previousSets: ExerciseHistoryEntry['sets'] | undefined;
   exerciseName: string;
@@ -33,6 +34,7 @@ type HistoryCardProps = {
 };
 
 function HistoryCard({
+  index,
   entry,
   previousSets,
   exerciseName,
@@ -46,14 +48,14 @@ function HistoryCard({
   const { t, i18n } = useTranslation();
 
   return (
-    <View className="overflow-hidden rounded-[18px] border border-border-hairline bg-surface-card">
+    <View className="gap-1.5">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('exerciseOverview.history.openA11y', {
           name: entry.workoutName,
         })}
         onPress={onOpen}
-        className="flex-row items-center gap-3 px-4 pb-3 pt-[14px] active:opacity-70"
+        className="flex-row items-center gap-3 px-2 py-2 active:opacity-70"
       >
         <View className="h-[38px] w-[38px] items-center justify-center rounded-full bg-surface-sunk">
           <ClayIcon name="history" size={18} color={colors.accent} />
@@ -72,21 +74,18 @@ function HistoryCard({
         <ClayIcon name="chevron" size={16} color={colors.muted} />
       </Pressable>
 
-      <View className="border-t border-border-soft">
-        <CompletedExerciseHistorySection
-          index={0}
-          name={exerciseName}
-          sets={entry.sets}
-          previousSets={previousSets}
-          weightUnit={weightUnit}
-          setTypeOptions={setTypeOptions}
-          setTypesById={setTypesById}
-          isCollapsed={isCollapsed}
-          onToggleCollapsed={onToggle}
-          edgeToEdge={false}
-          showHeader={false}
-        />
-      </View>
+      <SessionExerciseSummary
+        index={index}
+        name={exerciseName}
+        sets={entry.sets}
+        previousSets={previousSets}
+        weightUnit={weightUnit}
+        setTypeOptions={setTypeOptions}
+        setTypesById={setTypesById}
+        isCollapsed={isCollapsed}
+        onToggleCollapsed={onToggle}
+        readOnly
+      />
     </View>
   );
 }
@@ -178,6 +177,7 @@ export function HistoryTab({
           {pageItems.map((entry, index) => (
             <HistoryCard
               key={entry.workoutId}
+              index={start + index}
               entry={entry}
               previousSets={history[start + index + 1]?.sets}
               exerciseName={exerciseName}

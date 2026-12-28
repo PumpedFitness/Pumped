@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { widgetMeta } from '@/lib/widgets/definitions';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   type SharedValue,
@@ -55,6 +57,7 @@ function GridItem({
   onRemove,
   scrollOffset,
 }: GridItemProps) {
+  const { t } = useTranslation();
   const Component = widgetRegistry[placement.type];
   const width = placement.colSpan * unitWidth + (placement.colSpan - 1) * GAP;
   // The measured position belongs to native layout. Only displaced
@@ -70,7 +73,9 @@ function GridItem({
     >
       <View
         accessible
-        accessibilityLabel={`${placement.type} widget position`}
+        accessibilityLabel={t('common.widgetPosition', {
+          widget: t(widgetMeta[placement.type].nameKey),
+        })}
         pointerEvents="none"
         testID={`home-widget-${placement.type}`}
         className="absolute left-0 top-0 h-6 w-6"

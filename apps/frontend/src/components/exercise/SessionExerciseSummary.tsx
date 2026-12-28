@@ -1,3 +1,4 @@
+import { formatWeight } from '@/utils/units';
 import type {
   RecordMetric,
   SetRecords,
@@ -9,14 +10,14 @@ import { colors } from '@pumped/ui/theme/tokens';
 import {
   buildExerciseStats,
   formatVolume,
-} from '@/components/exercise/CompletedExerciseHistorySection';
+} from '@/components/exercise/exerciseStats';
 import { ExerciseBand } from '@/components/exercise/ExerciseBand';
 import { ExerciseSetTable } from '@/components/exercise/set-table';
 import type { ReadOnlyExerciseSetTableProps } from '@/components/exercise/set-table/exerciseSetTableModel';
 
 type SessionExerciseSummaryProps = ReadOnlyExerciseSetTableProps & {
   index: number;
-  recordsBySet: SetRecords;
+  recordsBySet?: SetRecords;
   name: string;
   eyebrow?: string;
   isCollapsed: boolean;
@@ -53,7 +54,7 @@ export function SessionExerciseSummary({
 }: SessionExerciseSummaryProps) {
   const { t } = useTranslation();
   const recordCount = table.sets.reduce(
-    (sum, set) => sum + (recordsBySet.get(set.id)?.length ?? 0),
+    (sum, set) => sum + (recordsBySet?.get(set.id)?.length ?? 0),
     0,
   );
   const stats = buildExerciseStats(table.sets, table.setTypesById);
@@ -104,6 +105,11 @@ export function SessionExerciseSummary({
           {t('common.set', { count: stats.sets })}
         </Text>
         <SetChange change={change} />
+        {stats.topWeightKg != null ? (
+          <Text style={{ color: meta }} className="text-[12px] font-medium">
+            · {formatWeight(stats.topWeightKg, table.weightUnit)}
+          </Text>
+        ) : null}
         {stats.volumeKg > 0 ? (
           <Text
             className="text-[12px] font-medium tabular-nums"
@@ -116,9 +122,8 @@ export function SessionExerciseSummary({
       {!isCollapsed ? (
         <ExerciseSetTable
           {...table}
-          standalone
           renderSetFooter={(id: string) => (
-            <SetRecordsFooter records={recordsBySet.get(id)} />
+            <SetRecordsFooter records={recordsBySet?.get(id)} />
           )}
         />
       ) : null}

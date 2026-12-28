@@ -1,9 +1,10 @@
+import { WorkoutStat } from '@/components/workout/WorkoutStat';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Easing, FadeInDown } from 'react-native-reanimated';
-import { colors, shadows } from '@pumped/ui/theme/tokens';
-import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
+
+import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import { AnimatedView } from '@pumped/ui/uniwind';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import type { WorkoutFinishSummary } from '@/types/workout';
@@ -60,28 +61,13 @@ function StatTile({ icon, label, target, format, delay }: StatTileProps) {
 
   return (
     <AnimatedView
-      className="flex-1"
+      className="shrink"
       entering={FadeInDown.delay(delay)
         .duration(380)
         .easing(Easing.out(Easing.cubic))
         .withInitialValues({ transform: [{ translateY: 10 }] })}
     >
-      <View
-        className="items-center gap-1.5 rounded-[22px] bg-surface-card px-2 py-4"
-        style={shadows.card}
-      >
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-accent-soft">
-          <ClayIcon name={icon} size={16} color={colors.accent} />
-        </View>
-        <Text
-          className="text-[22px] font-black tabular-nums text-foreground"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {format(value)}
-        </Text>
-        <Text className="t-eyebrow text-muted">{label}</Text>
-      </View>
+      <WorkoutStat icon={icon} value={format(value)} label={label} />
     </AnimatedView>
   );
 }
@@ -96,7 +82,7 @@ export function CompletionStats({
   const volume = displayWeight(summary.totalVolumeKg, weightUnit);
 
   return (
-    <View className="flex-row gap-3">
+    <View className="flex-row flex-wrap justify-between gap-2">
       <StatTile
         icon="clock"
         label={t('workoutComplete.stats.duration')}

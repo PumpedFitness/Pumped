@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
-import { ScreenHeader } from '@pumped/ui/clay/ScreenHeader';
+import { IndexHeader } from '@pumped/ui/clay/IndexHeader';
 import { GroupedSearch } from '@/components/layout/GroupedSearch';
 import { useScheduleWeek } from '@/hooks/useScheduleWeek';
 import { weekCounts } from './components/scheduleWeekModel';
@@ -22,7 +22,7 @@ export function ScheduleScreen() {
   return (
     <AppShell showTabBar>
       <View className="bg-background px-5 pt-4 gap-4">
-        <ScreenHeader
+        <IndexHeader
           title={t('schedule.title')}
           subtitle={subtitle}
           trailing={<ProfileAvatarButton />}

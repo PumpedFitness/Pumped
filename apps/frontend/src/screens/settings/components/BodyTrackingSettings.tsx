@@ -14,7 +14,7 @@ import {
 } from '@/data/local/schema/bodyMetrics';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { formatWeight } from '@/utils/units';
-import { IndexRowChevron } from './IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 
 const chevron = <IndexRowChevron />;
 

@@ -1,19 +1,12 @@
+import { logSessionSet, type SessionSetActions } from './sessionSetActions';
 import { ReplaceExerciseButton } from './SessionBlockBand';
 import { useNavigation } from '@react-navigation/native';
 import { Fragment } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { WeightUnit } from '@/data/local/schema/userProfile';
-import type {
-  CurrentWorkoutExercise,
-  UpdateCurrentWorkoutSetInput,
-} from '@/stores/currentWorkoutModel';
-import type { SetTypeWithFields } from '@/types/setType';
+import type { CurrentWorkoutExercise } from '@/stores/currentWorkoutModel';
 import { useProgressionSuggestions } from '@/hooks/useProgressionSuggestion';
-import {
-  ExerciseSetTable,
-  type SetTypeOption,
-} from '@/components/exercise/set-table';
+import { ExerciseSetTable } from '@/components/exercise/set-table';
 import { colors } from '@pumped/ui/theme/tokens';
 import { alpha } from '@pumped/ui/theme/palette';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
@@ -21,22 +14,9 @@ import { effectiveTemplateExercise } from './sessionTemplateExercise';
 import { requestRemoveSet } from './currentWorkoutConfirm';
 import type { SessionSupersetBlock } from './sessionBlocks';
 
-type SupersetRoundListProps = {
+type SupersetRoundListProps = SessionSetActions & {
   block: SessionSupersetBlock;
   nameFor: (exerciseId: string) => string;
-  weightUnit: WeightUnit;
-  setTypeOptions: SetTypeOption[];
-  setTypesById: Map<string, SetTypeWithFields>;
-  onCreateSetType: (name: string) => string;
-  updateSet: (
-    exerciseId: string,
-    setId: string,
-    values: UpdateCurrentWorkoutSetInput,
-  ) => void;
-  toggleSetDone: (exerciseId: string, setId: string) => boolean;
-  onSetLogged: (restSeconds: number, sourceSetId?: string) => void;
-  activeRestSetId: string | null;
-  removeSet: (exerciseId: string, setId: string) => void;
 };
 
 // Members are lettered the way a coach writes them down: A then B, alternating
@@ -189,13 +169,7 @@ export function SupersetRoundList({
   // Captures the set's pre-toggle state so we know it became done (not undone)
   // and what rest it carries — the toggle itself only returns a success flag.
   const logSet = (exercise: CurrentWorkoutExercise, setId: string) => {
-    const set = exercise.sets.find(item => item.id === setId);
-    const wasDone = set?.isDone ?? false;
-    const ok = toggleSetDone(exercise.id, setId);
-    if (ok && !wasDone && set?.restSeconds && set.restSeconds > 0) {
-      onSetLogged(set.restSeconds, set.id);
-    }
-    return ok;
+    return logSessionSet(exercise, setId, toggleSetDone, onSetLogged);
   };
 
   return (

@@ -5,7 +5,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import { CTAButton } from '@pumped/ui/clay/CTAButton';
 import { useTranslation } from 'react-i18next';
-import { ScreenHeader } from '@pumped/ui/clay/ScreenHeader';
+import { IndexHeader } from '@pumped/ui/clay/IndexHeader';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { colors, motion } from '@pumped/ui/theme/tokens';
@@ -61,7 +61,7 @@ function ConnectHealthPrompt() {
   const navigation = useNavigation();
   return (
     <ScrollView contentContainerClassName="flex-grow px-5 pt-4 pb-8">
-      <ScreenHeader
+      <IndexHeader
         title={t('tabs.recovery')}
         trailing={<ProfileAvatarButton />}
       />
@@ -127,7 +127,7 @@ function RecoveryDashboard({ preview, connection }: RecoveryDashboardProps) {
         contentContainerClassName="flex-grow px-5 pt-4 pb-8"
         refreshControl={refresh}
       >
-        <ScreenHeader
+        <IndexHeader
           title={t('tabs.recovery')}
           trailing={<ProfileAvatarButton />}
         />
@@ -154,7 +154,7 @@ function RecoveryDashboard({ preview, connection }: RecoveryDashboardProps) {
       showsVerticalScrollIndicator={false}
       refreshControl={refresh}
     >
-      <ScreenHeader
+      <IndexHeader
         className="mb-4"
         title={t('tabs.recovery')}
         trailing={<ProfileAvatarButton />}

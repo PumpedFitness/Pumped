@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ExerciseSectionState } from '@/components/exercise/ExerciseSectionHeader';
+import type { ExerciseSectionState } from './sessionBlocks';
 import { SessionBlockBand, type ExerciseLink } from './SessionBlockBand';
 
 type SessionSupersetHeaderProps = {

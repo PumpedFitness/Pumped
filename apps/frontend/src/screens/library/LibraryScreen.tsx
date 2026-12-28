@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/AppShell';
 import { GroupedSearch } from '@/components/layout/GroupedSearch';
-import { ScreenHeader } from '@pumped/ui/clay/ScreenHeader';
+import { IndexHeader } from '@pumped/ui/clay/IndexHeader';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { useExerciseOptions } from '@/hooks/useExerciseOptions';
@@ -18,7 +18,7 @@ export function LibraryScreen() {
   return (
     <AppShell showTabBar>
       <View className="bg-background px-5 pt-4 gap-5">
-        <ScreenHeader
+        <IndexHeader
           title={t('library.title')}
           subtitle={t('library.headerState', {
             workouts: templates.length,

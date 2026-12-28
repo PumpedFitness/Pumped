@@ -1,6 +1,6 @@
 import './global.css';
 // Initialize i18next before the first render (side-effect import).
-import '@/i18n';
+import { i18n } from '@/i18n';
 
 import { useCallback, useEffect, useState } from 'react';
 import { HeroUINativeProvider } from 'heroui-native';
@@ -59,7 +59,7 @@ export default function App() {
           setDbError(
             error instanceof Error
               ? error.message
-              : 'An unknown database error occurred.',
+              : i18n.t('common.unknownDatabaseError'),
           );
         });
     }
@@ -69,7 +69,7 @@ export default function App() {
     return (
       <View className="flex-1 items-center justify-center bg-[#EAE3D5] px-8">
         <Text className="text-center text-lg font-bold text-[#34362C]">
-          Failed to initialize the local database
+          {i18n.t('common.databaseError')}
         </Text>
         <Text className="mt-3 text-center text-[#34362C]">{dbError}</Text>
       </View>

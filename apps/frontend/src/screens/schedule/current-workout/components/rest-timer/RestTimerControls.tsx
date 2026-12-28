@@ -48,7 +48,7 @@ export function RestTimerControls({
   return (
     <View className="flex-row items-center justify-center gap-4">
       <AdjustButton
-        label={`-${REST_STEP_SECONDS}s`}
+        label={t('common.timerAdjustment', { delta: '-' + REST_STEP_SECONDS })}
         accessibilityLabel={t('currentWorkout.rest.subtractA11y', {
           seconds: REST_STEP_SECONDS,
         })}
@@ -72,7 +72,7 @@ export function RestTimerControls({
       </Pressable>
 
       <AdjustButton
-        label={`+${REST_STEP_SECONDS}s`}
+        label={t('common.timerAdjustment', { delta: '+' + REST_STEP_SECONDS })}
         accessibilityLabel={t('currentWorkout.rest.addA11y', {
           seconds: REST_STEP_SECONDS,
         })}

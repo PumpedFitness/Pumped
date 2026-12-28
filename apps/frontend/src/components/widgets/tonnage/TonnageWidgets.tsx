@@ -51,7 +51,7 @@ export function TonnageWideWidget(_props: WidgetProps) {
       <View className="gap-[12px]">
         <WidgetLabelRow
           label={t('widgets.tonnage.title')}
-          right={<Badge tone="accent">ƒx</Badge>}
+          right={<Badge tone="accent">{FORMULA_SYMBOL}</Badge>}
         />
         <TonnageValue value={tonnageTonnes} />
         <BarGroup
@@ -64,3 +64,5 @@ export function TonnageWideWidget(_props: WidgetProps) {
     </Card>
   );
 }
+
+const FORMULA_SYMBOL = 'ƒx';

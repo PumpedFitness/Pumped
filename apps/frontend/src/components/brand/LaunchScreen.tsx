@@ -68,6 +68,7 @@ function LoadingDot({ index, visible }: LoadingDotProps) {
  * the logo tile in while its "P" pencils itself on, brings the wordmark up
  * beneath it, then dissolves to reveal the app once it is ready.
  */
+const BRAND_NAME = 'Pumped';
 export function LaunchScreen({ ready, onFinished }: LaunchScreenProps) {
   const [minElapsed, setMinElapsed] = useState(false);
   const enter = useSharedValue(0);
@@ -125,14 +126,14 @@ export function LaunchScreen({ ready, onFinished }: LaunchScreenProps) {
       pointerEvents={ready && minElapsed ? 'none' : 'auto'}
       className="absolute inset-0 items-center justify-center bg-[#EAE3D5]"
       style={screenStyle}
-      accessibilityLabel="Pumped"
+      accessibilityLabel={BRAND_NAME}
     >
       <AnimatedView style={logoStyle}>
         <PumpedLogoMark size={112} delay={150} duration={LOGO_DRAW_MS} />
       </AnimatedView>
       <AnimatedView className="mt-6" style={wordmarkStyle}>
         <Text className="text-[34px] font-black tracking-[-1px] text-foreground">
-          Pumped
+          {BRAND_NAME}
         </Text>
       </AnimatedView>
       <View className="absolute bottom-24 flex-row gap-2">

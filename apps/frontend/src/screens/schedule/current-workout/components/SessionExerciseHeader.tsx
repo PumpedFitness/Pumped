@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CurrentWorkoutExercise } from '@/stores/currentWorkoutModel';
-import type { ExerciseSectionState } from '@/components/exercise/ExerciseSectionHeader';
+import type { ExerciseSectionState } from './sessionBlocks';
 import { SessionBlockBand } from './SessionBlockBand';
 import { requestRemoveExercise } from './currentWorkoutConfirm';
 

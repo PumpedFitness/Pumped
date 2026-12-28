@@ -8,7 +8,7 @@ import type { ProgressionGoal } from '@/types/setType';
 import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { RangeRolloverProgressionEditor } from '@/components/exercise/set-table/RangeRolloverProgressionEditor';
 import type { DraftField } from './draft';
-import { ProgressionNumberInputRow } from './ProgressionNumberInputRow';
+import { ProgressionNumberInputRow } from '@/components/exercise/set-table/ProgressionNumberInputRow';
 
 export type ProgressionDraftField = DraftField & {
   id: string;

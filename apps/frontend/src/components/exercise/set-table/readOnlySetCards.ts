@@ -105,7 +105,6 @@ function buildReadOnlySetCard(
     setTypeLabel: type?.name ?? set.setType,
     setTypeIcon: type?.icon ?? null,
     setTypeColor: type?.color ?? 'terracotta',
-    standalone: props.standalone,
     fields: cells,
     previousSummary: matchingPrev ? previousSummary(cells, t) : undefined,
     progressionBadgeText: isAdditionalSet

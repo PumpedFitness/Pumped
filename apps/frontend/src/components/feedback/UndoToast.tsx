@@ -1,3 +1,4 @@
+import { swipeDismiss } from '@/components/feedback/swipeDismiss';
 // Global "undo" affordance shown after a destructive action (e.g. swipe-to-
 // delete). The action commits immediately — this gives a short, low-friction
 // window to reverse it, so a confirm dialog isn't needed on every delete.
@@ -22,11 +23,9 @@ import {
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
-  Extrapolation,
-  interpolate,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -173,37 +172,16 @@ function UndoToastCard({
     close();
   };
 
-  const pan = Gesture.Pan()
-    // Only a deliberate downward drag grabs the gesture, so the Undo tap and
-    // any underlying scroll keep working.
-    .activeOffsetY(8)
-    .failOffsetY(-8)
-    .onUpdate(event => {
+  const pan = swipeDismiss(
+    translateY,
+    opacity,
+    DISMISS_DISTANCE,
+    DISMISS_VELOCITY,
+    () => {
       'worklet';
-      translateY.value = Math.max(0, event.translationY);
-      opacity.value = interpolate(
-        translateY.value,
-        [0, DISMISS_DISTANCE * 2],
-        [1, 0.35],
-        Extrapolation.CLAMP,
-      );
-    })
-    .onEnd(event => {
-      'worklet';
-      if (
-        event.translationY > DISMISS_DISTANCE ||
-        event.velocityY > DISMISS_VELOCITY
-      ) {
-        runOnJS(close)();
-        return;
-      }
-      // Not far enough — settle back to rest.
-      translateY.value = withTiming(0, {
-        duration: motion.fast,
-        easing: Easing.out(Easing.cubic),
-      });
-      opacity.value = withTiming(1, { duration: motion.fast });
-    });
+      runOnJS(close)();
+    },
+  );
 
   const cardStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,

@@ -29,16 +29,7 @@ export function ExerciseBand({
   const ink = expanded ? colors.cream : colors.ink;
   const meta = expanded ? colors.cream : colors.muted;
   return (
-    <View
-      className="flex-row items-center gap-2 rounded-[22px] border px-3 py-2.5"
-      style={[
-        shadows.row,
-        {
-          backgroundColor: expanded ? colors.accent : colors.card,
-          borderColor: expanded ? colors.accent : colors.line,
-        },
-      ]}
-    >
+    <ExerciseBandSurface active={expanded}>
       <Pressable
         className="absolute inset-0"
         accessibilityRole="button"
@@ -93,6 +84,27 @@ export function ExerciseBand({
       >
         <ClayIcon name="chevronDown" size={17} color={meta} />
       </View>
+    </ExerciseBandSurface>
+  );
+}
+
+type ExerciseBandSurfaceProps = { active: boolean; children: ReactNode };
+export function ExerciseBandSurface({
+  active,
+  children,
+}: ExerciseBandSurfaceProps) {
+  return (
+    <View
+      className="flex-row items-center gap-2 rounded-[22px] border px-3 py-2.5"
+      style={[
+        shadows.row,
+        {
+          backgroundColor: active ? colors.accent : colors.card,
+          borderColor: active ? colors.accent : colors.line,
+        },
+      ]}
+    >
+      {children}
     </View>
   );
 }

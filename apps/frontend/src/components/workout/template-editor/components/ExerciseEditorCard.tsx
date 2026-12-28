@@ -7,12 +7,12 @@ import { colors } from '@pumped/ui/theme/tokens';
 import { TemplateSetTable } from '@/components/exercise/set-table';
 import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { useTemplateEditor } from '@/screens/library/template-editor/templateEditorContext';
-import type { EditorExercise } from '@/screens/library/template-editor/useEditorExercises';
+import { useTemplateEditor } from '@/components/workout/template-editor/templateEditorContext';
+import type { EditorExercise } from '@/components/workout/template-editor/useEditorExercises';
 import {
   createDraftSet,
   duplicateLastSet,
-} from '@/screens/library/template-editor/useWorkoutTemplateEditorDraft';
+} from '@/components/workout/template-editor/useWorkoutTemplateEditorDraft';
 
 type ExerciseEditorCardProps = {
   exercise: EditorExercise;

@@ -17,7 +17,7 @@ import {
   type FirstDayOfWeek,
   useAppSettingsStore,
 } from '@/stores/appSettingsStore';
-import { IndexRowChevron } from './IndexRowChevron';
+import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 
 function buildGoalOptions(
   t: TFunction,

@@ -48,6 +48,7 @@ type CellLabelProps = {
 };
 
 function CellLabel({ label, required, satisfied, hasError }: CellLabelProps) {
+  const { t } = useTranslation();
   const dotClass = hasError ? 'bg-danger' : satisfied ? 'bg-moss' : 'bg-accent';
   return (
     <View className="mb-1.5 flex-row items-center gap-1">
@@ -60,7 +61,7 @@ function CellLabel({ label, required, satisfied, hasError }: CellLabelProps) {
       </Text>
       {required ? (
         <View
-          accessibilityLabel="required"
+          accessibilityLabel={t('common.required')}
           className={`h-1.5 w-1.5 rounded-full ${dotClass}`}
         />
       ) : null}
