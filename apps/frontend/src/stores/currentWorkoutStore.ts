@@ -7,7 +7,7 @@ import { i18n } from '@/i18n';
 import type { WorkoutTemplate } from '@/types/workout';
 import type { SetTypeFieldDef } from '@/types/setType';
 import { uniqueStrings } from '@/utils/dedupe';
-import { reflowSupersetMembers } from '@/data/local/workouts/supersets';
+import { reflowSupersetMembers } from '@/domain/workouts/supersets';
 import {
   changeWorkoutBlocks,
   type BlockChange,
@@ -29,6 +29,7 @@ import {
 } from './currentWorkoutModel';
 
 type CurrentWorkoutState = {
+  restDefaults: ReadonlyMap<string, number | null>;
   currentWorkout: CurrentWorkout | null;
   startEmptyWorkout: (name: string) => void;
   startWorkout: (
@@ -79,7 +80,9 @@ function startWorkout(
     color: template?.color ?? 'TERRACOTTA',
     icon: template?.icon ?? null,
     picture: template?.picture ?? null,
-    exercises: template ? createTemplateSnapshot(template) : [],
+    exercises: template
+      ? createTemplateSnapshot(template, getState().restDefaults)
+      : [],
     supersets: template?.supersets ?? [],
   };
   setState({ currentWorkout });
@@ -155,7 +158,11 @@ function addWorkoutSet(
   // members fall out of step and the alternation breaks.
   if (exercise?.supersetId) {
     setState({
-      currentWorkout: addSupersetRound(workout, exercise.supersetId),
+      currentWorkout: addSupersetRound(
+        workout,
+        getState().restDefaults.get('NORMAL') ?? null,
+        exercise.supersetId,
+      ),
     });
     return;
   }
@@ -165,7 +172,13 @@ function addWorkoutSet(
       exerciseId,
       current => ({
         ...current,
-        sets: [...current.sets, createCurrentWorkoutSet(current.sets.length)],
+        sets: [
+          ...current.sets,
+          createCurrentWorkoutSet(
+            current.sets.length,
+            getState().restDefaults.get('NORMAL') ?? null,
+          ),
+        ],
       }),
     ),
   });
@@ -237,7 +250,12 @@ function selectWorkoutExercises(
         uniqueExerciseIds.map(
           (exerciseId, position) =>
             currentByExerciseId.get(exerciseId) ??
-            createCurrentWorkoutExercise(exerciseId, position, workout.color),
+            createCurrentWorkoutExercise(
+              exerciseId,
+              position,
+              workout.color,
+              getState().restDefaults.get('NORMAL') ?? null,
+            ),
         ),
       ),
     ),
@@ -282,6 +300,7 @@ function removeWorkoutExercise(
 
 export const useCurrentWorkoutStore = create<CurrentWorkoutState>(
   (setState, getState) => ({
+    restDefaults: new Map(),
     currentWorkout: null,
     startWorkout: (template, id = template.id) =>
       startWorkout(setState, getState, template, id, template.name),
@@ -299,6 +318,7 @@ export const useCurrentWorkoutStore = create<CurrentWorkoutState>(
         currentWorkout: changeWorkoutBlocks(
           requireCurrentWorkout(state.currentWorkout),
           change,
+          state.restDefaults.get('NORMAL') ?? null,
         ),
       })),
     replaceExercise: (previous, next) => {

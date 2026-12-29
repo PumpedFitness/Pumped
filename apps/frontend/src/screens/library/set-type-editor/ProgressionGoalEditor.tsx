@@ -4,7 +4,7 @@ import {
   isProgressionGoalCompatible,
   progressionGoalOptions,
   type ProgressionGoalOption,
-} from '@/data/local/sets/progressionGoals';
+} from '@/domain/sets/progressionGoals';
 import type { ProgressionGoal } from '@/types/setType';
 import type { DraftField } from './draft';
 import {

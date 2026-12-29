@@ -6,7 +6,7 @@ import {
   rangeRolloverRangeField,
   rangeRolloverTargetField,
   rangeRolloverTargetFields,
-} from '@/data/local/sets/progressionGoals';
+} from '@/domain/sets/progressionGoals';
 import type { ProgressionGoal, SetTypeFieldDef } from '@/types/setType';
 
 type RangeProgression = {

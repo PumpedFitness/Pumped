@@ -12,7 +12,7 @@ import {
   WeekBlocks,
   weekBlockProgress,
 } from '@/components/schedule/WeekBlocks';
-import { useCurrentWorkout } from '@/hooks/useCurrentWorkout';
+import { useWorkoutLauncher } from '@/hooks/useCurrentWorkout';
 import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
 import { useHomeWidgetData } from '@/hooks/useHomeWidgetData';
 import { useScheduleWeek } from '@/hooks/useScheduleWeek';
@@ -138,7 +138,7 @@ export function TodaySessionWidget(_props: WidgetProps) {
   const { days } = useScheduleWeek();
   const { nextSession } = useHomeWidgetData();
   const { currentWorkout, startTemplateWorkout, startPrivateWorkout } =
-    useCurrentWorkout();
+    useWorkoutLauncher();
   const health = useHealthSnapshot();
   const sourceConnected = useHealthSettingsStore(
     state => state.sourceConnected,

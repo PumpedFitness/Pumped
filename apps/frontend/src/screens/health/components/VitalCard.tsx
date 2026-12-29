@@ -5,7 +5,7 @@ import type { Contribution } from '@/lib/health/algorithms/estimator';
 import { MINIMUM_SAMPLES } from '@/lib/health/algorithms/baseline';
 import type { CivilDate } from '@/lib/health/civilDate';
 import type { SeriesPoint } from '@/lib/health/stats/series';
-import { formatMetric, formatSigma, METRIC_UNIT } from '../formatMetric';
+import { formatMetric, formatSigma, METRIC_UNIT } from '@/utils/formatMetric';
 import { ScrubbableChart } from './ScrubbableChart';
 
 type VitalCardProps = {

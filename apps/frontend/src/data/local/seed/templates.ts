@@ -15,7 +15,7 @@ import {
   localDayIndex,
   startOfWeek,
   weekdayMon0,
-} from '@/data/local/schedules/scheduleResolution';
+} from '@/domain/schedules/scheduleResolution';
 import { EXERCISE_IDS, LOCAL_USER_ID, sampleId, TEMPLATE_IDS } from './ids';
 
 type LocalDatabase = typeof db;

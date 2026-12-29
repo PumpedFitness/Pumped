@@ -2,13 +2,10 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { performedSets, workoutSessions } from '@/data/local/schema';
 import { useTableQuery } from '@/data/local/tableVersions';
-import {
-  getWorkoutSession,
-  listWorkoutSessions,
-} from '@/data/local/workouts/sessions';
+import { latestExerciseSets } from '@/data/local/workouts/sessions';
 import type { WorkoutTemplateExercise } from '@/types/workout';
-import { buildProgressionSuggestionResult } from './progressionSuggestionLogic';
-import type { ProgressionSuggestionResult } from './progressionSuggestionTypes';
+import { buildProgressionSuggestionResult } from '@/domain/progression/progressionSuggestionLogic';
+import type { ProgressionSuggestionResult } from '@/domain/progression/progressionSuggestionTypes';
 import { useSetTypeLibrary } from './useSetTypeLibrary';
 import { useUserProfile } from './useUserProfile';
 
@@ -41,21 +38,7 @@ export function useProgressionSuggestions(
     [workoutSessions, performedSets],
     () => {
       const ids = exerciseIdKey ? exerciseIdKey.split('\u0000') : [];
-      const sessions = listWorkoutSessions()
-        .filter(candidate => candidate.endedAt !== null)
-        .map(candidate => getWorkoutSession(candidate.id));
-      return new Map(
-        ids.map(id => {
-          const session = sessions.find(
-            candidate =>
-              candidate?.sets.some(set => set.exerciseId === id) ?? false,
-          );
-          return [
-            id,
-            session?.sets.filter(set => set.exerciseId === id) ?? [],
-          ] as const;
-        }),
-      );
+      return latestExerciseSets(ids);
     },
     [exerciseIdKey],
   );

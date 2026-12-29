@@ -7,7 +7,7 @@ import type {
   Periodization,
   SavePeriodizationInput,
 } from '@/types/periodization';
-import { localDayIndex } from '@/data/local/schedules/scheduleResolution';
+import { localDayIndex } from '@/domain/schedules/scheduleResolution';
 import { i18n } from '@/i18n';
 
 export function listPeriodizations(): Periodization[] {

@@ -23,7 +23,7 @@ import {
   type SetTypeLibrary,
 } from '@/hooks/useSetTypeLibrary';
 import { useUsage } from '@/hooks/useUsage';
-import { normalizeProgressionGoal } from '@/data/local/sets/progressionGoals';
+import { normalizeProgressionGoal } from '@/domain/sets/progressionGoals';
 import type { UsageInfo } from '@/data/local/usageModel';
 import type { ProgressionGoal, SetTypeWithFields } from '@/types/setType';
 import { ProgressionGoalEditor } from './ProgressionGoalEditor';

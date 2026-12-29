@@ -21,7 +21,7 @@ import {
   illnessYears,
   type IllnessPeriod,
 } from '../illnessHistoryModel';
-import { formatChartDate } from '../formatMetric';
+import { formatChartDate } from '@/utils/formatMetric';
 import { IllnessDetailSheet } from './IllnessDetailSheet';
 
 type IllnessPanelProps = {

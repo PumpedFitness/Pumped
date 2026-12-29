@@ -9,11 +9,12 @@ import {
   SafeAreaProvider,
   initialWindowMetrics,
 } from 'react-native-safe-area-context';
-import { StatusBar, Text, View } from 'react-native';
+import { Alert, StatusBar, Text, View } from 'react-native';
 import { Uniwind } from 'uniwind';
 import { AppNavigator } from '@/navigation/AppNavigator';
 import { LaunchScreen } from '@/components/brand/LaunchScreen';
 import { UndoToastProvider } from '@/components/feedback/UndoToast';
+import { connectWorkoutRecovery } from '@/hooks/workoutRecovery';
 import { initDatabase } from '@/data/local/database';
 import { validateHealthSources } from '@/data/local/health/source';
 import { useAuthStore } from '@/stores/authStore';
@@ -46,12 +47,22 @@ export default function App() {
 
   // Initialize the database once the local user identity is available.
   useEffect(() => {
+    let cancelled = false;
+    let disconnect: (() => void) | undefined;
     if (authReady && userId) {
       initDatabase()
         .then(() => {
           // Meldet ein fehlendes OAuth-Rücksprung-Schema jetzt, statt es beim
           // Consent als Netzwerkfehler auftauchen zu lassen.
+          if (cancelled) return;
           validateHealthSources();
+          disconnect = connectWorkoutRecovery(problem =>
+            Alert.alert(
+              problem === 'read'
+                ? i18n.t('common.draftReadError')
+                : i18n.t('common.draftWriteError'),
+            ),
+          );
           setDbReady(true);
         })
         .catch(error => {
@@ -63,6 +74,10 @@ export default function App() {
           );
         });
     }
+    return () => {
+      cancelled = true;
+      disconnect?.();
+    };
   }, [authReady, userId]);
 
   if (dbError) {

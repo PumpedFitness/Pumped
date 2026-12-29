@@ -12,7 +12,7 @@ import {
   LOCAL_USER_ID,
   validateScheduleInput,
 } from '@/data/local/workouts/validation';
-import { localDayIndex } from './scheduleResolution';
+import { localDayIndex } from '@/domain/schedules/scheduleResolution';
 
 function getSchedule(scheduleId: string): Schedule | null {
   const row = db

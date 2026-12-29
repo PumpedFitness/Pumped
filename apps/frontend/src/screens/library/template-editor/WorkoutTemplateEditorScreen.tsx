@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button } from 'heroui-native';
 import { AppView } from '@/components/layout/AppView';
-import { WorkoutTemplateEditor } from '@/components/workout/template-editor/components/WorkoutTemplateEditor';
+import { WorkoutTemplateEditor } from '@/features/template-editor/components/WorkoutTemplateEditor';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 

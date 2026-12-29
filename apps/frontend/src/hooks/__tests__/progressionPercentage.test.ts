@@ -1,7 +1,7 @@
-import { DEFAULT_PERCENTAGE_GOAL } from '@/data/local/sets/progressionGoals';
+import { DEFAULT_PERCENTAGE_GOAL } from '@/domain/sets/progressionGoals';
 import type { SetTypeFieldDef } from '@/types/setType';
 import type { PerformedSet } from '@/types/workout';
-import { suggestPercentageWeight } from '../progressionPercentage';
+import { suggestPercentageWeight } from '@/domain/progression/progressionPercentage';
 
 const weightField: SetTypeFieldDef = {
   id: 'BACK_OFF:weight',

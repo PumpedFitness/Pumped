@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { WorkoutMuscleAvatar } from '@/components/workout/WorkoutMuscleAvatar';
-import { visibleWorkouts, type WeekDay } from './scheduleWeekModel';
+import {
+  visibleWorkouts,
+  type WeekDay,
+} from '@/domain/schedules/scheduleWeekModel';
 
 const MS_PER_DAY = 86_400_000;
 const AVATAR_SIZE = 28;

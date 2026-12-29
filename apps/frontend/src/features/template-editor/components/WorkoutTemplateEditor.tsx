@@ -8,11 +8,11 @@ import type { ExerciseOption } from '@/types/exercise';
 import type { WorkoutTemplate } from '@/types/workout';
 import { AppView } from '@/components/layout/AppView';
 import { ModalHeader } from '@/components/layout/ModalHeader';
-import { TemplateEditorProvider } from '@/components/workout/template-editor/templateEditorContext';
-import { useTemplateEditorController } from '@/components/workout/template-editor/useTemplateEditorController';
-import { WorkoutAppearanceControl } from './WorkoutAppearanceControl';
-import { WorkoutTemplateDetailsSection } from './WorkoutTemplateDetailsSection';
-import { WorkoutTemplateExercisesSection } from './WorkoutTemplateExercisesSection';
+import { TemplateEditorProvider } from '@/features/template-editor/templateEditorContext';
+import { useTemplateEditorController } from '@/features/template-editor/useTemplateEditorController';
+import { WorkoutAppearanceControl } from '@/features/template-editor/components/WorkoutAppearanceControl';
+import { WorkoutTemplateDetailsSection } from '@/features/template-editor/components/WorkoutTemplateDetailsSection';
+import { WorkoutTemplateExercisesSection } from '@/features/template-editor/components/WorkoutTemplateExercisesSection';
 
 type WorkoutTemplateEditorProps = {
   template: WorkoutTemplate | null;

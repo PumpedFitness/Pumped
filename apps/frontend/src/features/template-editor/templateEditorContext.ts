@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react';
 import type { EditableExercise } from '@/types/exercise';
-import type { EditorBlock, EditorExercise } from './useEditorExercises';
+import type {
+  EditorBlock,
+  EditorExercise,
+} from '@/features/template-editor/useEditorExercises';
 
 /**
  * The slice of editor state the exercises subtree needs. Provided once by the

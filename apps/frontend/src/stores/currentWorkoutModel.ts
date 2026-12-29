@@ -13,8 +13,8 @@ import type { ProgressionGoal, SetTypeFieldDef } from '@/types/setType';
 import {
   isSetComplete,
   snapshotActualsFromTargets,
-} from '@/data/local/sets/fieldValues';
-import { getSetTypeWithFields } from '@/data/local/sets/setTypes';
+} from '@/domain/sets/fieldValues';
+
 import { uniqueBy } from '@/utils/dedupe';
 
 export type CurrentWorkoutSet = {
@@ -83,14 +83,17 @@ export type UpdateCurrentWorkoutSetInput = Partial<
   >
 >;
 
-export function createCurrentWorkoutSet(position: number): CurrentWorkoutSet {
+export function createCurrentWorkoutSet(
+  position: number,
+  restSeconds: number | null,
+): CurrentWorkoutSet {
   const setType = 'NORMAL';
   return {
     id: randomUUID(),
     sourceTemplateSetId: null,
     position,
     setType,
-    restSeconds: getSetTypeWithFields(setType)?.defaultRestSeconds ?? null,
+    restSeconds,
     progressionGoal: null,
     fieldValues: [],
     isDone: false,
@@ -102,6 +105,7 @@ export function createCurrentWorkoutExercise(
   exerciseId: string,
   position: number,
   color: WorkoutTemplateColor,
+  rest: number | null,
 ): CurrentWorkoutExercise {
   return {
     id: randomUUID(),
@@ -114,22 +118,23 @@ export function createCurrentWorkoutExercise(
     goal: null,
     notes: null,
     sets: [
-      createCurrentWorkoutSet(0),
-      createCurrentWorkoutSet(1),
-      createCurrentWorkoutSet(2),
+      createCurrentWorkoutSet(0, rest),
+      createCurrentWorkoutSet(1, rest),
+      createCurrentWorkoutSet(2, rest),
     ],
   };
 }
 
 function snapshotTemplateSet(
   set: WorkoutTemplateExercise['sets'][number],
+  defaults: ReadonlyMap<string, number | null>,
 ): CurrentWorkoutSet {
   return {
     id: randomUUID(),
     sourceTemplateSetId: set.id,
     position: set.position,
     setType: set.setType,
-    restSeconds: getSetTypeWithFields(set.setType)?.defaultRestSeconds ?? null,
+    restSeconds: defaults.get(set.setType) ?? null,
     progressionGoal: set.progressionGoal,
     fieldValues: snapshotActualsFromTargets(set.fieldValues),
     isDone: false,
@@ -139,6 +144,7 @@ function snapshotTemplateSet(
 
 export function createTemplateSnapshot(
   template: WorkoutTemplate,
+  defaults: ReadonlyMap<string, number | null>,
 ): CurrentWorkoutExercise[] {
   // One placement per exercise: the picker cannot select the same exercise
   // twice, and both the draft and this snapshot key on `exerciseId`. Supersets
@@ -157,7 +163,7 @@ export function createTemplateSnapshot(
     supersetId: exercise.supersetId,
     goal: exercise.goal,
     notes: exercise.notes,
-    sets: exercise.sets.map(snapshotTemplateSet),
+    sets: exercise.sets.map(set => snapshotTemplateSet(set, defaults)),
   }));
 }
 

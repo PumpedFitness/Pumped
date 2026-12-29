@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   defaultLinearProgressionFieldId,
   linearProgressionFields,
-} from '@/data/local/sets/progressionGoals';
+} from '@/domain/sets/progressionGoals';
 import type { ProgressionGoal } from '@/types/setType';
 import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { RangeRolloverProgressionEditor } from '@/components/exercise/set-table/RangeRolloverProgressionEditor';

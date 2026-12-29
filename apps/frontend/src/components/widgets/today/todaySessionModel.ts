@@ -1,4 +1,4 @@
-import { matchesPlannedWorkout } from '@/screens/schedule/components/scheduleWeekModel';
+import { matchesPlannedWorkout } from '@/domain/schedules/scheduleWeekModel';
 import type { CurrentWorkout } from '@/stores/currentWorkoutModel';
 import type { TFunction } from 'i18next';
 import type { NextSession } from '@/hooks/useHomeWidgetData';

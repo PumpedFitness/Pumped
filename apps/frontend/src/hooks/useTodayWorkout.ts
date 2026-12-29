@@ -1,18 +1,19 @@
 import { useCallback, useMemo } from 'react';
 import { useTableQuery } from '@/data/local/tableVersions';
-import { skippedDays } from '@/data/local/schema';
-import { localDayIndex } from '@/data/local/schedules/scheduleResolution';
+
 import {
   listSkippedDayIndexes,
   skipDay,
   unskipDay,
 } from '@/data/local/schedules/skippedDays';
+import { skippedDays, workoutSessions } from '@/data/local/schema';
+import { completedInRange } from '@/data/local/workouts/sessions';
 import {
-  useWorkoutHistory,
-  type WorkoutHistoryItem,
-} from './useWorkoutHistory';
+  localDayStart,
+  localDayIndex,
+} from '@/domain/schedules/scheduleResolution';
 import { useWorkoutTemplates } from './useWorkoutTemplates';
-import { matchesPlannedWorkout } from '@/screens/schedule/components/scheduleWeekModel';
+import { matchesPlannedWorkout } from '@/domain/schedules/scheduleWeekModel';
 import { useSchedules } from './useSchedules';
 import { usePeriodizations } from './usePeriodizations';
 import { periodizationWorkoutsForDay } from '@/data/local/periodizations/periodizationResolution';
@@ -30,7 +31,7 @@ export type TodayWorkout =
       workoutName: string;
       source: 'schedule' | 'periodization';
     }
-  | { kind: 'done'; workout: WorkoutHistoryItem }
+  | { kind: 'done'; workout: { id: string; name: string } }
   | {
       kind: 'skipped';
       template: WorkoutTemplate;
@@ -52,7 +53,15 @@ export function useTodayWorkout(): UseTodayWorkoutResult {
   } = useSchedules();
   const { templates } = useWorkoutTemplates();
   const { activePeriodization } = usePeriodizations();
-  const { workouts } = useWorkoutHistory();
+  const workouts = useTableQuery(
+    [workoutSessions],
+    () =>
+      completedInRange(
+        localDayStart(todayIndex),
+        localDayStart(todayIndex + 1),
+      ),
+    [todayIndex],
+  );
 
   const skippedDayIndexes = useTableQuery([skippedDays], () =>
     listSkippedDayIndexes(),

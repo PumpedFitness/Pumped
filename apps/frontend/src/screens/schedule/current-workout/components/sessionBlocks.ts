@@ -12,7 +12,7 @@ import {
   currentSupersetSetId,
   groupIntoBlocks,
   type SupersetBlock,
-} from '@/data/local/workouts/supersets';
+} from '@/domain/workouts/supersets';
 import type { SnapSection } from './useSectionSnap';
 
 export type SessionSupersetBlock = {

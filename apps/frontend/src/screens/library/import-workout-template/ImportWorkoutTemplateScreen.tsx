@@ -8,7 +8,7 @@ import { AppView } from '@/components/layout/AppView';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
-import { WorkoutHistoryList } from '@/components/workout/history/WorkoutHistoryList';
+import { WorkoutHistoryList } from '@/features/workout-history/WorkoutHistoryList';
 
 type ImportWorkoutTemplateScreenProps = NativeStackScreenProps<
   RootStackParamList,

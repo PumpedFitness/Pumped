@@ -32,6 +32,7 @@ import m0028 from './0028_periodizations.sql';
 import m0029 from './0029_history_default.sql';
 import m0030 from './0030_back_off_progression.sql';
 import m0031 from './0031_kettlebell_equipment.sql';
+import m0032 from './0032_workout_draft.sql';
 
 export default {
   journal,
@@ -68,5 +69,6 @@ export default {
     m0029,
     m0030,
     m0031,
+    m0032,
   },
 };

@@ -5,8 +5,8 @@ import {
   completedByDay,
   visibleWorkouts,
   weekCounts,
-} from '../scheduleWeekModel';
-import { localDayIndex } from '@/data/local/schedules/scheduleResolution';
+} from '@/domain/schedules/scheduleWeekModel';
+import { localDayIndex } from '@/domain/schedules/scheduleResolution';
 import type { WorkoutTemplate } from '@/types/workout';
 
 const monday = localDayIndex(new Date(2026, 11, 14).getTime());

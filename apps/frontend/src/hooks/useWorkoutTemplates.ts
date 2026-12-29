@@ -4,15 +4,11 @@ import {
   listWorkoutTemplates,
   saveWorkoutTemplate,
   type SaveWorkoutTemplateInput,
+  WORKOUT_TEMPLATE_TABLES,
 } from '@/data/local/workouts/templates';
 import { sharedQuery } from './sharedQuery';
 import { useTableVersion } from '@/data/local/tableVersions';
-import {
-  workoutTemplateSupersets,
-  workoutTemplateExercises,
-  workoutTemplateSets,
-  workoutTemplates,
-} from '@/data/local/schema';
+
 import type { ExerciseOption } from '@/types/exercise';
 import type { WorkoutTemplate } from '@/types/workout';
 import { useExerciseOptions } from './useExerciseOptions';
@@ -28,12 +24,7 @@ type UseWorkoutTemplatesResult = {
 const readTemplates = sharedQuery<WorkoutTemplate[]>();
 
 export function useWorkoutTemplates(): UseWorkoutTemplatesResult {
-  const version = useTableVersion(
-    workoutTemplates,
-    workoutTemplateExercises,
-    workoutTemplateSets,
-    workoutTemplateSupersets,
-  );
+  const version = useTableVersion(...WORKOUT_TEMPLATE_TABLES);
   const templates = readTemplates([version], listWorkoutTemplates);
   const exerciseOptions = useExerciseOptions();
 

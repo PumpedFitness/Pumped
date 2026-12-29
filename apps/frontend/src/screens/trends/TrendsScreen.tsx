@@ -14,7 +14,7 @@ import { TrendsChartCard } from './components/TrendsChartCard';
 import { PersonalRecordsSection } from './components/PersonalRecordsSection';
 import { CalculationPanel } from './components/CalculationPanel';
 import { TrendsHistorySection } from './components/TrendsHistorySection';
-import { useTrendsData } from './useTrendsData';
+import { useTrendsData } from '@/hooks/useTrendsData';
 import { buildTrendSeries, type TrendMetric } from './trendsModel';
 
 const METRIC_ORDER: TrendMetric[] = ['strength', 'volume', 'bodyweight'];

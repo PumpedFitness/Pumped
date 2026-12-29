@@ -9,7 +9,7 @@ import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { resetAllData } from '@/data/local/resetAllData';
-import { useCurrentWorkout } from '@/hooks/useCurrentWorkout';
+import { useCurrentWorkoutStore } from '@/stores/currentWorkoutStore';
 import { useAuthStore } from '@/stores/authStore';
 import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';
 
@@ -21,7 +21,7 @@ export function DataSettings() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { discardWorkout } = useCurrentWorkout();
+  const discardWorkout = useCurrentWorkoutStore(state => state.discardWorkout);
   const resetOnboarding = useAuthStore(s => s.resetOnboarding);
 
   const handleResetAll = useCallback(() => {

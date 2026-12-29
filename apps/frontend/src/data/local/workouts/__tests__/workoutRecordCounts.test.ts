@@ -2,7 +2,7 @@ import {
   workoutRecordsBySet,
   type RecordSet,
   type RecordWorkout,
-} from '../workoutRecordCounts';
+} from '@/domain/workouts/workoutRecordCounts';
 
 function workout(
   id: string,

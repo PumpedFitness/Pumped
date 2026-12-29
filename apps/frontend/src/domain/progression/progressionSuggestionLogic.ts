@@ -1,6 +1,6 @@
-import { suggestPercentageWeight } from './progressionPercentage';
+import { suggestPercentageWeight } from '@/domain/progression/progressionPercentage';
 import type { TFunction } from 'i18next';
-import { getNumberValue } from '@/data/local/sets/fieldValues';
+import { getNumberValue } from '@/domain/sets/fieldValues';
 import {
   formatNumber,
   isProgressionGoalCompatible,
@@ -8,7 +8,7 @@ import {
   progressionField,
   rangeRolloverRangeField,
   rangeRolloverTargetField,
-} from '@/data/local/sets/progressionGoals';
+} from '@/domain/sets/progressionGoals';
 import type {
   ProgressionGoal,
   SetTypeFieldDef,
@@ -24,11 +24,11 @@ import type {
   ProgressionFieldSuggestion,
   ProgressionSuggestedSet,
   ProgressionSuggestionResult,
-} from './progressionSuggestionTypes';
+} from '@/domain/progression/progressionSuggestionTypes';
 import {
   autoTargetForRangeRolloverGoal,
   lastCompatibleSetForFields,
-} from './progressionRangeRollover';
+} from '@/domain/progression/progressionRangeRollover';
 
 type WeightUnit = 'kg' | 'lbs';
 

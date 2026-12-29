@@ -1,0 +1,1 @@
+CREATE TABLE workout_draft (slot INTEGER PRIMARY KEY NOT NULL, payload TEXT NOT NULL);

@@ -1,7 +1,7 @@
 import {
   DEFAULT_PERCENTAGE_GOAL,
   NO_PROGRESSION_GOAL,
-} from '@/data/local/sets/progressionGoals';
+} from '@/domain/sets/progressionGoals';
 import type { db } from '@/data/local/database';
 import { setTypeFields, setTypes } from '@/data/local/schema';
 import {

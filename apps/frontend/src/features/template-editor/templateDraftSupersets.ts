@@ -13,7 +13,7 @@ import {
   moveInArray,
   normalizeSupersets,
   reflowSupersetMembers,
-} from '@/data/local/workouts/supersets';
+} from '@/domain/workouts/supersets';
 
 export type SupersetDraft = {
   exercises: EditableExercise[];

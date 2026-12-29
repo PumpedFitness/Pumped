@@ -11,7 +11,7 @@ import type { WorkoutTemplateSuperset } from '@/types/workout';
 import {
   groupIntoBlocks,
   type SupersetBlock,
-} from '@/data/local/workouts/supersets';
+} from '@/domain/workouts/supersets';
 import type { EditableExercise, ExerciseOption } from '@/types/exercise';
 
 /**

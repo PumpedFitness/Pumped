@@ -18,7 +18,11 @@ import type { CivilDate } from '@/lib/health/civilDate';
 import type { Metric, MetricSeries } from '@/lib/health/metrics';
 import { useNoticesStore } from '@/stores/noticesStore';
 import type { IllnessPeriod } from '../illnessHistoryModel';
-import { formatChartDate, formatMetric, METRIC_UNIT } from '../formatMetric';
+import {
+  formatChartDate,
+  formatMetric,
+  METRIC_UNIT,
+} from '@/utils/formatMetric';
 
 type IllnessDetailSheetProps = {
   period: IllnessPeriod | null;

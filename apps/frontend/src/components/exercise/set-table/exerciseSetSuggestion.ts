@@ -7,7 +7,7 @@ import {
   getNumberValue,
   isFieldValueValid,
   setNumberValue,
-} from '@/data/local/sets/fieldValues';
+} from '@/domain/sets/fieldValues';
 
 type SuggestedFieldValue = {
   fieldId?: string;

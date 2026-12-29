@@ -10,7 +10,7 @@ import {
   builtInSetTypeColor,
   builtInSetTypeLabelKey,
 } from '@/data/local/builtins';
-import { normalizeProgressionGoal } from '@/data/local/sets/progressionGoals';
+import { normalizeProgressionGoal } from '@/domain/sets/progressionGoals';
 import { deriveSetTypeColor } from '@/data/local/sets/setTypeColor';
 import type {
   ProgressionGoal,

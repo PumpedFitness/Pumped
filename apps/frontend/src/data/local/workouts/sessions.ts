@@ -3,14 +3,23 @@
 // useCurrentWorkout). Writes notify table subscribers.
 
 import { randomUUID } from 'expo-crypto';
-import { asc, countDistinct, desc, eq, isNotNull } from 'drizzle-orm';
+import {
+  asc,
+  gte,
+  lt,
+  and,
+  inArray,
+  countDistinct,
+  desc,
+  eq,
+  isNotNull,
+} from 'drizzle-orm';
 import { i18n } from '@/i18n';
 import type { SetTypeId, WorkoutTemplateColor } from '@/data/local/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type {
   PerformedSet,
   SetFieldValue,
-  WorkoutSession,
   WorkoutSessionDetails,
 } from '@/types/workout';
 import { db } from '@/data/local/database';
@@ -19,7 +28,13 @@ import { loadSetFields } from '@/data/local/sets/loadSetFields';
 import { notifyTableChanged } from '@/data/local/tableVersions';
 import { performedSets, workoutSessions } from '@/data/local/schema';
 import { LOCAL_USER_ID, requireText } from './validation';
-import { assertTemplateExists } from './templates';
+import { workoutDraft } from '../schema/workoutDraft';
+import {
+  WORKOUT_TEMPLATE_TABLES,
+  writeWorkoutTemplate,
+  type SaveWorkoutTemplateInput,
+  assertTemplateExists,
+} from './templates';
 
 type PerformedSetInput = {
   id?: string;
@@ -93,12 +108,106 @@ export function getWorkoutSession(
   return { ...session, sets };
 }
 
-export function listWorkoutSessions(): WorkoutSession[] {
+export function completedInRange(from: number, until: number) {
   return db
     .select()
     .from(workoutSessions)
+    .where(
+      and(
+        isNotNull(workoutSessions.endedAt),
+        gte(workoutSessions.startedAt, from),
+        lt(workoutSessions.startedAt, until),
+      ),
+    )
     .orderBy(desc(workoutSessions.startedAt))
     .all();
+}
+
+export function weekCompletions(from: number, until: number) {
+  const sessions = completedInRange(from, until);
+  if (!sessions.length) return [];
+  const rows = db
+    .select({
+      id: performedSets.workoutSessionId,
+      exerciseId: performedSets.exerciseId,
+    })
+    .from(performedSets)
+    .where(
+      inArray(
+        performedSets.workoutSessionId,
+        sessions.map(s => s.id),
+      ),
+    )
+    .orderBy(asc(performedSets.exercisePosition))
+    .all();
+  const grouped = new Map<string, { exerciseId: string }[]>();
+  for (const row of rows) {
+    const sets = grouped.get(row.id);
+    if (sets) sets.push(row);
+    else grouped.set(row.id, [row]);
+  }
+  return sessions.map(session => ({
+    ...session,
+    sets: grouped.get(session.id) ?? [],
+  }));
+}
+
+export function latestExerciseSets(ids: string[]) {
+  const latest = new Map<string, PerformedSet[]>();
+  if (!ids.length) return latest;
+  const rows = db
+    .select({ set: performedSets })
+    .from(performedSets)
+    .innerJoin(
+      workoutSessions,
+      eq(workoutSessions.id, performedSets.workoutSessionId),
+    )
+    .where(
+      and(
+        isNotNull(workoutSessions.endedAt),
+        inArray(performedSets.exerciseId, ids),
+      ),
+    )
+    .orderBy(
+      desc(workoutSessions.startedAt),
+      asc(performedSets.exercisePosition),
+      asc(performedSets.setPosition),
+    )
+    .all();
+  for (const { set } of rows) {
+    const sets = latest.get(set.exerciseId);
+    if (!sets) latest.set(set.exerciseId, [set]);
+    else if (sets[0]?.workoutSessionId === set.workoutSessionId) sets.push(set);
+  }
+  return latest;
+}
+
+export function listCompletedWorkouts(): WorkoutSessionDetails[] {
+  const sessions = db
+    .select()
+    .from(workoutSessions)
+    .where(isNotNull(workoutSessions.endedAt))
+    .orderBy(desc(workoutSessions.startedAt))
+    .all();
+  const grouped = new Map<string, PerformedSet[]>();
+  const rows = db
+    .select()
+    .from(performedSets)
+    .orderBy(
+      asc(performedSets.workoutSessionId),
+      asc(performedSets.exercisePosition),
+      asc(performedSets.setPosition),
+    )
+    .all();
+  for (const row of rows) {
+    const sets = grouped.get(row.workoutSessionId);
+    if (sets) sets.push(row);
+    else grouped.set(row.workoutSessionId, [row]);
+  }
+  return sessions.map(session => ({
+    ...session,
+    sets: grouped.get(session.id) ?? [],
+  }));
 }
 
 export function deleteWorkoutSession(sessionId: string): void {
@@ -114,7 +223,8 @@ export function deleteWorkoutSession(sessionId: string): void {
 
 export function saveCompletedWorkout(
   input: SaveCompletedWorkoutInput,
-): WorkoutSessionDetails {
+  template?: SaveWorkoutTemplateInput,
+): string {
   const sessionId = input.id ?? randomUUID();
   const name = requireText(input.name, i18n.t('errors.fields.workoutName'));
 
@@ -135,6 +245,7 @@ export function saveCompletedWorkout(
   });
 
   db.transaction(tx => {
+    if (template) writeWorkoutTemplate(tx, template);
     const existing = tx
       .select()
       .from(workoutSessions)
@@ -198,11 +309,14 @@ export function saveCompletedWorkout(
         )
         .run();
     }
+    tx.delete(workoutDraft).run();
   });
-
-  notifyTableChanged(workoutSessions, performedSets);
-
-  return getWorkoutSession(sessionId)!;
+  notifyTableChanged(
+    workoutSessions,
+    performedSets,
+    ...(template ? WORKOUT_TEMPLATE_TABLES : []),
+  );
+  return sessionId;
 }
 
 export function setWorkoutSessionTemplate(

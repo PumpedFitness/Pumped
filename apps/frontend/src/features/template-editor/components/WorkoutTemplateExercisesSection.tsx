@@ -14,11 +14,11 @@ import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { SetSheetHost } from '@/components/exercise/set-table';
 import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
-import { useTemplateEditor } from '@/components/workout/template-editor/templateEditorContext';
-import type { EditorBlock } from '@/components/workout/template-editor/useEditorExercises';
-import { ExerciseEditorCard } from './ExerciseEditorCard';
-import { SupersetEditorCard } from './SupersetEditorCard';
-import { FormSection } from './FormSection';
+import { useTemplateEditor } from '@/features/template-editor/templateEditorContext';
+import type { EditorBlock } from '@/features/template-editor/useEditorExercises';
+import { ExerciseEditorCard } from '@/features/template-editor/components/ExerciseEditorCard';
+import { SupersetEditorCard } from '@/features/template-editor/components/SupersetEditorCard';
+import { FormSection } from '@/features/template-editor/components/FormSection';
 
 function ExerciseDragHandle() {
   const { t } = useTranslation();

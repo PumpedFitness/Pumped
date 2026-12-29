@@ -5,7 +5,7 @@ import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { colors } from '@pumped/ui/theme/tokens';
 import type { HealthSnapshot } from '@/hooks/useHealthSnapshot';
 import { isAnnotatedAway } from '@/lib/health/algorithms/annotations';
-import { formatChartDate } from '../formatMetric';
+import { formatChartDate } from '@/utils/formatMetric';
 import { VitalCard } from './VitalCard';
 
 const RANGES = [7, 30, 90] as const;

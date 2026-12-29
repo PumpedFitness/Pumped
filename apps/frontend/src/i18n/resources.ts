@@ -18,6 +18,9 @@ export const resources = {
       share: { send: shareSendEn, receive: shareReceiveEn },
       common: {
         databaseError: 'Failed to initialize the local database',
+        draftReadError: 'The saved workout could not be restored.',
+        draftWriteError:
+          'The last workout change could not be saved. Keep the app open and check available storage.',
         unknownDatabaseError: 'An unknown database error occurred.',
         required: 'Required',
         widgetPosition: '{{widget}} widget position',
@@ -1759,6 +1762,10 @@ export const resources = {
       common: {
         databaseError:
           'Die lokale Datenbank konnte nicht initialisiert werden.',
+        draftReadError:
+          'Das gespeicherte Training konnte nicht wiederhergestellt werden.',
+        draftWriteError:
+          'Die letzte Änderung am Training konnte nicht gespeichert werden. Lass die App geöffnet und prüfe den verfügbaren Speicherplatz.',
         unknownDatabaseError:
           'Ein unbekannter Datenbankfehler ist aufgetreten.',
         required: 'Erforderlich',

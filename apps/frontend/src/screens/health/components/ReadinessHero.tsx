@@ -8,7 +8,11 @@ import {
   type ScoreResult,
 } from '@/lib/health/algorithms/estimator';
 import type { Metric } from '@/lib/health/metrics';
-import { formatCompactHours, formatMetric, METRIC_UNIT } from '../formatMetric';
+import {
+  formatCompactHours,
+  formatMetric,
+  METRIC_UNIT,
+} from '@/utils/formatMetric';
 import { SegmentGauge } from './SegmentGauge';
 
 type ReadinessHeroProps = {

@@ -2,7 +2,7 @@ import { formatWeight } from '@/utils/units';
 import type {
   RecordMetric,
   SetRecords,
-} from '@/data/local/workouts/workoutRecordCounts';
+} from '@/domain/workouts/workoutRecordCounts';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';

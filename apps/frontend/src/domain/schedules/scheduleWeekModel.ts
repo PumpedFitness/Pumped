@@ -3,7 +3,6 @@
 // the same local-midnight day index used everywhere else (see
 // scheduleResolution); nothing here touches UTC clock time.
 
-import type { WorkoutMuscleVolumeEntry } from '@/components/workout/WorkoutMuscleAvatar';
 import type { WorkoutTemplateColor } from '@/data/local/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type { Schedule } from '@/types/schedule';
@@ -17,7 +16,7 @@ import {
   startOfWeek,
   templateIdsForDay,
   weekdayMon0,
-} from '@/data/local/schedules/scheduleResolution';
+} from '@/domain/schedules/scheduleResolution';
 
 const DAYS_PER_WEEK = 7;
 
@@ -29,7 +28,7 @@ export type ScheduledTemplate = {
   icon: IconName | null;
   picture: string | null;
   workoutTemplateId?: string | null;
-  volume?: WorkoutMuscleVolumeEntry[];
+  volume?: { exerciseId: string; sets: number }[];
 };
 
 // Mutually exclusive per-day states for the week strip. Precedence (highest

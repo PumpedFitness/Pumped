@@ -18,7 +18,7 @@ import {
   selectExercises,
   ungroupSuperset as ungroupSupersetInDraft,
   type SupersetDraft,
-} from './templateDraftSupersets';
+} from '@/features/template-editor/templateDraftSupersets';
 
 type WorkoutTemplateRow = typeof workoutTemplates.$inferSelect;
 

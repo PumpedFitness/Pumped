@@ -5,8 +5,8 @@ import { colors } from '@pumped/ui/theme/tokens';
 import { EmptyState } from '@pumped/ui/clay/EmptyState';
 import { SwipeToDelete } from '@pumped/ui/clay/SwipeToDelete';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
-import { WorkoutHistoryItemCard } from './workout-history-item';
-import { confirmDeleteWorkout } from './confirmDeleteWorkout';
+import { WorkoutHistoryItemCard } from '@/features/workout-history/workout-history-item';
+import { confirmDeleteWorkout } from '@/features/workout-history/confirmDeleteWorkout';
 
 type BaseWorkoutHistoryListProps = {
   workouts: WorkoutHistoryItem[];

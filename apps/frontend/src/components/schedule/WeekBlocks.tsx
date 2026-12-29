@@ -9,7 +9,7 @@ import {
   weekCounts,
   type ScheduledTemplate,
   type WeekDay,
-} from '@/screens/schedule/components/scheduleWeekModel';
+} from '@/domain/schedules/scheduleWeekModel';
 
 const MS_PER_DAY = 86_400_000;
 const BLOCK_HEIGHT = 44;

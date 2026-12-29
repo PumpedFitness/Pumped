@@ -5,7 +5,7 @@ import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { IndexHeader } from '@pumped/ui/clay/IndexHeader';
 import { GroupedSearch } from '@/components/layout/GroupedSearch';
 import { useScheduleWeek } from '@/hooks/useScheduleWeek';
-import { weekCounts } from './components/scheduleWeekModel';
+import { weekCounts } from '@/domain/schedules/scheduleWeekModel';
 import { ActiveScheduleTab } from './components/ActiveScheduleTab';
 import { SchedulesTab } from './components/SchedulesTab';
 import { PeriodizationListTab } from './periodization/PeriodizationListTab';

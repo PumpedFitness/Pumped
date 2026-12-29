@@ -1,9 +1,9 @@
-import { getNumberValue } from '@/data/local/sets/fieldValues';
+import { getNumberValue } from '@/domain/sets/fieldValues';
 import {
   formatNumber,
   rangeRolloverRangeField,
   rangeRolloverTargetField,
-} from '@/data/local/sets/progressionGoals';
+} from '@/domain/sets/progressionGoals';
 import type { ProgressionGoal, SetTypeFieldDef } from '@/types/setType';
 import type { PerformedSet } from '@/types/workout';
 import { formatWeight } from '@/utils/units';
@@ -11,7 +11,7 @@ import { formatWeight } from '@/utils/units';
 import type {
   ProgressionFieldSuggestion,
   ProgressionSuggestedSet,
-} from './progressionSuggestionTypes';
+} from '@/domain/progression/progressionSuggestionTypes';
 
 type WeightUnit = 'kg' | 'lbs';
 

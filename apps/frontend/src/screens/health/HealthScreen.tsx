@@ -13,7 +13,11 @@ import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
 import { useHealthConnection } from '@/hooks/useHealthConnection';
 import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
-import { formatChartDate, formatMetric, syncedAtKey } from './formatMetric';
+import {
+  formatChartDate,
+  formatMetric,
+  syncedAtKey,
+} from '@/utils/formatMetric';
 import { DeviationRow } from './components/DeviationRow';
 import { ReadinessHero } from './components/ReadinessHero';
 import { IllnessPanel } from './components/IllnessPanel';

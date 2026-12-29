@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTableQuery } from '@/data/local/tableVersions';
-import { skippedDays } from '@/data/local/schema';
+
 import type { Periodization } from '@/types/periodization';
 import { listSkippedDayIndexes } from '@/data/local/schedules/skippedDays';
 import {
@@ -8,10 +8,19 @@ import {
   buildEmbeddedPlanWeek,
   buildScheduleWeek,
   type ScheduleWeek,
-} from '@/screens/schedule/components/scheduleWeekModel';
+} from '@/domain/schedules/scheduleWeekModel';
 import { useSchedules } from './useSchedules';
 import { useWorkoutTemplates } from './useWorkoutTemplates';
-import { useWorkoutHistory } from './useWorkoutHistory';
+import {
+  skippedDays,
+  workoutSessions,
+  performedSets,
+} from '@/data/local/schema';
+import { weekCompletions } from '@/data/local/workouts/sessions';
+import {
+  localDayStart,
+  startOfWeek,
+} from '@/domain/schedules/scheduleResolution';
 import { usePeriodizations } from './usePeriodizations';
 import { periodizationWorkoutsForDay } from '@/data/local/periodizations/periodizationResolution';
 
@@ -28,7 +37,12 @@ export function useScheduleWeek(): UseScheduleWeekResult {
   const { activeSchedule, today } = useSchedules();
   const { activePeriodization } = usePeriodizations();
   const { templates } = useWorkoutTemplates();
-  const { workouts } = useWorkoutHistory();
+  const monday = startOfWeek(today);
+  const workouts = useTableQuery(
+    [workoutSessions, performedSets],
+    () => weekCompletions(localDayStart(monday), localDayStart(monday + 7)),
+    [monday],
+  );
 
   const skippedDayIndexes = useTableQuery([skippedDays], () =>
     listSkippedDayIndexes(),

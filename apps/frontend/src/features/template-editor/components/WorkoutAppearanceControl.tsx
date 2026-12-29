@@ -11,8 +11,8 @@ import { getWorkoutTemplateColor } from '@/components/workout/workoutTemplatePre
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
 import { IconPicker } from '@pumped/ui/forms/IconPicker';
-import { ColorSwatchPicker } from './ColorSwatchPicker';
-import { useWorkoutColorOptions } from './useWorkoutColorOptions';
+import { ColorSwatchPicker } from '@/features/template-editor/components/ColorSwatchPicker';
+import { useWorkoutColorOptions } from '@/features/template-editor/components/useWorkoutColorOptions';
 
 type WorkoutAppearanceControlProps = {
   color: WorkoutTemplateColor;

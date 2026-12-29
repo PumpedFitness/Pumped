@@ -1,6 +1,6 @@
 import { Pressable, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { TomorrowPlan } from './scheduleWeekModel';
+import type { TomorrowPlan } from '@/domain/schedules/scheduleWeekModel';
 
 type ScheduleUpNextCardProps = {
   tomorrow: TomorrowPlan;

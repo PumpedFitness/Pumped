@@ -7,17 +7,19 @@
 - HeroUI Native (Button, Input, TextArea, BottomSheet, Slider, Portal)
 - Drizzle ORM + expo-sqlite (local-first persistence)
 - i18next + react-i18next (en + de, fully integrated — see i18n)
-- Zustand (auth/session via MMKV; in-progress-workout draft in memory)
+- Zustand for active state, MMKV for preferences, SQLite for workout recovery
 - React Navigation (native-stack + bottom-tabs)
 - Reanimated + Gesture Handler
 
 
 ## Data Layer
 
-**All domain data lives in SQLite via Drizzle.** Do NOT create Zustand/MMKV
-stores for domain data. MMKV is only for auth/session (`authStore`).
-`currentWorkoutStore` is a pure in-memory draft state machine — all of its DB
-reads/writes live in `useCurrentWorkout`.
+**SQLite owns training data.** MMKV stores device preferences, local identity,
+home layout and overlay settings. Keep transient UI state in React. Zustand
+owns the live workout. After migrations, `connectWorkoutRecovery` restores its
+versioned checkpoint, supplies rest defaults and checkpoints each draft change.
+Finish through `finishWorkout` so session, optional template update and draft
+removal commit together. The checkpoint table has no reactive readers.
 
 ### Access rules (lint-enforced)
 
@@ -64,26 +66,10 @@ src/
 ├── navigation/            # AppNavigator (root stack), MainTabs, AppBar
 │   └── navigation.d.ts    # global RootParamList — bare useNavigation() is typed
 ├── screens/
-│   ├── onboarding/        # OnboardingScreen + useOnboardingDraft + components/
-│   ├── home/
-│   │   ├── HomeScreen.tsx  #   Home tab
-│   │   └── widget-picker/  #   WidgetPicker modal
-│   ├── workout/           # the whole training flow
-│   │   ├── plan/           #   Plan tab
-│   │   ├── library/        #   Library tab
-│   │   ├── current-workout/
-│   │   ├── template-editor/    # + useWorkoutTemplateEditorDraft
-│   │   ├── exercise-selection/ # returnRouteKey result pattern
-│   │   ├── create-exercise/
-│   │   ├── edit-exercise/
-│   │   └── placeholder/        # "Premade workouts" stub
-│   ├── history/
-│   │   ├── HistoryScreen.tsx   #   History tab + components/ (summary, item)
-│   │   └── completed-workout/
-│   ├── tracking/
-│   │   ├── metric-history/     #   detail — { metric: 'weight' | 'bodyFat' }
-│   │   └── add-metric/         #   modal  — { metric }
-│   └── profile/           # ProfileScreen (You tab) + UserSettings/AppSettings/LanguageSwitcher
+│   ├── library/ schedule/ history/ tracking/ trends/
+│   └── health/ home/ onboarding/ settings/ share/
+├── features/              # shared workflows (template-editor, workout-history)
+├── domain/                # pure rules for sets, schedules, progression and workouts
 ├── components/            # SHARED app components only (used by 2+ screens)
 │   ├── exercise/          # exercise UI shared across screens
 │   ├── layout/            # AppShell, AppView, ModalHeader, ScreenHeader
@@ -100,6 +86,14 @@ src/
 ├── stores/                # zustand (auth, homescreen, current-workout draft)
 ├── types/  utils/         # (theme tokens/palette moved to @pumped/ui)
 ```
+
+Shared modules must not import screens. Move reusable calculations to
+`domain/`, multi-screen workflows to `features/`, and subscriptions or
+application operations to `hooks/`. Keep data access out of stores and domain
+rules. Use `WORKOUT_TEMPLATE_TABLES` for hydrated template dependencies. Prefer
+date- or exercise-scoped reads for schedules and progression. Run
+`bun apps/frontend/scripts/check-workout-storage.ts` from the root to test
+migrations, recovery and rollback with an isolated SQLite database.
 
 **Co-location rule:** a component used by exactly one screen lives in that
 screen's `components/` subfolder (a screen-local hook sits next to the screen

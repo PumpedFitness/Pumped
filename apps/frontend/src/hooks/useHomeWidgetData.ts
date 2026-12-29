@@ -1,4 +1,4 @@
-import { weekCounts } from '@/screens/schedule/components/scheduleWeekModel';
+import { weekCounts } from '@/domain/schedules/scheduleWeekModel';
 import { createContext, useContext, useMemo } from 'react';
 import { useTodayWorkout } from './useTodayWorkout';
 import { useWorkoutHistory } from './useWorkoutHistory';
@@ -6,11 +6,11 @@ import { useUserProfile } from './useUserProfile';
 import { useSchedules } from './useSchedules';
 import { useScheduleWeek } from './useScheduleWeek';
 import { usePeriodizations } from './usePeriodizations';
-import { useTrendsData } from '@/screens/trends/useTrendsData';
+import { useTrendsData } from '@/hooks/useTrendsData';
 import {
   localDayIndex,
   templateIdsForDay,
-} from '@/data/local/schedules/scheduleResolution';
+} from '@/domain/schedules/scheduleResolution';
 import { periodizationWorkoutsForDay } from '@/data/local/periodizations/periodizationResolution';
 
 const WEEK_MS = 7 * 86_400_000;

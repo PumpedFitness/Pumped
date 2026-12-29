@@ -8,7 +8,7 @@ import {
   ungroupSuperset,
   updateSuperset,
   type SupersetDraft,
-} from '../templateDraftSupersets';
+} from '@/features/template-editor/templateDraftSupersets';
 
 let idCounter = 0;
 const newId = () => `id-${(idCounter += 1)}`;

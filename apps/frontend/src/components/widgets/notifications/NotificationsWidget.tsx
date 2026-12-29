@@ -14,7 +14,7 @@ import {
 import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
 import { civilDateFromLocal } from '@/lib/health/civilDate';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
-import { formatChartDate } from '@/screens/health/formatMetric';
+import { formatChartDate } from '@/utils/formatMetric';
 import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
 import { useNoticesStore } from '@/stores/noticesStore';
 import { WidgetLabelRow } from '../shell/WidgetLabelRow';

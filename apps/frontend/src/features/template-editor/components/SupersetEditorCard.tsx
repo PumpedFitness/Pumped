@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'heroui-native';
-import { useTemplateEditor } from '@/components/workout/template-editor/templateEditorContext';
-import type { EditorBlock } from '@/components/workout/template-editor/useEditorExercises';
-import { ExerciseEditorCard } from './ExerciseEditorCard';
-import { SupersetCardHeader } from './SupersetCardHeader';
-import { SupersetMemberControls } from './SupersetMemberControls';
+import { useTemplateEditor } from '@/features/template-editor/templateEditorContext';
+import type { EditorBlock } from '@/features/template-editor/useEditorExercises';
+import { ExerciseEditorCard } from '@/features/template-editor/components/ExerciseEditorCard';
+import { SupersetCardHeader } from '@/features/template-editor/components/SupersetCardHeader';
+import { SupersetMemberControls } from '@/features/template-editor/components/SupersetMemberControls';
 
 type SupersetBlockValue = Extract<EditorBlock, { kind: 'superset' }>;
 

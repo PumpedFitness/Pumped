@@ -9,7 +9,7 @@ import {
 } from '@/components/layout/SearchableLibrary';
 import { useUndoToast } from '@/components/feedback/UndoToast';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import { useCurrentWorkout } from '@/hooks/useCurrentWorkout';
+import { useWorkoutLauncher } from '@/hooks/useCurrentWorkout';
 import { useLocalFavorites } from '@/hooks/useLocalFavorites';
 import { useSchedules } from '@/hooks/useSchedules';
 import { useUsage } from '@/hooks/useUsage';
@@ -80,7 +80,7 @@ export function WorkoutsLibrary(props: SearchGroupProps) {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { templates, exerciseOptions, deleteTemplate, saveTemplate } =
     useWorkoutTemplates();
-  const { currentWorkout, startTemplateWorkout } = useCurrentWorkout();
+  const { currentWorkout, startTemplateWorkout } = useWorkoutLauncher();
   const { isFavorite, toggleFavorite } = useLocalFavorites();
   const { showUndo } = useUndoToast();
   const { schedules, saveSchedule } = useSchedules();

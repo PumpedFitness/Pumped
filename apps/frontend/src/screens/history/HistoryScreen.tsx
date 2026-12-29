@@ -12,7 +12,7 @@ import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { AppShell } from '@/components/layout/AppShell';
 import { TabBarInsetSpacer } from '@/components/layout/TabBarInsetSpacer';
 import { SearchInput } from '@pumped/ui/forms/SearchInput';
-import { WorkoutHistoryList } from '@/components/workout/history/WorkoutHistoryList';
+import { WorkoutHistoryList } from '@/features/workout-history/WorkoutHistoryList';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 

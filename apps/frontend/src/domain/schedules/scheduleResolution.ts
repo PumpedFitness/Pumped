@@ -19,6 +19,16 @@ export function localDayIndex(timestamp: number = Date.now()): number {
   );
 }
 
+// Construct each boundary separately so daylight-saving transitions stay local.
+export function localDayStart(dayIndex: number) {
+  const date = new Date(dayIndex * MS_PER_DAY);
+  return new Date(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  ).getTime();
+}
+
 // Weekday with Monday = 0 … Sunday = 6, derived purely from a day index.
 // Day index 0 (1970-01-01) was a Thursday, i.e. Monday-based index 3.
 export function weekdayMon0(dayIndex: number): number {

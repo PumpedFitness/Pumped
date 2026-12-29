@@ -27,7 +27,7 @@
     "check:unused": "knip",
     "check:architecture": "depcruise --config .dependency-cruiser.cjs apps/frontend/src apps/frontend/App.tsx packages/ui",
     "check:verify": "bun run frontend:format:check && bun run frontend:lint && bun run frontend:typecheck && bun run ui:lint && bun run ui:typecheck && bun run check:unused && bun run check:architecture && bun run check:source && bun run check:duplicates",
-    "check:precommit": "bun run check:verify && bun run frontend:test",
+    "check:precommit": "bun run check:verify && bun run frontend:test && bun apps/frontend/scripts/check-workout-storage.ts",
     "check:finish": "bash scripts/agent-check.sh",
     "check:e2e:ios": "bun run frontend:e2e",
     "check:e2e:android": "bun run frontend:e2e:android",

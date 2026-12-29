@@ -5,6 +5,24 @@ const source = app + 'src/';
 module.exports = {
   forbidden: [
     {
+      name: 'shared-code-cannot-import-screens',
+      severity: 'error',
+      from: { path: source + '(hooks|components|features|utils|domain)/', pathNot: tests },
+      to: { path: source + 'screens/' },
+    },
+    {
+      name: 'domain-has-no-runtime-infrastructure',
+      severity: 'error',
+      from: { path: source + 'domain/', pathNot: tests },
+      to: { path: source + '(components|features|hooks|navigation|stores|data)/|^packages/ui/|(^|/)node_modules/(react|react-native|zustand|expo-sqlite|drizzle-orm)/' },
+    },
+    {
+      name: 'stores-cannot-query-local-data',
+      severity: 'error',
+      from: { path: source + 'stores/', pathNot: tests },
+      to: { path: source + 'data/' },
+    },
+    {
       name: 'no-runtime-cycles',
       severity: 'error',
       from: {},
@@ -26,7 +44,7 @@ module.exports = {
       name: 'no-components-in-data-or-state',
       severity: 'error',
       from: { path: source + '(data|stores)/', pathNot: tests },
-      to: { path: source + 'components/' },
+      to: { path: source + '(components|features)/' },
     },
     {
       name: 'no-test-imports-in-production',

@@ -9,7 +9,7 @@ import {
   reflowSupersetMembers,
   roundMajorSets,
   supersetRestSeconds,
-} from '../supersets';
+} from '@/domain/workouts/supersets';
 
 type TestSet = { id: string; isDone: boolean };
 type TestExercise = {

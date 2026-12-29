@@ -1,6 +1,7 @@
 // Wipes every user-owned table. The only sanctioned full-database write
 // outside useRepository and the workout data functions.
 
+import { workoutDraft } from './schema/workoutDraft';
 import { db } from './database';
 import { notifyTableChanged } from './tableVersions';
 import { seedExerciseCatalog } from './seed/exerciseCatalog';
@@ -22,6 +23,7 @@ import {
 
 export function resetAllData(): void {
   // FK-safe order: children before parents.
+  db.delete(workoutDraft).run();
   db.delete(performedSets).run();
   db.delete(workoutSessions).run();
   db.delete(scheduleSlots).run();

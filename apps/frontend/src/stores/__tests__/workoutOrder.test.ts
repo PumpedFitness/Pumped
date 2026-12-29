@@ -9,9 +9,6 @@ jest.mock('expo-crypto', () => {
   return { randomUUID: () => String(++id) };
 });
 jest.mock('@/i18n', () => ({ i18n: { t: (key: string) => key } }));
-jest.mock('@/data/local/sets/setTypes', () => ({
-  getSetTypeWithFields: () => null,
-}));
 
 const store = useCurrentWorkoutStore;
 const exercises = () => store.getState().currentWorkout!.exercises;

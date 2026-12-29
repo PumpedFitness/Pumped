@@ -6,7 +6,7 @@ import type {
   WorkoutSessionDetails,
   WorkoutTemplateSuperset,
 } from '@/types/workout';
-import { groupIntoBlocks } from './supersets';
+import { groupIntoBlocks } from '@/domain/workouts/supersets';
 
 // `supersetId` is narrowed from the input type's optional field so grouping can
 // rely on it being present.

@@ -12,15 +12,18 @@ import { workoutSessionToTemplateInput } from '@/data/local/workouts/workoutTemp
 import type { ExerciseOption, ExerciseSelectionResult } from '@/types/exercise';
 import type { WorkoutTemplate } from '@/types/workout';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
-import { useEditorExercises, type EditorExercise } from './useEditorExercises';
+import {
+  useEditorExercises,
+  type EditorExercise,
+} from '@/features/template-editor/useEditorExercises';
 import {
   createDraftSet,
   type DraftExercise,
   useWorkoutTemplateEditorDraft,
-} from './useWorkoutTemplateEditorDraft';
-import { useDiscardGuard } from './useDiscardGuard';
-import { useExpandedCards } from './useExpandedCards';
-import type { TemplateEditorContextValue } from './templateEditorContext';
+} from '@/features/template-editor/useWorkoutTemplateEditorDraft';
+import { useDiscardGuard } from '@/features/template-editor/useDiscardGuard';
+import { useExpandedCards } from '@/features/template-editor/useExpandedCards';
+import type { TemplateEditorContextValue } from '@/features/template-editor/templateEditorContext';
 
 type EditorNavigation = NativeStackNavigationProp<RootStackParamList>;
 type EditorRoute = RouteProp<

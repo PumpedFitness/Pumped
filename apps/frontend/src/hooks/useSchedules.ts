@@ -10,7 +10,7 @@ import {
 import {
   localDayIndex,
   resolveDay,
-} from '@/data/local/schedules/scheduleResolution';
+} from '@/domain/schedules/scheduleResolution';
 import type { Schedule, SaveScheduleInput } from '@/types/schedule';
 
 type UseSchedulesResult = {

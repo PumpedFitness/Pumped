@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Input } from 'heroui-native';
-import { formatNumber } from '@/data/local/sets/progressionGoals';
+import { formatNumber } from '@/domain/sets/progressionGoals';
 function parseInputNumber(text: string, fallback: number): number {
   const value = Number(text.replace(',', '.'));
   return Number.isFinite(value) ? value : fallback;

@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@pumped/ui/theme/tokens';
 import type { Contribution } from '@/lib/health/algorithms/estimator';
-import { formatMetric, formatSigma, METRIC_UNIT } from '../formatMetric';
+import { formatMetric, formatSigma, METRIC_UNIT } from '@/utils/formatMetric';
 
 type DeviationRowProps = {
   contribution: Contribution;

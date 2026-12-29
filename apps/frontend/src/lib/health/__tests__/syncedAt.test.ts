@@ -1,4 +1,4 @@
-import { syncedAtKey } from '@/screens/health/formatMetric';
+import { syncedAtKey } from '@/utils/formatMetric';
 
 describe('Zuletzt geladen', () => {
   const now = Date.parse('2026-08-12T12:00:00Z');

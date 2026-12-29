@@ -17,7 +17,7 @@ import type {
 import {
   reconcileValuesForType,
   type FieldValueMode,
-} from '@/data/local/sets/fieldValues';
+} from '@/domain/sets/fieldValues';
 import type {
   DeleteHandler,
   DeleteResult,

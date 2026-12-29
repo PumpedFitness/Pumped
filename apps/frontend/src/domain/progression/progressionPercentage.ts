@@ -1,13 +1,13 @@
-import { getNumberValue } from '@/data/local/sets/fieldValues';
+import { getNumberValue } from '@/domain/sets/fieldValues';
 import {
   percentageWeightField,
   type WeightUnit,
-} from '@/data/local/sets/progressionGoals';
+} from '@/domain/sets/progressionGoals';
 import type { ProgressionGoal, SetTypeFieldDef } from '@/types/setType';
 import type { PerformedSet } from '@/types/workout';
 import { estimateOneRepMax } from '@/utils/estimateOneRepMax';
 import { formatWeight } from '@/utils/units';
-import type { ProgressionSuggestedSet } from './progressionSuggestionTypes';
+import type { ProgressionSuggestedSet } from '@/domain/progression/progressionSuggestionTypes';
 
 function loggedWeightAndReps(set: PerformedSet, fields: SetTypeFieldDef[]) {
   const weightId =

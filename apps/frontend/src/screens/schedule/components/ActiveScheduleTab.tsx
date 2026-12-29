@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from 'heroui-native';
 import { useTodayWorkout } from '@/hooks/useTodayWorkout';
 import { useScheduleWeek } from '@/hooks/useScheduleWeek';
-import { useCurrentWorkout } from '@/hooks/useCurrentWorkout';
+import { useWorkoutLauncher } from '@/hooks/useCurrentWorkout';
 import { openCurrentWorkout } from '@/navigation/openCurrentWorkout';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { usePeriodizationDesign } from '../periodization/PeriodizationDesignContext';
@@ -65,7 +65,7 @@ export function ActiveScheduleTab({ onGoToSchedules }: ActiveScheduleTabProps) {
     }
   };
   const { currentWorkout, startTemplateWorkout, startPrivateWorkout } =
-    useCurrentWorkout();
+    useWorkoutLauncher();
 
   const startToday = () => {
     const template =

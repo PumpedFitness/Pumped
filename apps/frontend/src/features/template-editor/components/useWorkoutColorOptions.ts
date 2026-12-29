@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { WorkoutTemplateColor } from '@/data/local/enums';
 import { colors } from '@pumped/ui/theme/tokens';
 import { WORKOUT_TEMPLATE_COLORS } from '@/components/workout/workoutTemplatePresentation';
-import type { ColorSwatchOption } from './ColorSwatchPicker';
+import type { ColorSwatchOption } from '@/features/template-editor/components/ColorSwatchPicker';
 
 /** The shared swatch options for the template + per-exercise color pickers.
  *  HONEY is light, so its check mark uses dark ink for contrast. */

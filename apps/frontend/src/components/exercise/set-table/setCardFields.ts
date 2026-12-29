@@ -15,7 +15,7 @@ import {
   setRangeValue,
   setTextValue,
   type FieldValueMode,
-} from '@/data/local/sets/fieldValues';
+} from '@/domain/sets/fieldValues';
 import type { OptionalWheelPickerConfig } from '@pumped/ui/forms/OptionalWheelPickerSheet';
 import {
   suggestedNumberValue,

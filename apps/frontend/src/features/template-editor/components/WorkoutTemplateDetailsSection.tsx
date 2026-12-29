@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Input, TextArea } from 'heroui-native';
 import { useTranslation } from 'react-i18next';
-import { FormSection } from './FormSection';
+import { FormSection } from '@/features/template-editor/components/FormSection';
 
 type WorkoutTemplateDetailsSectionProps = {
   autoFocus: boolean;

@@ -11,7 +11,7 @@ import {
   moveInArray,
   groupIntoBlocks,
   normalizeSupersets,
-} from '@/data/local/workouts/supersets';
+} from '@/domain/workouts/supersets';
 import {
   createCurrentWorkoutSet,
   normalizeCurrentWorkoutExercises,
@@ -47,6 +47,7 @@ export function settleWorkoutSupersets(
 /** Adds a round: one new set on every member. */
 export function addSupersetRound(
   workout: CurrentWorkout,
+  rest: number | null,
   supersetId: string,
 ): CurrentWorkout {
   const members = membersOf(workout, supersetId);
@@ -69,7 +70,7 @@ export function addSupersetRound(
           ...exercise,
           sets: [
             ...exercise.sets,
-            createCurrentWorkoutSet(exercise.sets.length),
+            createCurrentWorkoutSet(exercise.sets.length, rest),
           ],
         };
       }),
@@ -122,6 +123,7 @@ export type BlockChange =
 export function changeWorkoutBlocks(
   workout: CurrentWorkout,
   change: BlockChange,
+  rest: number | null,
 ): CurrentWorkout {
   const blocks = groupIntoBlocks(workout.exercises, workout.supersets);
   const source = blocks[change.from];
@@ -157,7 +159,9 @@ export function changeWorkoutBlocks(
   const merged = members.map(member => ({
     ...member,
     supersetId: group.id,
-    sets: alignSetCount(member.sets, rounds, () => createCurrentWorkoutSet(0)),
+    sets: alignSetCount(member.sets, rounds, () =>
+      createCurrentWorkoutSet(0, rest),
+    ),
   }));
   const exercises = blocks.flatMap(block =>
     block === source ? [] : block === target ? merged : blockExercises(block),

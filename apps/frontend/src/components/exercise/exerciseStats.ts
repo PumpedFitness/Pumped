@@ -1,5 +1,5 @@
 import type { WeightUnit } from '@/data/local/schema/userProfile';
-import { weightAndReps } from '@/data/local/sets/fieldValues';
+import { weightAndReps } from '@/domain/sets/fieldValues';
 import { historicalFieldsForSet } from '@/data/local/sets/fieldValueSnapshots';
 import { displayWeight } from '@/utils/units';
 import type {
