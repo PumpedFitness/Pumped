@@ -117,6 +117,16 @@ export default [
     },
   },
   {
+    files: ['src/**/*.tsx'],
+    rules: {
+      complexity: ['error', 14],
+      'max-lines': [
+        'error',
+        { max: 350, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
     files: ['src/**/*.d.ts'],
     rules: {
       '@typescript-eslint/consistent-type-definitions': 'off',

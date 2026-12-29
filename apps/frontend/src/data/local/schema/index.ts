@@ -27,3 +27,4 @@ export {
   healthRawSession,
   healthSyncState,
 } from './healthRaw';
+export { workoutDraft } from './workoutDraft';

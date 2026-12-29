@@ -1,3 +1,4 @@
+import { sessionTables } from '@/data/local/workouts/queryTables';
 import { estimateOneRepMax } from '@/utils/estimateOneRepMax';
 // Raw time-series samples for the trackable metrics. Every metric — body
 // measurement or training stat — reduces to the same `{ t, value }` shape so the
@@ -30,18 +31,16 @@ export type MetricParams = { exerciseId?: string | null };
 /** One observation: a unix-ms timestamp and its value. */
 export type MetricSample = { t: number; value: number };
 
-const SESSION_TABLES = [workoutSessions, performedSets];
-
 /** The tables each metric reads — drives the widget's reactivity. */
-export const METRIC_TABLES: Record<MetricKey, SQLiteTable[]> = {
+export const METRIC_TABLES: Record<MetricKey, readonly SQLiteTable[]> = {
   bodyweight: [bodyWeightEntries],
   bodyFat: [bodyFatEntries],
-  tonnage: SESSION_TABLES,
+  tonnage: sessionTables,
   workouts: [workoutSessions],
-  sets: SESSION_TABLES,
+  sets: sessionTables,
   trainingTime: [workoutSessions],
-  e1rm: SESSION_TABLES,
-  topWeight: SESSION_TABLES,
+  e1rm: sessionTables,
+  topWeight: sessionTables,
 };
 
 type SessionRow = Pick<

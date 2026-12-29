@@ -64,6 +64,11 @@ appId: ${APP_ID}
     id: screen-library
 - waitForAnimationToEnd
 
+# Close the library search keyboard before tapping the tab bar.
+- tapOn: 'Search library'
+- runFlow: subflows/dismiss-keyboard.yaml
+- waitForAnimationToEnd
+
 # ── 3. Create + activate a schedule (1-day cycle) ─────
 - tapOn: '^Schedule$'
 - waitForAnimationToEnd
@@ -95,16 +100,26 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - assertVisible: 'E2E Squat'
 
-# ── 5. Log a set (weight + reps, then mark it done) ───
-# Cells are text inputs; dismiss the keyboard after each so the next control
-# isn't covered. Set 1's cells are the first Weight/Reps on screen.
-- tapOn: 'Weight'
+# ── 5. Log a set with the keyboard and reps picker ───
+- tapOn: '^Weight$'
+- waitForAnimationToEnd
 - inputText: '50'
 - runFlow: subflows/dismiss-keyboard.yaml
-- tapOn: 'Reps'
-- inputText: '5'
-- runFlow: subflows/dismiss-keyboard.yaml
+- waitForAnimationToEnd
+- tapOn: '^Reps: –$'
+- waitForAnimationToEnd
+- tapOn: '^Apply$'
+- waitForAnimationToEnd
+- assertVisible: '^50$'
+- assertVisible: '^Reps: 8$'
 - tapOn: 'Mark set 1 complete'
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: '^Start a rest timer[?]$'
+    commands:
+      - tapOn: '^No$'
+      - waitForAnimationToEnd
 
 # A fresh process must restore the logged set, not just the workout name.
 - assertVisible: 'Mark set 1 incomplete'
@@ -115,13 +130,15 @@ appId: ${APP_ID}
     timeout: 60000
 - tapOn: 'Resume workout'
 - assertVisible: 'E2E Squat'
+- assertVisible: '^50$'
+- assertVisible: '^Reps: 8$'
 - assertVisible: 'Mark set 1 incomplete'
 
 # ── 6. Discard the recovered session ───────────────────
 # By the button's a11y label — iOS exposes only the label (not the visible
 # "Cancel" text), Android matches it via content-desc.
 - tapOn: 'Discard workout'
-- assertVisible: 'Discard workout?'
+- assertVisible: '^Discard workout[?]$'
 - tapOn: 'Discard'
 - assertVisible:
     id: 'screen-home'

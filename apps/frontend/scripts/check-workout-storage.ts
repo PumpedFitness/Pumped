@@ -26,7 +26,9 @@ mock.module('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
 mock.module('@/i18n', () => ({ i18n: { t: (key: string) => key } }));
 const sessions = await import('@/data/local/workouts/sessions');
 const templates = await import('@/data/local/workouts/templates');
-const { connectWorkoutRecovery } = await import('@/application/workouts/workoutRecovery');
+const { connectWorkoutRecovery } = await import(
+  '@/application/workouts/workoutRecovery'
+);
 const { useCurrentWorkoutStore: store } = await import(
   '@/stores/currentWorkoutStore'
 );
@@ -159,6 +161,27 @@ assert.equal(queries, 1);
 assert.equal(latest.get('bench')?.length, 2);
 assert.equal(latest.get('squat')?.[0].workoutSessionId, 'third');
 assert.equal(latest.has('missing'), false);
+queries = 0;
+assert.deepEqual(
+  sessions
+    .listCompletedWorkouts({ limit: 2 })
+    .map(row => [row.id, row.sets.length]),
+  [
+    ['third', 1],
+    ['two', 2],
+  ],
+);
+assert.equal(queries, 2);
+assert.deepEqual(
+  sessions.listCompletedWorkouts({ since: 450 }).map(row => row.id),
+  ['third'],
+);
+assert.deepEqual(
+  sessions
+    .listCompletedWorkouts({ since: 450, templateId: template.id })
+    .map(row => row.id),
+  ['third', 'two', 'one'],
+);
 assert.deepEqual(sqlite.query('PRAGMA foreign_key_check').all(), []);
 recovery.disconnect();
 if (process.argv.includes('--benchmark')) {
@@ -212,6 +235,18 @@ if (process.argv.includes('--benchmark')) {
           );
       }
     })();
+    measure(
+      'Latest 20 sessions',
+      () => sessions.listCompletedWorkouts({ limit: 20 }).length,
+    );
+    measure(
+      'Recent 50 plus template',
+      () =>
+        sessions.listCompletedWorkouts({
+          since: n + 950,
+          templateId: template.id,
+        }).length,
+    );
     measure('History', () => sessions.listCompletedWorkouts().length);
     measure(
       '30-workout page',
@@ -252,5 +287,25 @@ assert.equal(
   2,
 );
 assert.equal(queries, 2);
+// The fourth matching workout must displace the oldest, even when all are
+// outside the dashboard window.
+sessions.saveCompletedWorkout({
+  ...input,
+  id: 'fourth',
+  startedAt: 700,
+  endedAt: 800,
+});
+assert.deepEqual(
+  sessions
+    .listCompletedWorkouts({ since: 20000, templateId: template.id })
+    .map(s => s.id),
+  ['fourth', 'third', 'two'],
+);
+const { getTableVersion } = await import('@/data/local/tableVersions');
+const { historyTables } = await import('@/data/local/workouts/queryTables');
+const beforeDelete = getTableVersion(...historyTables);
+templates.deleteWorkoutTemplate(template.id);
+assert.ok(getTableVersion(...historyTables) > beforeDelete);
+assert.equal(sessions.getWorkoutSession('one')?.workoutTemplateId, null);
 sqlite.close();
 console.log('Workout storage checks passed');

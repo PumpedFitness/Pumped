@@ -55,6 +55,7 @@ function inspect(file: string, text: string) {
         literal(node);
     }
   }
+  const moduleName = file.match(/\/features\/([^/]+)\//)?.[1];
   const feature = file.match(/\/screens\/([^/]+)\//)?.[1];
   function visit(node: ts.Node) {
     if (
@@ -69,6 +70,17 @@ function inspect(file: string, text: string) {
       const target = spec.startsWith('@/')
         ? join(root, spec.slice(2))
         : join(dirname(file), spec);
+      const importedModule = target.match(
+        /^apps\/frontend\/src\/features\/([^/]+)/,
+      )?.[1];
+      if (
+        importedModule &&
+        file.startsWith(root + '/') &&
+        !feature &&
+        !file.startsWith(root + '/navigation/') &&
+        moduleName !== importedModule
+      )
+        report(node, 'Cross-feature import: ' + target);
       const other = target.match(
         /^apps\/frontend\/src\/screens\/([^/]+)\//,
       )?.[1];

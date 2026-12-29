@@ -39,7 +39,8 @@ appId: ${APP_ID}
 - assertVisible:
     text: 'Delete.*Push Strength.*'
 - assertVisible:
-    text: '.*active schedule.*'
+    # A previous flow may have activated a different schedule.
+    text: '.*(active schedule|planned in 1 schedule).*'
 - tapOn: '^Cancel$'
 - assertVisible:
     id: 'template-start-sample:template-push'
@@ -47,11 +48,21 @@ appId: ${APP_ID}
     id: 'template-start-sample:template-push'
 - assertVisible: '^Push Strength$'
 - tapOn: 'Mark set 1 complete'
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: '^Start a rest timer[?]$'
+    commands:
+      - tapOn: '^No$'
+      - waitForAnimationToEnd
 - assertVisible: 'Mark set 1 incomplete'
-- pressKey: Back
-- tapOn: 'Library'
+- tapOn: 'Back to plan'
+- waitForAnimationToEnd
+- assertVisible:
+    id: screen-library
+# Attempt a different template while the first session is still active.
 - tapOn:
-    id: 'template-start-sample:template-push'
+    id: 'template-start-sample:template-full-body'
 - assertVisible: 'Workout already in progress'
 - assertVisible: 'Open workout'
 - tapOn: '^Cancel$'

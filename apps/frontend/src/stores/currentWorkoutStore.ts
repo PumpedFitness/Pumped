@@ -23,7 +23,7 @@ import {
   settleWorkoutSupersets,
 } from './currentWorkoutSupersets';
 import {
-  isCurrentWorkoutSetValid,
+  toggleSetCompletion,
   normalizeCurrentWorkoutExercises,
   updateCurrentWorkoutExercise,
   type CurrentWorkout,
@@ -120,32 +120,15 @@ function toggleWorkoutSetDone(
   fields: SetTypeFieldDef[],
 ): boolean {
   const workout = requireCurrentWorkout(getState().currentWorkout);
-  const exercise = workout.exercises.find(item => item.id === exerciseId);
-  const workoutSet = exercise?.sets.find(set => set.id === setId);
-  if (!workoutSet) {
-    return false;
-  }
-  if (!workoutSet.isDone && !isCurrentWorkoutSetValid(workoutSet, fields)) {
-    return false;
-  }
-  setState({
-    currentWorkout: updateCurrentWorkoutExercise(
-      workout,
-      exerciseId,
-      current => ({
-        ...current,
-        sets: current.sets.map(set =>
-          set.id === setId
-            ? {
-                ...set,
-                isDone: !set.isDone,
-                performedAt: set.isDone ? null : Date.now(),
-              }
-            : set,
-        ),
-      }),
-    ),
-  });
+  const next = toggleSetCompletion(
+    workout,
+    exerciseId,
+    setId,
+    fields,
+    Date.now(),
+  );
+  if (!next) return false;
+  setState({ currentWorkout: next });
   return true;
 }
 

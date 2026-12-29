@@ -1,3 +1,9 @@
+import {
+  completedFilter,
+  newestFirst,
+  type HistoryFilter,
+} from './historyFilter';
+import { sessionTables } from './queryTables';
 // Completed workout session reads/writes. Plain functions over the local
 // database — always consumed through domain hooks (useWorkoutHistory,
 // useCurrentWorkout). Writes notify table subscribers.
@@ -249,8 +255,6 @@ export function* recordInputs() {
   }
 }
 
-export type HistoryWindow = { from: number; until: number };
-
 export function historySummary() {
   return db
     .select({ total: count(), earliest: min(workoutSessions.startedAt) })
@@ -260,18 +264,14 @@ export function historySummary() {
 }
 
 export function listCompletedWorkouts(
-  range?: HistoryWindow,
+  filter?: HistoryFilter,
 ): WorkoutSessionDetails[] {
-  const predicate = and(
-    isNotNull(workoutSessions.endedAt),
-    range && gte(workoutSessions.startedAt, range.from),
-    range && lt(workoutSessions.startedAt, range.until),
-  );
+  const predicate = completedFilter(filter);
   const sessions = db
     .select()
     .from(workoutSessions)
     .where(predicate)
-    .orderBy(desc(workoutSessions.startedAt))
+    .orderBy(...newestFirst)
     .all();
   if (!sessions.length) return [];
   const grouped = new Map<string, PerformedSet[]>();
@@ -279,15 +279,13 @@ export function listCompletedWorkouts(
     .select()
     .from(performedSets)
     .where(
-      range
-        ? inArray(
-            performedSets.workoutSessionId,
-            db
-              .select({ id: workoutSessions.id })
-              .from(workoutSessions)
-              .where(predicate),
-          )
-        : undefined,
+      inArray(
+        performedSets.workoutSessionId,
+        db
+          .select({ id: workoutSessions.id })
+          .from(workoutSessions)
+          .where(predicate),
+      ),
     )
     .orderBy(
       asc(performedSets.workoutSessionId),
@@ -314,7 +312,7 @@ export function deleteWorkoutSession(sessionId: string): void {
     tx.delete(workoutSessions).where(eq(workoutSessions.id, sessionId)).run();
   });
 
-  notifyTableChanged(workoutSessions, performedSets);
+  notifyTableChanged(...sessionTables);
 }
 
 export function saveCompletedWorkout(
@@ -408,8 +406,8 @@ export function saveCompletedWorkout(
     tx.delete(workoutDraft).run();
   });
   notifyTableChanged(
-    workoutSessions,
-    performedSets,
+    ...sessionTables,
+    workoutDraft,
     ...(template ? WORKOUT_TEMPLATE_TABLES : []),
   );
   return sessionId;

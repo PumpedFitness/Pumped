@@ -26,7 +26,8 @@
     "ui:typecheck": "bun --cwd=packages/ui run typecheck",
     "check:unused": "knip",
     "check:architecture": "depcruise --config .dependency-cruiser.cjs apps/frontend/src apps/frontend/App.tsx packages/ui",
-    "check:verify": "bun run frontend:format:check && bun run frontend:lint && bun run frontend:typecheck && bun run ui:lint && bun run ui:typecheck && bun run check:unused && bun run check:architecture && bun run check:source && bun run check:duplicates",
+    "check:schema": "bun apps/frontend/scripts/check-schema.ts",
+    "check:verify": "bun run check:schema && bun run frontend:format:check && bun run frontend:lint && bun run frontend:typecheck && bun run ui:lint && bun run ui:typecheck && bun run check:unused && bun run check:architecture && bun run check:source && bun run check:duplicates",
     "check:precommit": "bun run check:verify && bun run frontend:test && bun apps/frontend/scripts/check-workout-storage.ts",
     "check:finish": "bash scripts/agent-check.sh",
     "check:e2e:ios": "bun run frontend:e2e",
@@ -42,7 +43,7 @@
     "dev:ready": "bash scripts/device.sh ready",
     "e2e:flow": "bash scripts/e2e-flow.sh",
     "e2e:smoke": "bash scripts/e2e-flow.sh",
-    "check:source": "bun apps/frontend/scripts/check-source.ts",
+    "check:source": "bun apps/frontend/scripts/check-source.ts --strict",
     "check:duplicates": "jscpd --min-lines 8 --min-tokens 70 --format typescript,tsx --reporters console,json --output .artifacts/duplicates --ignore \"**/__tests__/**,**/__fixtures__/**,**/drizzle/**,**/i18n/**,**/*.d.ts,**/assets/**,**/node_modules/**\" --baseline-from-ref \"${CHECK_BASE:-HEAD}\" --fail-on-new-clones=0 --fail-on-empty apps/frontend/src packages/ui apps/handover/src"
   },
   "devDependencies": {

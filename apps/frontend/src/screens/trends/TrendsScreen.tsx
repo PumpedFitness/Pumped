@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, Pressable, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SegmentedControl } from '@pumped/ui';
 import { AppView } from '@/components/layout/AppView';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { useWorkoutHistory } from '@/hooks/workouts/useWorkoutHistory';
+import {
+  useWorkoutHistory,
+  useHistorySummary,
+} from '@/hooks/workouts/useWorkoutHistory';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { TrendsHeader } from './components/TrendsHeader';
 import { TrendsMetricSummary } from './components/TrendsMetricSummary';
@@ -24,7 +27,9 @@ export function TrendsScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { profile } = useUserProfile();
-  const { workouts, deleteWorkout } = useWorkoutHistory();
+  const [limit, setLimit] = useState(20);
+  const { total } = useHistorySummary();
+  const { workouts, deleteWorkout } = useWorkoutHistory({ limit });
   const data = useTrendsData();
 
   const [metric, setMetric] = useState<TrendMetric>('strength');
@@ -105,6 +110,17 @@ export function TrendsScreen() {
           }
           onWorkoutDelete={deleteWorkout}
         />
+        {workouts.length < total && (
+          <Pressable
+            accessibilityRole="button"
+            className="py-4"
+            onPress={() => setLimit(n => n + 20)}
+          >
+            <Text className="text-center font-bold text-foreground">
+              {t('common.loadMore')}
+            </Text>
+          </Pressable>
+        )}
       </ScrollView>
     </AppView>
   );

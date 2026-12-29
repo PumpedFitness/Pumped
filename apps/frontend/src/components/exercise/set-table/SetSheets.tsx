@@ -67,6 +67,9 @@ type SetSheetsProps = {
   onCloseRange: () => void;
 };
 
+function wheelValue(field: SetCardNumberField | null) {
+  return field?.value ?? field?.suggestedValue ?? null;
+}
 function SetSheets({
   setTypeCard,
   setTypeOpen,
@@ -100,7 +103,7 @@ function SetSheets({
 
       <OptionalWheelPickerSheet
         visible={wheelOpen}
-        value={wheelField?.value ?? wheelField?.suggestedValue ?? null}
+        value={wheelValue(wheelField)}
         config={wheelField?.wheelConfig ?? WHEEL_PLACEHOLDER}
         onClose={onCloseWheel}
         onChange={value => wheelField?.onChange(value)}

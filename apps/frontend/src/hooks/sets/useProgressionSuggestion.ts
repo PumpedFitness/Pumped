@@ -1,6 +1,7 @@
+import { sessionTables } from '@/data/local/workouts/queryTables';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { performedSets, workoutSessions } from '@/data/local/schema';
+
 import { useTableQuery } from '@/data/local/tableVersions';
 import { latestExerciseSets } from '@/data/local/workouts/sessions';
 import type { WorkoutTemplateExercise } from '@/types/workout';
@@ -35,7 +36,7 @@ export function useProgressionSuggestions(
   const exerciseIdKey = items.map(item => item.exerciseId).join('\u0000');
 
   const performedByExercise = useTableQuery(
-    [workoutSessions, performedSets],
+    sessionTables,
     () => {
       const ids = exerciseIdKey ? exerciseIdKey.split('\u0000') : [];
       return latestExerciseSets(ids);

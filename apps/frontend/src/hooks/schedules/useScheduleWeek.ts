@@ -1,3 +1,4 @@
+import { sessionTables } from '@/data/local/workouts/queryTables';
 import { useMemo } from 'react';
 import { useTableQuery } from '@/data/local/tableVersions';
 
@@ -11,11 +12,7 @@ import {
 } from '@/domain/schedules/scheduleWeekModel';
 import { useSchedules } from './useSchedules';
 import { useWorkoutTemplates } from '@/hooks/workouts/useWorkoutTemplates';
-import {
-  skippedDays,
-  workoutSessions,
-  performedSets,
-} from '@/data/local/schema';
+import { skippedDays } from '@/data/local/schema';
 import { weekCompletions } from '@/data/local/workouts/sessions';
 import {
   localDayStart,
@@ -39,7 +36,7 @@ export function useScheduleWeek(): UseScheduleWeekResult {
   const { templates } = useWorkoutTemplates();
   const monday = startOfWeek(today);
   const workouts = useTableQuery(
-    [workoutSessions, performedSets],
+    sessionTables,
     () => weekCompletions(localDayStart(monday), localDayStart(monday + 7)),
     [monday],
   );

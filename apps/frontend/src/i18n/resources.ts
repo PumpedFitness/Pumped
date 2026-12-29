@@ -17,6 +17,7 @@ export const resources = {
     translation: {
       share: { send: shareSendEn, receive: shareReceiveEn },
       common: {
+        loadMore: 'Load more',
         databaseError: 'Failed to initialize the local database',
         draftReadError: 'The saved workout could not be restored.',
         draftWriteError:
@@ -1760,6 +1761,7 @@ export const resources = {
     translation: {
       share: { send: shareSendDe, receive: shareReceiveDe },
       common: {
+        loadMore: 'Mehr laden',
         databaseError:
           'Die lokale Datenbank konnte nicht initialisiert werden.',
         draftReadError:

@@ -217,7 +217,7 @@ export function hasWorkoutStructureChanged(
 
 /** Whether a set's logged actuals satisfy its set type's fields. Pure — the
  *  caller resolves the field defs (built-in constants or the DB library). */
-export function isCurrentWorkoutSetValid(
+function isCurrentWorkoutSetValid(
   set: CurrentWorkoutSet,
   fields: SetTypeFieldDef[],
 ): boolean {
@@ -248,4 +248,33 @@ export function canFinishCurrentWorkout(
     sets.length > 0 &&
     sets.every(set => isCurrentWorkoutSetValid(set, resolveFields(set.setType)))
   );
+}
+
+export function toggleSetCompletion(
+  workout: CurrentWorkout,
+  exerciseId: string,
+  setId: string,
+  fields: SetTypeFieldDef[],
+  now: number,
+): CurrentWorkout | null {
+  const exercise = workout.exercises.find(item => item.id === exerciseId);
+  const workoutSet = exercise?.sets.find(set => set.id === setId);
+  if (!workoutSet) {
+    return null;
+  }
+  if (!workoutSet.isDone && !isCurrentWorkoutSetValid(workoutSet, fields)) {
+    return null;
+  }
+  return updateCurrentWorkoutExercise(workout, exerciseId, current => ({
+    ...current,
+    sets: current.sets.map(set =>
+      set.id === setId
+        ? {
+            ...set,
+            isDone: !set.isDone,
+            performedAt: set.isDone ? null : now,
+          }
+        : set,
+    ),
+  }));
 }

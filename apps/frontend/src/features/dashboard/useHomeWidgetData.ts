@@ -1,7 +1,7 @@
 import { weekCounts } from '@/domain/schedules/scheduleWeekModel';
 import { createContext, useContext, useMemo } from 'react';
 import { useTodayWorkout } from '@/hooks/schedules/useTodayWorkout';
-import { useWorkoutHistory } from '@/hooks/workouts/useWorkoutHistory';
+import { useDashboardHistory } from '@/hooks/workouts/useWorkoutHistory';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useSchedules } from '@/hooks/schedules/useSchedules';
 import { useScheduleWeek } from '@/hooks/schedules/useScheduleWeek';
@@ -47,9 +47,16 @@ export function useHomeWidgetData(): HomeWidgetData {
 
 export function useHomeWidgetSnapshot(): HomeWidgetData {
   const { today } = useTodayWorkout();
-  const { workouts } = useWorkoutHistory();
+
   const { profile } = useUserProfile();
-  const { activeSchedule } = useSchedules();
+  const { activeSchedule, today: day } = useSchedules();
+  const workouts = useDashboardHistory(
+    day,
+    (today.kind === 'pending' || today.kind === 'skipped') &&
+      today.source === 'schedule'
+      ? today.template.id
+      : undefined,
+  );
   const { activePeriodization } = usePeriodizations();
   const week = useScheduleWeek();
   const trends = useTrendsData();

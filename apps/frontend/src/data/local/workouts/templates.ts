@@ -16,6 +16,7 @@ import type {
   WorkoutTemplateSuperset,
 } from '@/types/workout';
 import { db } from '@/data/local/database';
+import { workoutSessions } from '../schema';
 import { notifyTableChanged } from '@/data/local/tableVersions';
 import {
   schedules,
@@ -302,12 +303,7 @@ export function saveWorkoutTemplate(
 ): WorkoutTemplate {
   const templateId = db.transaction(tx => writeWorkoutTemplate(tx, input));
 
-  notifyTableChanged(
-    workoutTemplates,
-    workoutTemplateSupersets,
-    workoutTemplateExercises,
-    workoutTemplateSets,
-  );
+  notifyTableChanged(...WORKOUT_TEMPLATE_TABLES);
 
   return getWorkoutTemplate(templateId)!;
 }
@@ -318,11 +314,9 @@ export function deleteWorkoutTemplate(templateId: string): void {
 
   // Children (supersets, exercises, sets, owned schedules + slots) cascade via FK.
   notifyTableChanged(
-    workoutTemplates,
-    workoutTemplateSupersets,
-    workoutTemplateExercises,
-    workoutTemplateSets,
+    ...WORKOUT_TEMPLATE_TABLES,
     schedules,
     scheduleSlots,
+    workoutSessions,
   );
 }

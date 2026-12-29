@@ -79,6 +79,9 @@ function useOrderDrag(count: number) {
   return { scroll, scrollY, viewport, drag, handles };
 }
 
+function orderBorder(active: boolean, combine: boolean) {
+  return active || combine ? colors.accent : colors.line;
+}
 export function WorkoutOrder({ blocks, nameFor, onDone }: WorkoutOrderProps) {
   const { t } = useTranslation();
   const change = useCurrentWorkoutStore(s => s.changeBlocks);
@@ -133,7 +136,7 @@ export function WorkoutOrder({ blocks, nameFor, onDone }: WorkoutOrderProps) {
                 className="flex-1 flex-row items-center gap-2 rounded-[20px] pr-3 border"
                 style={{
                   backgroundColor: combine ? colors.accentSoft : colors.card,
-                  borderColor: active || combine ? colors.accent : colors.line,
+                  borderColor: orderBorder(active, combine),
                   opacity: active ? 0.68 : 1,
                 }}
               >

@@ -27,6 +27,7 @@ export const workoutSessions = sqliteTable(
     importId: integer('import_id'),
   },
   table => [
+    index('idx_workout_session_import').on(table.importId),
     index('idx_sessions_date').on(table.startedAt, table.id),
     index('idx_sessions_user_date').on(table.userId, table.startedAt),
   ],
@@ -60,6 +61,7 @@ export const performedSets = sqliteTable(
     importId: integer('import_id'),
   },
   table => [
+    index('idx_performed_set_import').on(table.importId),
     index('idx_performed_sets_session_position').on(
       table.workoutSessionId,
       table.exercisePosition,

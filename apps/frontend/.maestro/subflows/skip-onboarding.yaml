@@ -1,12 +1,11 @@
-# Skip becomes visible in the accessibility tree before the launch overlay
-# stops intercepting touches. Wait for the overlay to leave first.
+# Wait for the launch animation to settle. Android can keep the app label
+# in the accessibility tree even after the splash screen has disappeared.
 ---
 - extendedWaitUntil:
     visible: '^Skip$'
     timeout: 60000
-- extendedWaitUntil:
-    notVisible: '^Pumped$'
-    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: '^Skip$'
 - extendedWaitUntil:
     visible:

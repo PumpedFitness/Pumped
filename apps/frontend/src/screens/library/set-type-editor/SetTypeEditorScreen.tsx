@@ -1,3 +1,4 @@
+import { requestDelete, persistDraft } from './setTypeActions';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -17,14 +18,8 @@ import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
 import { AppView } from '@/components/layout/AppView';
 import { ModalHeader } from '@/components/layout/ModalHeader';
 import { IconPicker } from '@pumped/ui/forms/IconPicker';
-import { confirmUsageDelete } from '@/components/feedback/confirmUsageDelete';
-import {
-  useSetTypeLibrary,
-  type SetTypeLibrary,
-} from '@/hooks/sets/useSetTypeLibrary';
+import { useSetTypeLibrary } from '@/hooks/sets/useSetTypeLibrary';
 import { useUsage } from '@/hooks/useUsage';
-import { normalizeProgressionGoal } from '@/domain/sets/progressionGoals';
-import type { UsageInfo } from '@/data/local/usageModel';
 import type { ProgressionGoal, SetTypeWithFields } from '@/types/setType';
 import { ProgressionGoalEditor } from './ProgressionGoalEditor';
 import { SetTypeFieldEditorSheet } from './SetTypeFieldEditorSheet';
@@ -36,85 +31,6 @@ type SetTypeEditorScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'SetTypeEditor'
 >;
-
-// Warns first when workouts still have sets of this type — those sets are left
-// with a set type that no longer exists.
-function requestDelete(
-  t: TFunction,
-  library: SetTypeLibrary,
-  setType: SetTypeWithFields,
-  usage: UsageInfo | undefined,
-  onDeleted: () => void,
-): void {
-  void confirmUsageDelete(
-    t,
-    {
-      kind: 'setType',
-      name: setType.name,
-      usage,
-      fallbackBody: t('setTypeEditor.deleteAlertBody'),
-    },
-    () => {
-      library.deleteSetType(setType.id);
-      onDeleted();
-    },
-  );
-}
-
-// Persists the draft, preserving field ids so existing sets keep their values.
-function persistDraft(
-  library: SetTypeLibrary,
-  existingId: string | undefined,
-  existing: { fields: { id: string }[] } | undefined,
-  name: string,
-  icon: IconName | null,
-  fields: DraftField[],
-  progressionGoal: ProgressionGoal,
-  defaultRestSeconds: number | null,
-): void {
-  const progressionFields = fields.map(field => ({
-    ...field,
-    id: field.id ?? field.key,
-  }));
-  const safeGoal = normalizeProgressionGoal(progressionGoal, progressionFields);
-  let typeId = existingId;
-  if (typeId) {
-    library.updateSetType(typeId, {
-      name: name.trim(),
-      icon,
-      progressionGoal: safeGoal,
-      defaultRestSeconds,
-    });
-    const keptIds = new Set(fields.filter(f => f.id).map(f => f.id));
-    (existing?.fields ?? []).forEach(field => {
-      if (!keptIds.has(field.id)) {
-        library.removeField(field.id);
-      }
-    });
-  } else {
-    typeId = library.createSetType(
-      name.trim(),
-      icon,
-      safeGoal,
-      defaultRestSeconds,
-    );
-  }
-
-  const orderedIds = fields.map(field => {
-    const input = {
-      name: field.name,
-      dataType: field.dataType,
-      unit: field.unit,
-      config: field.config,
-    };
-    if (field.id) {
-      library.updateField(field.id, input);
-      return field.id;
-    }
-    return library.addField(typeId, input);
-  });
-  library.reorderFields(orderedIds);
-}
 
 function fieldSubtitle(t: TFunction, field: DraftField): string {
   const parts: string[] = [t(`setField.dataType.${field.dataType}`)];

@@ -1,19 +1,20 @@
+import { workoutSessions } from '@/data/local/schema';
+import { localDayStart } from '@/domain/schedules/scheduleResolution';
 import { useCallback, useMemo } from 'react';
 import {
   deleteWorkoutSession,
   listCompletedWorkouts,
   historySummary,
   recordInputs,
-  type HistoryWindow,
 } from '@/data/local/workouts/sessions';
+import type { HistoryWindow } from '@/data/local/workouts/historyFilter';
 import { sharedQuery } from '@/hooks/sharedQuery';
 import { useTableQuery, useTableVersion } from '@/data/local/tableVersions';
 import {
-  setTypeFields,
-  healthRawSample,
-  performedSets,
-  workoutSessions,
-} from '@/data/local/schema';
+  historyTables,
+  heartRateTables,
+} from '@/data/local/workouts/queryTables';
+
 import {
   buildWorkoutHistoryItem,
   type WorkoutHistoryItem,
@@ -71,7 +72,7 @@ const readRecords = sharedQuery<ReturnType<typeof workoutRecordsBySet>>();
 function loadCompletedHistory(
   exerciseOptions: ExerciseOption[],
   version: number,
-  range?: HistoryWindow,
+  range?: HistoryWindow | { limit: number },
 ) {
   const exerciseById = buildExerciseMap(exerciseOptions);
   const sessions = listCompletedWorkouts(range);
@@ -102,22 +103,19 @@ export function useHistorySummary() {
 }
 
 export function useWorkoutHistory(
-  range?: HistoryWindow,
+  range?: HistoryWindow | { limit: number },
 ): UseWorkoutHistoryResult {
   const exerciseOptions = useExerciseOptions();
-  const version = useTableVersion(
-    workoutSessions,
-    performedSets,
-    setTypeFields,
-  );
+  const version = useTableVersion(...historyTables);
+  const key =
+    range && ('limit' in range ? [range.limit] : [range.from, range.until]);
   const history = (range ? readPage : readHistory)(
-    [version, exerciseOptions, range?.from, range?.until],
+    [version, exerciseOptions, ...(key ?? [])],
     () => loadCompletedHistory(exerciseOptions, version, range),
   );
-  const healthVersion = useTableVersion(workoutSessions, healthRawSample);
-  const heartRates = readHeartRates(
-    [healthVersion],
-    loadWorkoutHeartRateAverages,
+  const healthVersion = useTableVersion(...heartRateTables);
+  const heartRates = readHeartRates([healthVersion, ...(key ?? [])], () =>
+    loadWorkoutHeartRateAverages(range),
   );
   const workouts = useMemo(
     () =>
@@ -134,4 +132,22 @@ export function useWorkoutHistory(
   );
 
   return { workouts, deleteWorkout };
+}
+
+export function useDashboardHistory(day: number, templateId?: string) {
+  const exercises = useExerciseOptions();
+  return useTableQuery(
+    historyTables,
+    () => {
+      const byId = buildExerciseMap(exercises);
+      // Include the start of the preceding day to cover DST in rolling weeks.
+      return listCompletedWorkouts({
+        since: localDayStart(day - 50),
+        templateId,
+      }).map(session =>
+        buildWorkoutHistoryItem(session, byId, new Map(), performedSetVolume),
+      );
+    },
+    [day, templateId, exercises],
+  );
 }

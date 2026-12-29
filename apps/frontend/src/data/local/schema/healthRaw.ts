@@ -1,4 +1,5 @@
 import {
+  index,
   integer,
   primaryKey,
   real,
@@ -72,7 +73,10 @@ export const healthRawSession = sqliteTable(
     sleep: text('sleep'),
     sourcePayload: text('source_payload'),
   },
-  table => [primaryKey({ columns: [table.metric, table.startTs] })],
+  table => [
+    index('idx_health_raw_session_end').on(table.metric, table.endTs),
+    primaryKey({ columns: [table.metric, table.startTs] }),
+  ],
 );
 
 /**
@@ -95,14 +99,18 @@ export const healthSyncState = sqliteTable('health_sync_state', {
  * Abdeckung rückwirkend, sobald der Nutzer die Zeitzone wechselt —
  * ausgerechnet beim Typ `travel`, für den die Markierung gedacht ist.
  */
-export const healthAnnotations = sqliteTable('health_annotation', {
-  id: text('id').primaryKey().notNull(),
-  /** `sick` | `alcohol` | `travel` | `injury`. */
-  type: text('type').notNull(),
-  startTs: integer('start_ts').notNull(),
-  /** `null` heißt offen — die Auswertung deckelt das auf 14 Tage. */
-  endTs: integer('end_ts'),
-  tzOff: integer('tz_off').notNull(),
-  note: text('note'),
-  createdAt: integer('created_at').notNull(),
-});
+export const healthAnnotations = sqliteTable(
+  'health_annotation',
+  {
+    id: text('id').primaryKey().notNull(),
+    /** `sick` | `alcohol` | `travel` | `injury`. */
+    type: text('type').notNull(),
+    startTs: integer('start_ts').notNull(),
+    /** `null` heißt offen — die Auswertung deckelt das auf 14 Tage. */
+    endTs: integer('end_ts'),
+    tzOff: integer('tz_off').notNull(),
+    note: text('note'),
+    createdAt: integer('created_at').notNull(),
+  },
+  table => [index('idx_health_annotation_start').on(table.startTs)],
+);

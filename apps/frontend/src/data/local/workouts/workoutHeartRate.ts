@@ -1,10 +1,13 @@
-import { and, avg, eq, isNotNull, sql } from 'drizzle-orm';
+import { completedFilter, type HistoryFilter } from './historyFilter';
+import { and, avg, eq, sql } from 'drizzle-orm';
 import { db } from '@/data/local/database';
 import { healthRawSample, workoutSessions } from '@/data/local/schema';
 import { FieldId, MetricId } from '@/lib/health/ids';
 
 /** Local samples inside the actual session, excluding pre/post-workout heart rate. */
-export function loadWorkoutHeartRateAverages(): Map<string, number> {
+export function loadWorkoutHeartRateAverages(
+  filter?: HistoryFilter,
+): Map<string, number> {
   const rows = db
     .select({
       workoutId: workoutSessions.id,
@@ -20,7 +23,7 @@ export function loadWorkoutHeartRateAverages(): Map<string, number> {
         sql`${healthRawSample.ts} <= ${workoutSessions.endedAt} / 1000.0`,
       ),
     )
-    .where(isNotNull(workoutSessions.endedAt))
+    .where(completedFilter(filter))
     .groupBy(workoutSessions.id)
     .all();
   return new Map(

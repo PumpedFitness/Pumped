@@ -199,6 +199,12 @@ export function CurrentWorkoutOverlay({
     cardWidth,
   });
 
+  const corners = {
+    borderTopLeftRadius: side === 1 ? 0 : 30,
+    borderBottomLeftRadius: side === 1 ? 0 : 30,
+    borderTopRightRadius: side === 1 ? 30 : 0,
+    borderBottomRightRadius: side === 1 ? 30 : 0,
+  };
   if (!visible) {
     return null;
   }
@@ -247,10 +253,7 @@ export function CurrentWorkoutOverlay({
               {
                 width: cardWidth,
                 height: CARD_HEIGHT,
-                borderTopLeftRadius: side === 1 ? 0 : 30,
-                borderBottomLeftRadius: side === 1 ? 0 : 30,
-                borderTopRightRadius: side === 1 ? 30 : 0,
-                borderBottomRightRadius: side === 1 ? 30 : 0,
+                ...corners,
               },
               shadows.raised,
               animatedStyle,
@@ -262,10 +265,7 @@ export function CurrentWorkoutOverlay({
                 borderWidth: 1,
                 borderLeftWidth: side === 1 ? 0 : 1,
                 borderRightWidth: side === 1 ? 1 : 0,
-                borderTopLeftRadius: side === 1 ? 0 : 30,
-                borderBottomLeftRadius: side === 1 ? 0 : 30,
-                borderTopRightRadius: side === 1 ? 30 : 0,
-                borderBottomRightRadius: side === 1 ? 30 : 0,
+                ...corners,
               }}
               className="flex-1 flex-row items-center overflow-hidden bg-moss"
             >

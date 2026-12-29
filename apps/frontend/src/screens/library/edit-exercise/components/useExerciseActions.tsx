@@ -23,6 +23,7 @@ export function useExerciseActions(
   const [menuVisible, setMenuVisible] = useState(false);
   const [shareVisible, setShareVisible] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
+  const name = exercise?.name ?? '';
   const references = exercise ? usage.get(exercise.id) : undefined;
   const chooseAction = (action: ItemAction) => {
     if (action === 'edit') onEdit();
@@ -34,7 +35,7 @@ export function useExerciseActions(
     <>
       <ItemOptionsSheet
         open={menuVisible && !!exercise}
-        title={exercise?.name ?? ''}
+        title={name}
         description={t('exerciseOverview.optionsBody')}
         editLabel={t('exerciseOverview.editA11y')}
         shareLabel={t('share.send.exerciseCta')}
@@ -45,17 +46,17 @@ export function useExerciseActions(
       <ShareSheet
         visible={shareVisible && !!exercise}
         onClose={() => setShareVisible(false)}
-        title={exercise?.name ?? ''}
+        title={name}
         kindLabel={t('share.send.kinds.exercise')}
         buildEnvelope={() => buildExerciseShare(exercise?.id ?? '')}
       />
       <OptionPopup
         visible={deleteVisible && !!exercise}
-        title={t('usage.alert.title', { name: exercise?.name ?? '' })}
+        title={t('usage.alert.title', { name: name })}
         text={
           references && references.names.length > 0
             ? usageAlertBody(t, 'exercise', references)
-            : t('exerciseForm.deleteAlertBody', { name: exercise?.name ?? '' })
+            : t('exerciseForm.deleteAlertBody', { name: name })
         }
         options={[]}
         selectedValue="delete"

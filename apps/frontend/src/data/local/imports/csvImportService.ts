@@ -1,3 +1,4 @@
+import { sessionTables } from '@/data/local/workouts/queryTables';
 import {
   exerciseImportIds,
   hevyExerciseName,
@@ -390,7 +391,7 @@ export function importCSV(
     return { importId: batch.id, setsImported };
   });
 
-  notifyTableChanged(exercises, importBatches, workoutSessions, performedSets);
+  notifyTableChanged(exercises, importBatches, ...sessionTables);
 
   return {
     importId: transactionResult.importId,
@@ -446,5 +447,5 @@ export function revertImport(importId: number): void {
     tx.delete(importBatches).where(eq(importBatches.id, importId)).run();
   });
 
-  notifyTableChanged(exercises, importBatches, workoutSessions, performedSets);
+  notifyTableChanged(exercises, importBatches, ...sessionTables);
 }
