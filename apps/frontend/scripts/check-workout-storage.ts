@@ -13,13 +13,20 @@ for (const { tag } of journal.entries) {
     ).text(),
   );
 }
-const db = drizzle(sqlite);
+let queries = 0;
+const db = drizzle(sqlite, {
+  logger: {
+    logQuery() {
+      queries++;
+    },
+  },
+});
 mock.module('@/data/local/database', () => ({ db }));
 mock.module('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
 mock.module('@/i18n', () => ({ i18n: { t: (key: string) => key } }));
 const sessions = await import('@/data/local/workouts/sessions');
 const templates = await import('@/data/local/workouts/templates');
-const { connectWorkoutRecovery } = await import('@/hooks/workoutRecovery');
+const { connectWorkoutRecovery } = await import('@/application/workouts/workoutRecovery');
 const { useCurrentWorkoutStore: store } = await import(
   '@/stores/currentWorkoutStore'
 );
@@ -28,7 +35,7 @@ const report = (issue: string) => assert.fail(issue);
 sqlite.exec(
   "INSERT OR REPLACE INTO set_type (id,name,default_rest_seconds,created_at) VALUES ('NORMAL','Working',90,0)",
 );
-const stop = connectWorkoutRecovery(report);
+const initial = connectWorkoutRecovery(report);
 store.getState().startEmptyWorkout('Press');
 store.getState().updateExercises(['bench']);
 const first = store.getState().currentWorkout!.exercises[0];
@@ -37,13 +44,25 @@ store.getState().updateSet(first.id, first.sets[0].id, {
   fieldValues: [{ fieldId: 'reps', number: 8 }],
   hiddenValues: new Map([['weight', { fieldId: 'weight', number: 42 }]]),
 });
+queries = 0;
+for (let i = 1; i <= 20; i++)
+  store.getState().updateSet(first.id, first.sets[0].id, { restSeconds: i });
+assert.equal(queries, 0);
+initial.flush();
+assert.equal(queries, 1);
+assert.equal(
+  JSON.parse(readDraft()!).workout.exercises[0].sets[0].restSeconds,
+  20,
+);
 store.getState().pauseWorkout();
 const draft = store.getState().currentWorkout!;
-stop();
+initial.disconnect();
 store.setState({ currentWorkout: null });
-const disconnect = connectWorkoutRecovery(report);
+const recovery = connectWorkoutRecovery(report);
 assert.deepEqual(store.getState().currentWorkout, draft);
+store.getState().updateSet(first.id, first.sets[0].id, { restSeconds: 30 });
 store.getState().discardWorkout();
+await Bun.sleep(250);
 assert.equal(readDraft(), undefined);
 store.getState().startEmptyWorkout('Retry');
 const saved = readDraft();
@@ -100,7 +119,138 @@ assert.deepEqual(
   sessions.weekCompletions(100, 300).map(s => s.id),
   ['one'],
 );
+const paired = templates.saveWorkoutTemplate({
+  name: 'Paired',
+  supersets: [{ id: 'pair', restSeconds: 75, transitionRestSeconds: 5 }],
+  exercises: ['pull', 'push'].map(exerciseId => ({
+    exerciseId,
+    supersetId: 'pair',
+    sets: [set, set],
+  })),
+});
+assert.deepEqual(
+  templates.listWorkoutTemplates().find(item => item.id === paired.id),
+  paired,
+);
+assert.deepEqual(
+  paired.exercises.map(exercise => exercise.sets.map(row => row.position)),
+  [
+    [0, 1],
+    [0, 1],
+  ],
+);
+assert.ok(paired.supersets[0]?.id);
+assert.ok(
+  paired.exercises.every(
+    exercise => exercise.supersetId === paired.supersets[0].id,
+  ),
+);
+const other = { ...set, exerciseId: 'squat' };
+sessions.saveCompletedWorkout({
+  ...input,
+  id: 'third',
+  startedAt: 500,
+  endedAt: 600,
+  sets: [other],
+});
+queries = 0;
+const latest = sessions.latestExerciseSets(['bench', 'squat', 'missing']);
+assert.equal(queries, 1);
+assert.equal(latest.get('bench')?.length, 2);
+assert.equal(latest.get('squat')?.[0].workoutSessionId, 'third');
+assert.equal(latest.has('missing'), false);
 assert.deepEqual(sqlite.query('PRAGMA foreign_key_check').all(), []);
-disconnect();
+recovery.disconnect();
+if (process.argv.includes('--benchmark')) {
+  function measure(label: string, read: () => number) {
+    const times = [];
+    let rows = 0;
+    for (let i = 0; i < 3; i++) {
+      queries = 0;
+      const start = performance.now();
+      rows = read();
+      times.push(performance.now() - start);
+    }
+    console.log(
+      label,
+      rows,
+      'rows',
+      queries,
+      'queries',
+      times.sort((a, b) => a - b)[1].toFixed(1),
+      'ms median',
+    );
+  }
+  for (let i = 0; i < 100; i++)
+    templates.saveWorkoutTemplate({
+      name: 'Plan ' + i,
+      exercises: Array.from({ length: 6 }, (_, j) => ({
+        exerciseId: 'lift' + j,
+        sets: [set, set, set],
+      })),
+    });
+  measure('Templates', () => templates.listWorkoutTemplates().length);
+  const add = sqlite.prepare(
+    "INSERT INTO workout_session(id,user_id,name,started_at,ended_at) VALUES (?, 'local','Benchmark',?,?)",
+  );
+  const log = sqlite.prepare(
+    `INSERT INTO performed_set(id,workout_session_id,exercise_id,exercise_position,set_position,set_type,field_values) VALUES (?,?,?,?,?,'NORMAL','[{"fieldId":"weight","number":50},{"fieldId":"reps","number":8}]')`,
+  );
+  let count = 0;
+  for (const n of [1000, 10000]) {
+    sqlite.transaction(() => {
+      for (; count < n; count++) {
+        const id = 'w' + count;
+        add.run(id, 1000 + count, 1001 + count);
+        for (let j = 0; j < 12; j++)
+          log.run(
+            id + '-' + j,
+            id,
+            'lift' + Math.floor(j / 3),
+            Math.floor(j / 3),
+            j % 3,
+          );
+      }
+    })();
+    measure('History', () => sessions.listCompletedWorkouts().length);
+    measure(
+      '30-workout page',
+      () =>
+        sessions.listCompletedWorkouts({ from: n + 970, until: n + 1000 })
+          .length,
+    );
+    measure(
+      'Progression',
+      () => sessions.latestExerciseSets(['lift1']).get('lift1')?.length ?? 0,
+    );
+  }
+}
+assert.equal(
+  sessions.listCompletedWorkouts({ from: 100, until: 300 })[0].id,
+  'one',
+);
+assert.equal(sessions.historySummary().earliest, 100);
+const ordered = [...sessions.recordInputs()];
+assert.equal(ordered.length, sessions.historySummary().total);
+assert.deepEqual(
+  ordered.slice(0, 3).map(row => [row.id, row.sets.length]),
+  [
+    ['one', 1],
+    ['two', 2],
+    ['third', 1],
+  ],
+);
+assert.ok(
+  ordered.every((row, i) => !i || row.startedAt >= ordered[i - 1].startedAt),
+);
+queries = 0;
+templates.listWorkoutTemplates();
+assert.equal(queries, 4);
+queries = 0;
+assert.equal(
+  sessions.listCompletedWorkouts({ from: 100, until: 400 }).length,
+  2,
+);
+assert.equal(queries, 2);
 sqlite.close();
 console.log('Workout storage checks passed');

@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import { colors } from '@pumped/ui/theme/tokens';
 import { EmptyState } from '@pumped/ui/clay/EmptyState';
 import { SwipeToDelete } from '@pumped/ui/clay/SwipeToDelete';

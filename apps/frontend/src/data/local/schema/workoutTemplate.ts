@@ -1,5 +1,5 @@
 import { index, sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
-import type { SetTypeId, WorkoutTemplateColor } from '@/data/local/enums';
+import type { SetTypeId, WorkoutTemplateColor } from '@/types/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type { ProgressionGoal } from '@/types/setType';
 import type { SetFieldValue } from '@/types/workout';

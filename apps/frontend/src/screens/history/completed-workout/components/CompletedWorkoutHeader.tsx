@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import { useTranslation } from 'react-i18next';
 
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';

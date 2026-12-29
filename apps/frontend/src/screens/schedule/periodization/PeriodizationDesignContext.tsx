@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { usePeriodizations } from '@/hooks/usePeriodizations';
+import { usePeriodizations } from '@/hooks/schedules/usePeriodizations';
 import type { Periodization } from '@/types/periodization';
 import {
   newPeriodization,

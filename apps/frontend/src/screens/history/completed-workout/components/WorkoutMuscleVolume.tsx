@@ -7,10 +7,8 @@ import {
 } from '@/components/body';
 import { formatVolume } from '@/components/exercise/exerciseStats';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
-import {
-  performedSetVolume,
-  type WorkoutHistoryItem,
-} from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
+import { performedSetVolume } from '@/data/local/sets/setTypes';
 import type { ExerciseOption } from '@/types/exercise';
 import { colors } from '@pumped/ui/theme/tokens';
 

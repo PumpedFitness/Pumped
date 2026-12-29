@@ -1,5 +1,5 @@
 import type { WeightUnit } from '@/data/local/schema/userProfile';
-import type { ExerciseChartPoint } from '@/hooks/useExerciseAnalytics';
+import type { ExerciseChartPoint } from '@/domain/analytics/exerciseAnalytics';
 import { displayWeight } from '@/utils/units';
 
 export type TrendMetric = 'strength' | 'volume' | 'bodyweight';

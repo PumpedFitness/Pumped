@@ -44,11 +44,16 @@ function metrics(set: RecordSet): [RecordMetric, number][] {
 export function workoutRecordsBySet(
   workouts: RecordWorkout[],
 ): Map<string, SetRecords> {
-  const best = new Map<string, number>();
-  const counts = new Map<string, SetRecords>();
   const completed = workouts
     .filter(workout => workout.endedAt !== null)
     .sort((a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id));
+  return orderedWorkoutRecords(completed);
+}
+
+/** Input must be completed sessions in ascending start time, then id order. */
+export function orderedWorkoutRecords(completed: Iterable<RecordWorkout>) {
+  const best = new Map<string, number>();
+  const counts = new Map<string, SetRecords>();
   for (const workout of completed) {
     const improved = new Map<string, { id: string; metric: RecordMetric }>();
     for (const set of workout.sets) {

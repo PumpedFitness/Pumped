@@ -1,5 +1,5 @@
 import { eq, type InferInsertModel } from 'drizzle-orm';
-import type { WorkoutSetType } from '@/data/local/enums';
+import type { WorkoutSetType } from '@/types/enums';
 import type { ProgressionGoal } from '@/types/setType';
 import type { db } from '@/data/local/database';
 import { buildBuiltInFieldValues } from '@/data/local/builtins';

@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
-import type { ExerciseHistoryEntry } from '@/hooks/useExerciseAnalytics';
+import type { ExerciseHistoryEntry } from '@/domain/analytics/exerciseAnalytics';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import {
   formatShortDate,

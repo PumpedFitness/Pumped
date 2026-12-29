@@ -21,7 +21,7 @@ import { confirmUsageDelete } from '@/components/feedback/confirmUsageDelete';
 import {
   useSetTypeLibrary,
   type SetTypeLibrary,
-} from '@/hooks/useSetTypeLibrary';
+} from '@/hooks/sets/useSetTypeLibrary';
 import { useUsage } from '@/hooks/useUsage';
 import { normalizeProgressionGoal } from '@/domain/sets/progressionGoals';
 import type { UsageInfo } from '@/data/local/usageModel';

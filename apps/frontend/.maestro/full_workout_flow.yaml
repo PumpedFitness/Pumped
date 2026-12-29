@@ -1,6 +1,6 @@
 # End-to-end: build a workout from scratch and run it to completion.
 #   create exercise -> create template -> create + activate schedule
-#   -> start today's workout -> complete a set -> finish.
+#   -> start today's workout -> complete a set -> restart -> resume -> discard.
 # Starts from a cleared state (fresh onboarding skipped). Screens are matched by
 # testID where stable (screen-*, create_*); in-screen actions by their English
 # copy. Uses a 1-day cycle schedule so "today" always maps to the template,
@@ -9,12 +9,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
-# After clearState a local dev build cold-loads the JS bundle from Metro, which
-# can take ~20s — wait for onboarding before tapping (no-op in CI's baked build).
-- extendedWaitUntil:
-    visible: 'Skip'
-    timeout: 60000
-- tapOn: 'Skip'
+- runFlow: subflows/skip-onboarding.yaml
 - waitForAnimationToEnd
 
 # ── 1. Create an exercise ─────────────────────────────
@@ -26,10 +21,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - assertVisible:
     id: 'screen-library'
-- tapOn:
-    id: search-filter
-- tapOn:
-    id: filter-exercises
 - tapOn:
     id: 'create_exercise'
 - assertVisible: 'e.g. Barbell Bench Press'
@@ -50,10 +41,6 @@ appId: ${APP_ID}
 
 # ── 2. Create a workout template that uses it ─────────
 - tapOn:
-    id: search-filter
-- tapOn:
-    id: filter-workouts
-- tapOn:
     id: 'create_workout'
 - assertVisible: 'Workout name'
 # Settle the auto-focus keyboard animation before typing (see create_workout).
@@ -61,17 +48,24 @@ appId: ${APP_ID}
 - tapOn: 'Workout name'
 - inputText: 'E2E Template'
 - runFlow: subflows/dismiss-keyboard.yaml
-- tapOn: 'Choose exercises'
+- tapOn: '^Add exercise$'
+- waitForAnimationToEnd
 - tapOn: 'Search name, muscle, or equipment'
 - inputText: 'E2E'
 - tapOn:
     id: 'exercise-card-E2E Squat'
 - tapOn: 'Done'
+- waitForAnimationToEnd
+- assertVisible: '1 exercise'
 # Header save (the "Save template" CTA sits below the fold).
-- tapOn: 'Save'
+- tapOn:
+    id: page-header-action
+- assertVisible:
+    id: screen-library
+- waitForAnimationToEnd
 
 # ── 3. Create + activate a schedule (1-day cycle) ─────
-- tapOn: 'Schedule'
+- tapOn: '^Schedule$'
 - waitForAnimationToEnd
 - assertVisible:
     id: 'screen-schedule'
@@ -112,13 +106,30 @@ appId: ${APP_ID}
 - runFlow: subflows/dismiss-keyboard.yaml
 - tapOn: 'Mark set 1 complete'
 
-# ── 6. End the workout (discard the session) ──────────
-# A successful "Finish" requires every set completed; discarding exercises the
-# end-of-session path reliably regardless of how many sets the template seeds.
+# A fresh process must restore the logged set, not just the workout name.
+- assertVisible: 'Mark set 1 incomplete'
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Resume workout'
+    timeout: 60000
+- tapOn: 'Resume workout'
+- assertVisible: 'E2E Squat'
+- assertVisible: 'Mark set 1 incomplete'
+
+# ── 6. Discard the recovered session ───────────────────
 # By the button's a11y label — iOS exposes only the label (not the visible
 # "Cancel" text), Android matches it via content-desc.
 - tapOn: 'Discard workout'
 - assertVisible: 'Discard workout?'
 - tapOn: 'Discard'
 - assertVisible:
-    id: 'screen-schedule'
+    id: 'screen-home'
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 60000
+- assertNotVisible: 'Resume workout'

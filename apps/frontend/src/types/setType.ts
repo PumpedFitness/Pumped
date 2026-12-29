@@ -1,4 +1,4 @@
-import type { SetFieldDataType, SetFieldUnit } from '@/data/local/enums';
+import type { SetFieldDataType, SetFieldUnit } from '@/types/enums';
 
 export type ProgressionGoal =
   | {

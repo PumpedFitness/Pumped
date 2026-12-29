@@ -5,7 +5,7 @@ import { Card } from '@pumped/ui/clay/Card';
 import { Button } from '@pumped/ui/clay/Button';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { widgetMeta } from '@/lib/widgets/definitions';
-import { widgetRegistry } from '@/components/widgets/registry';
+import { widgetRegistry } from '@/features/dashboard/widgets/registry';
 import { useHomescreenStore } from '@/stores/homescreenStore';
 import { colors } from '@pumped/ui/theme/tokens';
 import type { WidgetType } from '@/types/widget';

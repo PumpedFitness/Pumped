@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { HomeWidgetData } from '@/hooks/useHomeWidgetData';
+import type { HomeWidgetData } from '@/features/dashboard/useHomeWidgetData';
 
 /** Localised "Wednesday · 24 Jul" style date label. */
 export function formatDateLabel(

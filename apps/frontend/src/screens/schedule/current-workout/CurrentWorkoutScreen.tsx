@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppView } from '@/components/layout/AppView';
-import { CurrentWorkout } from './components/CurrentWorkout';
+import { CurrentWorkout } from '@/features/active-workout/CurrentWorkout';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 
 type CurrentWorkoutScreenProps = NativeStackScreenProps<

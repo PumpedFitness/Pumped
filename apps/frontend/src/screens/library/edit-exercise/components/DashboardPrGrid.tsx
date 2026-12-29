@@ -6,7 +6,7 @@ import { colors } from '@pumped/ui/theme/tokens';
 import type {
   ExerciseDerivedPr,
   ExercisePrKind,
-} from '@/hooks/useExerciseAnalytics';
+} from '@/domain/analytics/exerciseAnalytics';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import {
   formatShortDate,

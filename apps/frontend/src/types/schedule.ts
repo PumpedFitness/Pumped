@@ -1,4 +1,4 @@
-import type { ScheduleRecurrenceType } from '@/data/local/enums';
+import type { ScheduleRecurrenceType } from '@/types/enums';
 
 type ScheduleSlot = {
   id: string;

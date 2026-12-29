@@ -3,7 +3,7 @@
 // the same local-midnight day index used everywhere else (see
 // scheduleResolution); nothing here touches UTC clock time.
 
-import type { WorkoutTemplateColor } from '@/data/local/enums';
+import type { WorkoutTemplateColor } from '@/types/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type { Schedule } from '@/types/schedule';
 import type {

@@ -14,11 +14,11 @@ import type {
   SetFieldUnit,
   SetTypeId,
   WorkoutTemplateColor,
-} from '@/data/local/enums';
+} from '@/types/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type { ProgressionGoal, SetTypeFieldConfig } from '@/types/setType';
 import type { HistoricalSetField, SetFieldValue } from '@/types/workout';
-import type { ExercisePrKind } from '@/hooks/useExerciseAnalytics';
+import type { ExercisePrKind } from '@/domain/analytics/exerciseAnalytics';
 
 /** Bump when the payload shape changes incompatibly. */
 const SHARE_FORMAT_VERSION = 1;

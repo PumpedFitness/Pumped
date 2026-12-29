@@ -1,7 +1,7 @@
 import {
   HomeWidgetDataContext,
   useHomeWidgetSnapshot,
-} from '@/hooks/useHomeWidgetData';
+} from '@/features/dashboard/useHomeWidgetData';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
@@ -12,7 +12,7 @@ import { IndexHeader } from '@pumped/ui/clay/IndexHeader';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { TabBarInsetSpacer } from '@/components/layout/TabBarInsetSpacer';
-import { WidgetGrid } from '@/components/widgets/grid/WidgetGrid';
+import { WidgetGrid } from '@/features/dashboard/widgets/grid/WidgetGrid';
 import { useHomescreenStore } from '@/stores/homescreenStore';
 
 import type { RootStackParamList } from '@/navigation/AppNavigator';

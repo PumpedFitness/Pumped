@@ -6,7 +6,7 @@ import { displayWeight } from '@/utils/units';
 import type {
   ExerciseChartMetric,
   ExerciseChartPoint,
-} from '@/hooks/useExerciseAnalytics';
+} from '@/domain/analytics/exerciseAnalytics';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 
 type DashboardVolumeTrendProps = {

@@ -1,7 +1,7 @@
 import type { BodyPartHighlight } from '@/components/body';
 import { MuscleMapThumbnail } from '@/components/body/MuscleMapThumbnail';
 import { Image, View } from 'react-native';
-import type { WorkoutTemplateColor } from '@/data/local/enums';
+import type { WorkoutTemplateColor } from '@/types/enums';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
 import { getWorkoutTemplateColor } from './workoutTemplatePresentation';
 

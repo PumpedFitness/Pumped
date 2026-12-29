@@ -1,4 +1,4 @@
-import type { SetTypeId, WorkoutTemplateColor } from '@/data/local/enums';
+import type { SetTypeId, WorkoutTemplateColor } from '@/types/enums';
 import type { ProgressionGoal } from '@/types/setType';
 import type { SetFieldValue } from '@/types/workout';
 

@@ -7,7 +7,7 @@ import type { MetricKey } from '@/data/local/metrics/metricSamples';
 import {
   METRIC_CATALOG,
   METRIC_KEYS,
-} from '@/components/widgets/metric-tracker/metricCatalog';
+} from '@/features/dashboard/widgets/metric-tracker/metricCatalog';
 
 type MetricPickerSectionProps = {
   value: MetricKey;

@@ -2,157 +2,67 @@
 
 React Native (Expo) fitness tracking app with an offline-first SQLite data layer.
 
-## Getting Started
+## Getting started
+
+Install dependencies and run the app from the repository root.
 
 ```sh
-bun install
-bun run ios      # or: bun run android
+bun run install:all
+bun run frontend:android  # or bun run frontend:ios
 ```
 
-No backend required for development.
+## Where code belongs
 
-## Data Layer
+| Directory under `src/` | Responsibility |
+| --- | --- |
+| `navigation/` | Register routes and assemble the stack and tabs |
+| `screens/` | Compose a route and handle its navigation parameters |
+| `features/` | Own an interactive workflow, including its local UI and hooks |
+| `components/` | Share presentation across features. App-independent primitives live in `packages/ui` |
+| `hooks/` | Subscribe to data and state across features, grouped by domain |
+| `application/` | Coordinate workflows across storage and state without React |
+| `domain/` | Calculate training rules, analytics, progression and schedule results from inputs |
+| `types/` | Share value types, enums and input contracts across layers |
+| `stores/` | Manage live state with Zustand and preferences with MMKV |
+| `data/local/` | Own SQLite, Drizzle schemas, migrations, queries and transactions |
+| `lib/` | Provide health algorithms, device adapters and sharing utilities |
 
-The frontend owns its data layer. All data lives in a local SQLite database managed by
-[Drizzle ORM](https://orm.drizzle.team/).
+Only navigation should import screens from outside the screen tree. Keep shared hooks independent
+of screens and features. Put hooks used by one feature next to that feature. Dependency Cruiser
+checks runtime boundaries in the root `.dependency-cruiser.cjs`.
 
-### Architecture
+## Workout lifecycle
 
-```
-schema/  ->  workoutService  ->  custom hook / screen
-       \->  useRepository(table)  ->  component
-currentWorkoutStore  ->  active workout screen
-```
+1. `hooks/workouts/useWorkoutLauncher.ts` loads a template or starts a private session.
+   `stores/currentWorkoutStore.ts` owns the editable draft.
+2. `features/active-workout/` renders sets and calls store actions. Rules for validation,
+   completion and template synchronization live in `domain/workouts/currentWorkoutModel.ts`.
+3. After migrations, `application/workouts/workoutRecovery.ts` restores the SQLite checkpoint.
+   Rapid field edits share a 200 ms save window. Set completion, pause, discard and leaving the
+   foreground flush changes immediately. A process kill can lose pending field edits.
+4. `application/workouts/finishWorkout.ts` prepares the completed snapshot. The database
+   transaction writes the session and sets, optionally updates the template and clears the checkpoint.
+5. The calendar reads the selected period through `hooks/workouts/useWorkoutHistory.ts`.
+   Earlier sessions count toward personal records. The record index is shared across calendar pages.
+   Exercise analytics reads only the selected exercise through `data/local/workouts/exerciseHistory.ts`.
 
-| Layer           | Location                            | Purpose                                              |
-| --------------- | ----------------------------------- | ---------------------------------------------------- |
-| Schema          | `src/data/local/schema/`            | Table definitions (single source of truth)           |
-| Enums           | `src/data/local/enums.ts`           | Domain enums (types + value arrays)                  |
-| Workout types   | `src/types/workout.ts`              | Nested domain types used outside direct table access |
-| Workout service | `src/data/local/services/`          | Transactional workout reads and writes               |
-| Current workout | `src/stores/currentWorkoutStore.ts` | In-memory active workout state                       |
-| Migrations      | `src/data/local/drizzle/`           | Auto-generated SQL from schema                       |
-| useRepository   | `src/data/local/useRepository.ts`   | Generic typed CRUD hook for any table                |
-| Custom hooks    | `src/hooks/`                        | UI state and refresh behavior                        |
+## Data access
 
-### Workout model
+Use `useRepository(table)` for single-table CRUD. For a multi-table read, add a query to the
+appropriate `data/local/` subdirectory and subscribe with `useTableQuery(tables, query, deps)`.
+List the tables and parameter values the query depends on. Multi-table writes belong in one
+transaction. Call `notifyTableChanged` after the transaction commits for tables with reactive readers.
 
-Templates describe intended work; sessions and performed sets record what actually happened:
-
-```
-WorkoutTemplate
-  -> WorkoutTemplateExercise (ordered by position)
-       -> WorkoutTemplateSet (ordered by position)
-
-WorkoutSession
-  -> PerformedSet (ordered by exercisePosition, then setPosition)
-```
-
-| Model                     | Important fields                                                                          |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| `WorkoutTemplate`         | metadata, optional day/week recurrence, timestamps                                        |
-| `WorkoutTemplateExercise` | `exerciseId`, `position`, optional `goal` and `notes`                                     |
-| `WorkoutTemplateSet`      | `position`, configurable `setType`                                                        |
-| `WorkoutSession`          | optional source `workoutTemplateId`, `name`, `startedAt`, `endedAt`, `notes`              |
-| `PerformedSet`            | session/exercise IDs, positions, `setType`, actual `reps`, `weight`, `rpe`, `performedAt` |
-
-Positions are zero-based everywhere. `position` is used for a single ordered child list; performed sets use
-`exercisePosition` and `setPosition` because they preserve both levels of the completed workout. A template exercise has
-one flexible goal string instead of repeating targets on every set. Performed sets contain only actual performance
-values; timing and rest prescriptions do not belong to the performed-set record.
-
-Template recurrence uses `scheduleType` (`DAYS` or `WEEKS`) and `scheduleInterval`. Weekly schedules additionally store
-selected weekdays in `workout_template_schedule_weekday`. Set types are `WARMUP`, `NORMAL`, `BACKOFF`, `DROP`, or
-`AMRAP`; the performed set stores the type as a snapshot so history remains meaningful if its source template changes.
-
-### Current workout store
-
-```typescript
-import { useCurrentWorkoutStore } from './src/stores/currentWorkoutStore';
-
-const startWorkout = useCurrentWorkoutStore.getState().startWorkout;
-const saveSet = useCurrentWorkoutStore.getState().saveSet;
-const finishWorkout = useCurrentWorkoutStore.getState().finishWorkout;
-
-startWorkout({
-  workoutTemplateId: template.id,
-});
-
-saveSet({
-  exerciseId: benchPressId,
-  exercisePosition: 0,
-  setPosition: 0,
-  setType: 'WARMUP',
-  reps: 10,
-  weight: 20,
-});
-
-const completedSession = finishWorkout();
-```
-
-The active workout and its sets live only in the memory-backed Zustand store. Starting or editing a workout does not
-write to SQLite. `finishWorkout` commits the session and all performed sets in one database transaction and clears the
-store after the write succeeds. `discardWorkout` clears it without writing anything. Because this store is intentionally
-not persisted, an active workout is lost when the app process restarts.
-
-The workout service handles templates and completed workout history. `saveWorkoutTemplate` replaces a template's
-complete ordered exercise/set structure, while `saveCompletedWorkout` is the single persistence path used when the
-current workout finishes. Reads return ordered nested models through `getWorkoutTemplate` and `getWorkoutSession`. The
-local database represents one user, so service methods do not accept a user ID or perform ownership filtering.
-
-### Using a single table in a screen
-
-Use `useRepository` for simple entities that do not require a multi-table transaction.
-
-### Adding a new entity
-
-1. **Define the table** in `src/data/local/schema/`
-2. **Generate the migration**: `bun run db:generate`
-3. **Review the generated SQL**, especially data backfills and table rebuilds
-4. **Use it**: `const repo = useRepository(myNewTable)`
-
-The migration index is regenerated automatically. Put multi-table persistence in a service under
-`src/data/local/services/`; use a custom hook under `src/hooks/` when React state or refresh behavior is needed.
-
-### Adding a new enum
-
-Add the type and values array to `src/data/local/enums.ts`:
-
-```typescript
-export type MyEnum = 'A' | 'B' | 'C';
-export const myEnumValues = ['A', 'B', 'C'] as const;
-```
-
-### Database migrations
-
-Migrations are auto-generated from the Drizzle schema:
-
-```sh
-# After changing files under schema/:
-bun run db:generate
-```
-
-This creates a new `.sql` file and snapshot under `src/data/local/drizzle/`, then regenerates `index.ts`. Migrations run
-automatically on app startup via `initDatabase(userId)`.
-
-### Development sample data
-
-Development builds seed sample workout data after migrations run. The seed is scoped to the active guest or logged-in
-user and is idempotent, so restarting the app does not duplicate rows.
-
-The sample includes:
-
-- Fifteen exercises covering free weights, machines, and bodyweight movements
-- Five workout templates with weekly, interval, and unscheduled examples
-- Active and inactive templates with all supported set styles represented
-- Twenty-four completed workouts spread across roughly three months
-- Progressive loads, RPEs, notes, bodyweight sets, and recent activity for history widgets
-
-The seed lives under `src/data/local/seed/`, is orchestrated by
-`src/data/local/seed.ts`, and only runs when `__DEV__` is true. Sample history
-is refreshed on startup so relative-date charts continue to show recent data.
+Define shared input types in `types/` and table definitions in `data/local/schema/`.
+Register migrations in `data/local/drizzle/meta/_journal.json` and regenerate the migration index
+with `bun apps/frontend/scripts/generate-migrations.ts` from the root. Review generated SQL
+carefully because the checked-in Drizzle snapshots lag behind the journal.
+`initDatabase()` applies pending migrations at startup and seeds the built-in catalog.
+Development builds also load sample data through `data/local/seed.ts`.
 
 ## Scripts
+
+Run these commands from `apps/frontend/`.
 
 | Script                | Description                            |
 | --------------------- | -------------------------------------- |
@@ -167,7 +77,7 @@ is refreshed on startup so relative-date charts continue to show recent data.
 
 ## Tech Stack
 
-- **Framework**: React Native 0.83 + Expo 55
+- **Framework**: React Native 0.85 + Expo 56
 - **Database**: SQLite (expo-sqlite) + Drizzle ORM
 - **State**: Zustand + MMKV
 - **UI**: HeroUI Native + Tailwind (Uniwind)

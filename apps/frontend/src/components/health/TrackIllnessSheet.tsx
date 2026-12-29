@@ -11,7 +11,7 @@ import {
   markAnnotation,
   reshapeAnnotation,
 } from '@/data/local/health/annotationStore';
-import { useAnnotations } from '@/hooks/useAnnotations';
+import { useAnnotations } from '@/hooks/health/useAnnotations';
 import {
   annotationSpan,
   openAnnotation,

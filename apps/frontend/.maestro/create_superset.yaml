@@ -1,18 +1,14 @@
 # Plan a superset: pick two exercises as one group in the picker, then check the
-# editor renders them as a single block with its own rounds and rest.
+# editor renders them as a single block across a save and reload.
 #
-# Uses the seeded catalog (Pull-Up, Dumbbell Curl) rather than creating
+# Uses the seeded catalog (two barbell movements) rather than creating
 # exercises, so the flow stays about grouping. New controls are matched by
 # testID — their labels come from t(), so the auto-testID plugin derives none.
 appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
-# A local dev build cold-loads the JS bundle from Metro after clearState.
-- extendedWaitUntil:
-    visible: 'Skip'
-    timeout: 60000
-- tapOn: 'Skip'
+- runFlow: subflows/skip-onboarding.yaml
 # Dismiss the React Native dev warning banner if present — its transparent
 # parent covers the tab hit area and blocks tab taps.
 - tapOn:
@@ -31,45 +27,52 @@ appId: ${APP_ID}
 - runFlow: subflows/dismiss-keyboard.yaml
 
 # ── Build the superset in the picker ──────────────────
-- tapOn: 'Choose exercises'
-- assertVisible: 'Exercise Library'
+- tapOn: '^Add exercise$'
+- waitForAnimationToEnd
+- assertVisible: '^Exercise library$'
 - tapOn:
     id: 'create_superset'
 - assertVisible: 'Build a superset'
-# The confirm CTA stays disabled until a second exercise is picked.
+- tapOn: 'Search exercises'
+- inputText: 'Barbell B'
+- runFlow: subflows/dismiss-keyboard.yaml
 - tapOn:
-    id: 'exercise-card-Pull-Up'
+    id: 'exercise-card-Barbell Back Squat'
 - assertVisible: '1 exercise in this superset'
 - assertVisible: 'Pick at least two exercises'
 - tapOn:
-    id: 'exercise-card-Dumbbell Curl'
+    id: 'exercise-card-Barbell Bench Press'
 - assertVisible: '2 exercises in this superset'
 - tapOn:
     id: 'add_superset'
-
-# ── The editor shows one superset block ───────────────
 - assertVisible: '2 exercises'
-- assertVisible:
-    id: 'ungroup_superset'
-# Both members are levelled to the same number of rounds.
-- assertVisible: '3 rounds'
-- assertVisible: 'Rest after each round'
-- tapOn:
-    id: 'superset_rounds_up'
-- assertVisible: '4 rounds'
-
-# ── It survives a save/reopen round trip ──────────────
-- tapOn: 'Save'
-- assertVisible: 'Maestro Superset'
-- tapOn: 'Maestro Superset'
-- waitForAnimationToEnd
-- assertVisible:
-    id: 'ungroup_superset'
-- assertVisible: '4 rounds'
-
+- scrollUntilVisible:
+    element:
+      text: '^Add set$'
+    direction: DOWN
+- tapOn: '^Add set$'
+- scrollUntilVisible:
+    element:
+      id: 'ungroup_superset'
+    direction: DOWN
+- tapOn: '^Save$'
+- tapOn: 'Search library'
+- inputText: 'Maestro Superset'
+- runFlow: subflows/dismiss-keyboard.yaml
+- tapOn: 'Edit Maestro Superset'
+- assertVisible: '2 exercises'
+- scrollUntilVisible:
+    element:
+      id: 'ungroup_superset'
+    direction: DOWN
 # ── Ungrouping puts the exercises back on their own ───
+- assertVisible: '.*4 sets.*'
 - tapOn:
     id: 'ungroup_superset'
 - assertNotVisible:
     id: 'ungroup_superset'
+- scrollUntilVisible:
+    element:
+      text: '2 exercises'
+    direction: UP
 - assertVisible: '2 exercises'

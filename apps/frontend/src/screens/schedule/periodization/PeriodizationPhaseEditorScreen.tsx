@@ -6,7 +6,7 @@ import { Button, Input } from 'heroui-native';
 import { AppView } from '@/components/layout/AppView';
 import { ModalHeader } from '@/components/layout/ModalHeader';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
-import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
+import { useWorkoutTemplates } from '@/hooks/workouts/useWorkoutTemplates';
 import { OptionSelectorSheet } from '@pumped/ui/forms/OptionSelectorSheet';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';

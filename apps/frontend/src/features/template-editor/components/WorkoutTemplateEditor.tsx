@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'heroui-native';
 import { ScrollViewContainer } from 'react-native-reorderable-list';
-import type { SaveWorkoutTemplateInput } from '@/data/local/workouts/templates';
+import type { SaveWorkoutTemplateInput } from '@/types/workoutTemplateInput';
 import type { ExerciseOption } from '@/types/exercise';
 import type { WorkoutTemplate } from '@/types/workout';
 import { AppView } from '@/components/layout/AppView';

@@ -2,7 +2,7 @@
 // locally — an existing row or one to create — and rewrites field references.
 // Pure, like the planner in `sharePlan.ts` that builds on it.
 
-import type { SetFieldDataType, SetFieldUnit } from '@/data/local/enums';
+import type { SetFieldDataType, SetFieldUnit } from '@/types/enums';
 import type {
   SharedExercise,
   SharedSetType,

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';
 import { Button } from '@pumped/ui/clay/Button';
 import { colors } from '@pumped/ui/theme/tokens';
-import { useHealthConnection } from '@/hooks/useHealthConnection';
+import { useHealthConnection } from '@/hooks/health/useHealthConnection';
 
 type BenefitRowProps = {
   icon: IconName;

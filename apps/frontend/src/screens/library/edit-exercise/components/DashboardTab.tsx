@@ -1,5 +1,5 @@
 import { ScrollView } from 'react-native';
-import type { ExerciseAnalytics } from '@/hooks/useExerciseAnalytics';
+import type { ExerciseAnalytics } from '@/domain/analytics/exerciseAnalytics';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import { DashboardStatHero } from './DashboardStatHero';
 import { DashboardVolumeTrend } from './DashboardVolumeTrend';

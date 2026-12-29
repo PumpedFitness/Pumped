@@ -13,7 +13,7 @@ import {
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { SetSheetHost } from '@/components/exercise/set-table';
-import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
+import { useSetTypeLibrary } from '@/hooks/sets/useSetTypeLibrary';
 import { useTemplateEditor } from '@/features/template-editor/templateEditorContext';
 import type { EditorBlock } from '@/features/template-editor/useEditorExercises';
 import { ExerciseEditorCard } from '@/features/template-editor/components/ExerciseEditorCard';

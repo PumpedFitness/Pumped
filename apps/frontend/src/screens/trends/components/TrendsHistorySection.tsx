@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import { WorkoutHistoryList } from '@/features/workout-history/WorkoutHistoryList';
 
 type TrendsHistorySectionProps = {

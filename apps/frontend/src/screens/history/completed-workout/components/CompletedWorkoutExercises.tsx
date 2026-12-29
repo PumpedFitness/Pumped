@@ -5,7 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import type { ExerciseOption } from '@/types/exercise';
 import type { PerformedSet } from '@/types/workout';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import type { SetTypeOption } from '@/components/exercise/set-table';
 import type { SetTypeWithFields } from '@/types/setType';
 import { SessionExerciseSummary } from '@/components/exercise/SessionExerciseSummary';

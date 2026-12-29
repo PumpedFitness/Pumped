@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatExerciseSetSummary } from '@/components/exercise/set-table';
-import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
+import { useSetTypes } from '@/hooks/sets/useSetTypes';
 import {
   useWorkoutExerciseTypes,
   type WorkoutExerciseTypeItem,
-} from '@/hooks/useWorkoutExerciseTypes';
-import type { WorkoutTemplateColor } from '@/data/local/enums';
+} from '@/hooks/workouts/useWorkoutExerciseTypes';
+import type { WorkoutTemplateColor } from '@/types/enums';
 import type { WorkoutTemplateSuperset } from '@/types/workout';
 import {
   groupIntoBlocks,
@@ -44,7 +44,7 @@ export function useEditorExercises(
   exerciseOptions: ExerciseOption[],
 ): { exercises: EditorExercise[]; blocks: EditorBlock[] } {
   const { t } = useTranslation();
-  const { options: setTypeOptions } = useSetTypeLibrary();
+  const { options: setTypeOptions } = useSetTypes();
   const exerciseTypes = useWorkoutExerciseTypes();
 
   const optionsById = useMemo(

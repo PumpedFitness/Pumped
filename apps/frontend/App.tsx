@@ -9,12 +9,12 @@ import {
   SafeAreaProvider,
   initialWindowMetrics,
 } from 'react-native-safe-area-context';
-import { Alert, StatusBar, Text, View } from 'react-native';
+import { Alert, AppState, StatusBar, Text, View } from 'react-native';
 import { Uniwind } from 'uniwind';
 import { AppNavigator } from '@/navigation/AppNavigator';
 import { LaunchScreen } from '@/components/brand/LaunchScreen';
 import { UndoToastProvider } from '@/components/feedback/UndoToast';
-import { connectWorkoutRecovery } from '@/hooks/workoutRecovery';
+import { connectWorkoutRecovery } from '@/application/workouts/workoutRecovery';
 import { initDatabase } from '@/data/local/database';
 import { validateHealthSources } from '@/data/local/health/source';
 import { useAuthStore } from '@/stores/authStore';
@@ -56,13 +56,20 @@ export default function App() {
           // Consent als Netzwerkfehler auftauchen zu lassen.
           if (cancelled) return;
           validateHealthSources();
-          disconnect = connectWorkoutRecovery(problem =>
+          const recovery = connectWorkoutRecovery(problem =>
             Alert.alert(
               problem === 'read'
                 ? i18n.t('common.draftReadError')
                 : i18n.t('common.draftWriteError'),
             ),
           );
+          const subscription = AppState.addEventListener('change', state => {
+            if (state !== 'active') recovery.flush();
+          });
+          disconnect = () => {
+            subscription.remove();
+            recovery.disconnect();
+          };
           setDbReady(true);
         })
         .catch(error => {

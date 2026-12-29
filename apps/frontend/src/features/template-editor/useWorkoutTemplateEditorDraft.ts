@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { randomUUID } from 'expo-crypto';
-import type { SetTypeId } from '@/data/local/enums';
+import type { SetTypeId } from '@/types/enums';
 import type { workoutTemplates } from '@/data/local/schema/workoutTemplate';
 import type {
   SaveWorkoutTemplateInput,
   WorkoutTemplateExerciseInput,
-} from '@/data/local/workouts/templates';
+} from '@/types/workoutTemplateInput';
 import type { EditableExercise, EditableExerciseSet } from '@/types/exercise';
 import type { WorkoutTemplate, WorkoutTemplateSuperset } from '@/types/workout';
 import {

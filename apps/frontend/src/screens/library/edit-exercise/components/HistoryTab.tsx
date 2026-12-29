@@ -3,9 +3,9 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { SessionExerciseSummary } from '@/components/exercise/SessionExerciseSummary';
-import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
+import { useSetTypes } from '@/hooks/sets/useSetTypes';
 import { colors } from '@pumped/ui/theme/tokens';
-import type { ExerciseHistoryEntry } from '@/hooks/useExerciseAnalytics';
+import type { ExerciseHistoryEntry } from '@/domain/analytics/exerciseAnalytics';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import { formatFullDate } from './exerciseFormat';
 
@@ -18,7 +18,7 @@ type HistoryTabProps = {
   onOpenWorkout: (workoutId: string) => void;
 };
 
-type SetLibrary = ReturnType<typeof useSetTypeLibrary>;
+type SetLibrary = ReturnType<typeof useSetTypes>;
 
 type HistoryCardProps = {
   index: number;
@@ -143,7 +143,7 @@ export function HistoryTab({
   onOpenWorkout,
 }: HistoryTabProps) {
   const { t } = useTranslation();
-  const { options: setTypeOptions, byId: setTypesById } = useSetTypeLibrary();
+  const { options: setTypeOptions, byId: setTypesById } = useSetTypes();
   const [page, setPage] = useState(0);
   const [expandedWorkoutIds, setExpandedWorkoutIds] = useState<Set<string>>(
     () => new Set(),

@@ -14,21 +14,21 @@ import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import { AppView } from '@/components/layout/AppView';
 import { ModalHeader } from '@/components/layout/ModalHeader';
-import { GAP } from '@/components/widgets/grid/gridConstants';
+import { GAP } from '@/features/dashboard/widgets/grid/gridConstants';
 import { widgetMeta } from '@/lib/widgets/definitions';
-import { MetricTrackerCard } from '@/components/widgets/metric-tracker/MetricTrackerCard';
-import { METRIC_CATALOG } from '@/components/widgets/metric-tracker/metricCatalog';
+import { MetricTrackerCard } from '@/features/dashboard/widgets/metric-tracker/MetricTrackerCard';
+import { METRIC_CATALOG } from '@/features/dashboard/widgets/metric-tracker/metricCatalog';
 import {
   DEFAULT_RANGE_BUCKET,
   RANGE_BUCKETS,
-} from '@/components/widgets/metric-tracker/metricSeries';
+} from '@/features/dashboard/widgets/metric-tracker/metricSeries';
 import {
   METRIC_CHARTS,
   METRIC_RANGES,
   parseMetricTrackerConfig,
   type MetricTrackerConfig,
-} from '@/components/widgets/metric-tracker/metricTrackerConfig';
-import { useExerciseOptions } from '@/hooks/useExerciseOptions';
+} from '@/features/dashboard/widgets/metric-tracker/metricTrackerConfig';
+import { useExerciseOptions } from '@/hooks/exercises/useExerciseOptions';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { useHomescreenStore } from '@/stores/homescreenStore';
 import { ConfigSegment } from './components/ConfigSegment';

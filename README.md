@@ -20,9 +20,12 @@ An offline-first fitness tracking app built with React Native and Expo.
 apps/
 ├── frontend/          # React Native app (iOS + Android) — the product
 │   └── src/
+│       ├── application/   # Workout completion and draft recovery
+│       ├── domain/        # Training rules, analytics and schedule calculations
+│       ├── features/      # Active workout, dashboard, template editor and history
 │       ├── components/    # Reusable app components
 │       ├── data/local/    # SQLite schema, migrations, data layer
-│       ├── hooks/         # Domain hooks
+│       ├── hooks/         # Shared React subscriptions grouped by domain
 │       ├── i18n/          # i18next setup + resources (en, de)
 │       ├── navigation/    # Stack + tab navigators
 │       ├── screens/       # Feature-grouped screens

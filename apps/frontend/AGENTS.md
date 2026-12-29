@@ -17,7 +17,9 @@
 **SQLite owns training data.** MMKV stores device preferences, local identity,
 home layout and overlay settings. Keep transient UI state in React. Zustand
 owns the live workout. After migrations, `connectWorkoutRecovery` restores its
-versioned checkpoint, supplies rest defaults and checkpoints each draft change.
+versioned checkpoint, supplies rest defaults and checkpoints draft edits in 200 ms windows. Starting,
+pausing, resuming, completing sets, structural changes, discard and leaving the
+foreground flush pending changes immediately.
 Finish through `finishWorkout` so session, optional template update and draft
 removal commit together. The checkpoint table has no reactive readers.
 
@@ -27,11 +29,10 @@ removal commit together. The checkpoint table has no reactive readers.
   `no-restricted-imports` rule blocks it. All reads/writes go through:
   - **`useRepository(table)`** — generic CRUD hook for any Drizzle table.
     No per-entity repository files.
-  - **Domain hooks** in `src/hooks/` (`useUserProfile`, `useWorkoutTemplates`,
-    `useWorkoutHistory`, `useWorkoutSession`, `useCurrentWorkout`,
-    `useExerciseOptions`) — wrap the data layer with domain logic.
+  - **Shared hooks** in `src/hooks/<domain>/` subscribe to the relevant tables
+    and call domain functions. Feature-only hooks live with their feature.
   - **Data-core functions** in `src/data/local/workouts/` (template/session
-    hydration + transactional saves) — plain functions, only called from hooks.
+    hydration + transactional saves) serve hooks and application operations.
 
 ### Reactivity (tableVersions)
 
@@ -68,12 +69,12 @@ src/
 ├── screens/
 │   ├── library/ schedule/ history/ tracking/ trends/
 │   └── health/ home/ onboarding/ settings/ share/
-├── features/              # shared workflows (template-editor, workout-history)
-├── domain/                # pure rules for sets, schedules, progression and workouts
+├── features/              # active-workout, dashboard, template-editor, workout-history
+├── application/workouts/  # completion and recovery workflows
+├── domain/                # analytics, sets, schedules, progression and workouts
 ├── components/            # SHARED app components only (used by 2+ screens)
 │   ├── exercise/          # exercise UI shared across screens
 │   ├── layout/            # AppShell, AppView, ModalHeader, ScreenHeader
-│   ├── widgets/           # home-screen widget module (registry pattern)
 │   ├── workout/           # current-workout overlay, template presentation
 │   └── body/ brand/ feedback/ tour/
 │   # design-system primitives (clay/, forms/, icons/ClayIcon, uniwind wrappers)
@@ -88,12 +89,17 @@ src/
 ```
 
 Shared modules must not import screens. Move reusable calculations to
-`domain/`, multi-screen workflows to `features/`, and subscriptions or
-application operations to `hooks/`. Keep data access out of stores and domain
+`domain/`, multi-screen workflows to `features/`, and shared React subscriptions to
+`hooks/`. Put multi-step operations that coordinate stores and persistence in
+`application/`. Keep data access out of stores and domain
 rules. Use `WORKOUT_TEMPLATE_TABLES` for hydrated template dependencies. Prefer
 date- or exercise-scoped reads for schedules and progression. Run
 `bun apps/frontend/scripts/check-workout-storage.ts` from the root to test
-migrations, recovery and rollback with an isolated SQLite database.
+migrations, recovery, rollback and query counts with an isolated SQLite database.
+Append `--benchmark` to measure template, history, calendar page and progression
+reads at 1,000 and 10,000 synthetic sessions. These are Bun timings, not device
+render times. Use a disposable device for the Maestro suite because some flows
+clear app data.
 
 **Co-location rule:** a component used by exactly one screen lives in that
 screen's `components/` subfolder (a screen-local hook sits next to the screen

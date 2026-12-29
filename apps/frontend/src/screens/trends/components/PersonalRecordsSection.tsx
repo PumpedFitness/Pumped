@@ -7,7 +7,7 @@ import type { WeightUnit } from '@/data/local/schema/userProfile';
 import type {
   ExerciseDerivedPr,
   ExercisePrKind,
-} from '@/hooks/useExerciseAnalytics';
+} from '@/domain/analytics/exerciseAnalytics';
 import { displayWeight } from '@/utils/units';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ShareIconButton } from '@/components/share/ShareIconButton';

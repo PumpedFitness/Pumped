@@ -2,7 +2,7 @@ import type {
   SetFieldUnit,
   SetTypeId,
   WorkoutTemplateColor,
-} from '@/data/local/enums';
+} from '@/types/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type { ProgressionGoal } from '@/types/setType';
 

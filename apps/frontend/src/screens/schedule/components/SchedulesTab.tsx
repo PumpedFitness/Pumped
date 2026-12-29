@@ -5,7 +5,7 @@ import {
   SearchableLibrary,
   type SearchGroupProps,
 } from '@/components/layout/SearchableLibrary';
-import { useSchedules } from '@/hooks/useSchedules';
+import { useSchedules } from '@/hooks/schedules/useSchedules';
 import { formatScheduleSummary } from '@/components/workout/schedulePresentation';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import type { Schedule } from '@/types/schedule';

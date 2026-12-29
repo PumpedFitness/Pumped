@@ -1,18 +1,18 @@
 // Workout template reads/writes. Plain functions over the local database —
-// always consumed through domain hooks (useWorkoutTemplates, useCurrentWorkout).
+// Used by shared hooks and application operations.
 // Writes notify table subscribers so every mounted reader re-renders.
 
 import { randomUUID } from 'expo-crypto';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
 import { i18n } from '@/i18n';
-import type { SetTypeId, WorkoutTemplateColor } from '@/data/local/enums';
-import type { IconName } from '@pumped/ui/icons/ClayIcon';
-import type { ProgressionGoal } from '@/types/setType';
 import type {
-  SetFieldValue,
+  WorkoutTemplateSetInput,
+  WorkoutTemplateExerciseInput,
+  SaveWorkoutTemplateInput,
+} from '@/types/workoutTemplateInput';
+import type {
   WorkoutTemplate,
   WorkoutTemplateExercise,
-  WorkoutTemplateSet,
   WorkoutTemplateSuperset,
 } from '@/types/workout';
 import { db } from '@/data/local/database';
@@ -26,38 +26,6 @@ import {
   workoutTemplates,
 } from '@/data/local/schema';
 import { LOCAL_USER_ID, requireText } from './validation';
-
-type WorkoutTemplateSetInput = {
-  setType: SetTypeId;
-  restSeconds?: number | null;
-  progressionGoal?: ProgressionGoal | null;
-  fieldValues?: SetFieldValue[];
-};
-
-export type WorkoutTemplateExerciseInput = {
-  exerciseId: string;
-  typeId?: string | null;
-  color?: WorkoutTemplateColor | null;
-  /** Client-side key matching a `supersets` entry, not a row id — the save
-   *  re-mints row ids, so membership is resolved through that key. */
-  supersetId?: string | null;
-  goal?: string | null;
-  notes?: string | null;
-  sets: WorkoutTemplateSetInput[];
-};
-
-type WorkoutTemplateSupersetInput = WorkoutTemplateSuperset;
-
-export type SaveWorkoutTemplateInput = {
-  id?: string;
-  name: string;
-  description?: string | null;
-  color?: WorkoutTemplateColor;
-  icon?: IconName | null;
-  picture?: string | null;
-  exercises: WorkoutTemplateExerciseInput[];
-  supersets?: WorkoutTemplateSupersetInput[];
-};
 
 function validateTemplateSet(
   set: WorkoutTemplateSetInput,
@@ -102,78 +70,71 @@ export function assertTemplateExists(templateId: string): void {
   }
 }
 
-export function getWorkoutTemplate(templateId: string): WorkoutTemplate | null {
-  const template = db
+function hydrateTemplates(id?: string): WorkoutTemplate[] {
+  const templates = db
     .select()
     .from(workoutTemplates)
-    .where(eq(workoutTemplates.id, templateId))
-    .get();
-
-  if (!template) {
-    return null;
-  }
-
-  const supersets: WorkoutTemplateSuperset[] = db
-    .select({
-      id: workoutTemplateSupersets.id,
-      restSeconds: workoutTemplateSupersets.restSeconds,
-      transitionRestSeconds: workoutTemplateSupersets.transitionRestSeconds,
-    })
-    .from(workoutTemplateSupersets)
-    .where(eq(workoutTemplateSupersets.workoutTemplateId, template.id))
+    .where(id === undefined ? undefined : eq(workoutTemplates.id, id))
+    .orderBy(asc(workoutTemplates.name))
     .all();
-
-  const exerciseRows = db
+  if (!templates.length) return [];
+  const groups = db
+    .select()
+    .from(workoutTemplateSupersets)
+    .where(
+      id === undefined
+        ? undefined
+        : eq(workoutTemplateSupersets.workoutTemplateId, id),
+    )
+    .all();
+  const exercises = db
     .select()
     .from(workoutTemplateExercises)
-    .where(eq(workoutTemplateExercises.workoutTemplateId, template.id))
+    .where(
+      id === undefined
+        ? undefined
+        : eq(workoutTemplateExercises.workoutTemplateId, id),
+    )
     .orderBy(asc(workoutTemplateExercises.position))
     .all();
+  const sets = db
+    .select()
+    .from(workoutTemplateSets)
+    .where(
+      id === undefined
+        ? undefined
+        : inArray(
+            workoutTemplateSets.workoutTemplateExerciseId,
+            db
+              .select({ id: workoutTemplateExercises.id })
+              .from(workoutTemplateExercises)
+              .where(eq(workoutTemplateExercises.workoutTemplateId, id)),
+          ),
+    )
+    .orderBy(asc(workoutTemplateSets.position))
+    .all();
+  const byTemplate = new Map<string, WorkoutTemplate>();
+  const byExercise = new Map<string, WorkoutTemplateExercise>();
+  for (const template of templates)
+    byTemplate.set(template.id, { ...template, supersets: [], exercises: [] });
+  for (const { workoutTemplateId, ...group } of groups)
+    byTemplate.get(workoutTemplateId)?.supersets.push(group);
+  for (const { workoutTemplateId, ...row } of exercises) {
+    const exercise = { ...row, sets: [] };
+    byExercise.set(row.id, exercise);
+    byTemplate.get(workoutTemplateId)?.exercises.push(exercise);
+  }
+  for (const { workoutTemplateExerciseId, ...set } of sets)
+    byExercise.get(workoutTemplateExerciseId)?.sets.push(set);
+  return [...byTemplate.values()];
+}
 
-  const exercises: WorkoutTemplateExercise[] = exerciseRows.map(exercise => {
-    const sets: WorkoutTemplateSet[] = db
-      .select()
-      .from(workoutTemplateSets)
-      .where(eq(workoutTemplateSets.workoutTemplateExerciseId, exercise.id))
-      .orderBy(asc(workoutTemplateSets.position))
-      .all();
-
-    return {
-      id: exercise.id,
-      exerciseId: exercise.exerciseId,
-      position: exercise.position,
-      typeId: exercise.typeId,
-      color: exercise.color,
-      supersetId: exercise.supersetId,
-      goal: exercise.goal,
-      notes: exercise.notes,
-      sets,
-    };
-  });
-
-  return {
-    id: template.id,
-    userId: template.userId,
-    name: template.name,
-    description: template.description,
-    color: template.color,
-    icon: template.icon,
-    picture: template.picture,
-    exercises,
-    supersets,
-    createdAt: template.createdAt,
-    updatedAt: template.updatedAt,
-  };
+export function getWorkoutTemplate(templateId: string): WorkoutTemplate | null {
+  return hydrateTemplates(templateId)[0] ?? null;
 }
 
 export function listWorkoutTemplates(): WorkoutTemplate[] {
-  return db
-    .select({ id: workoutTemplates.id })
-    .from(workoutTemplates)
-    .orderBy(asc(workoutTemplates.name))
-    .all()
-    .map(row => getWorkoutTemplate(row.id))
-    .filter((template): template is WorkoutTemplate => template !== null);
+  return hydrateTemplates();
 }
 
 export type TemplateTx = Parameters<
@@ -229,7 +190,7 @@ function upsertTemplateRow(
 function replaceTemplateSupersets(
   tx: TemplateTx,
   templateId: string,
-  supersets: WorkoutTemplateSupersetInput[],
+  supersets: WorkoutTemplateSuperset[],
 ): Map<string, string> {
   tx.delete(workoutTemplateSupersets)
     .where(eq(workoutTemplateSupersets.workoutTemplateId, templateId))
@@ -255,7 +216,7 @@ function replaceTemplateChildren(
   tx: TemplateTx,
   templateId: string,
   exercises: WorkoutTemplateExerciseInput[],
-  supersets: WorkoutTemplateSupersetInput[],
+  supersets: WorkoutTemplateSuperset[],
 ): void {
   tx.delete(workoutTemplateExercises)
     .where(eq(workoutTemplateExercises.workoutTemplateId, templateId))

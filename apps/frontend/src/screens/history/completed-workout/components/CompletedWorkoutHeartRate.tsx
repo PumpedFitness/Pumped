@@ -1,8 +1,8 @@
 import { ActivityIndicator, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@pumped/ui/theme/tokens';
-import { useWorkoutHeartRate } from '@/hooks/useWorkoutHeartRate';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import { useWorkoutHeartRate } from '@/hooks/health/useWorkoutHeartRate';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import type { ExerciseOption } from '@/types/exercise';
 import type { ExerciseHeartRate } from '@/lib/health/algorithms/workoutHeartRate';
 import { groupCompletedExercises } from './completedWorkoutModel';

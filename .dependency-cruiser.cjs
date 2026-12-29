@@ -5,16 +5,28 @@ const source = app + 'src/';
 module.exports = {
   forbidden: [
     {
+      name: 'shared-hooks-do-not-import-views',
+      severity: 'error',
+      from: { path: source + 'hooks/' },
+      to: { path: source + '(features|components|navigation)/' },
+    },
+    {
+      name: 'application-operations-do-not-import-views',
+      severity: 'error',
+      from: { path: source + 'application/' },
+      to: { path: source + '(hooks|components|features|navigation)/' },
+    },
+    {
       name: 'shared-code-cannot-import-screens',
       severity: 'error',
-      from: { path: source + '(hooks|components|features|utils|domain)/', pathNot: tests },
+      from: { path: source + '(hooks|components|features|utils|domain|application|types|i18n)/' },
       to: { path: source + 'screens/' },
     },
     {
       name: 'domain-has-no-runtime-infrastructure',
       severity: 'error',
       from: { path: source + 'domain/', pathNot: tests },
-      to: { path: source + '(components|features|hooks|navigation|stores|data)/|^packages/ui/|(^|/)node_modules/(react|react-native|zustand|expo-sqlite|drizzle-orm)/' },
+      to: { path: source + '(components|features|hooks|navigation|stores|data|application)/|^packages/ui/|(^|/)node_modules/(react|react-native|zustand|expo-sqlite|drizzle-orm)/' },
     },
     {
       name: 'stores-cannot-query-local-data',
@@ -37,7 +49,7 @@ module.exports = {
     {
       name: 'no-screens-in-data-or-state',
       severity: 'error',
-      from: { path: source + '(data|stores|lib)/', pathNot: tests },
+      from: { path: source + '(data|stores|lib)/' },
       to: { path: source + 'screens/' },
     },
     {

@@ -6,7 +6,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SearchInput } from '@pumped/ui/forms/SearchInput';
 import { AppView } from '@/components/layout/AppView';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
+import { useWorkoutHistory } from '@/hooks/workouts/useWorkoutHistory';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { WorkoutHistoryList } from '@/features/workout-history/WorkoutHistoryList';
 

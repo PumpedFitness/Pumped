@@ -3,7 +3,7 @@ import { useAppSettingsStore } from '@/stores/appSettingsStore';
 import { formatVolume } from '@/components/exercise/exerciseStats';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { WorkoutMuscleAvatar } from '@/components/workout/WorkoutMuscleAvatar';

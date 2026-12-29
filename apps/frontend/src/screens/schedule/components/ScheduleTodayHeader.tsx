@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'heroui-native';
-import type { TodayWorkout } from '@/hooks/useTodayWorkout';
+import type { TodayWorkout } from '@/domain/schedules/todayWorkout';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 

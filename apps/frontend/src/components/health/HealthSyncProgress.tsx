@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useHealthSync } from '@/hooks/useHealthConnection';
+import { useHealthSync } from '@/stores/healthSyncStore';
 import { MetricId } from '@/lib/health/ids';
 
 const labels = {

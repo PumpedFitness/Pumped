@@ -1,8 +1,5 @@
 import { useCurrentWorkoutStore } from '../currentWorkoutStore';
-import {
-  workoutDrop,
-  ROW_HEIGHT,
-} from '@/screens/schedule/current-workout/components/workoutDrop';
+import { workoutDrop, ROW_HEIGHT } from '@/features/active-workout/workoutDrop';
 
 jest.mock('expo-crypto', () => {
   let id = 0;

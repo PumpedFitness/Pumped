@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
-import type { ExercisePrKind } from '@/hooks/useExerciseAnalytics';
+import type { ExercisePrKind } from '@/domain/analytics/exerciseAnalytics';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import type { SharedAchievement } from '@/lib/share/shareTypes';
 import { displayWeight } from '@/utils/units';

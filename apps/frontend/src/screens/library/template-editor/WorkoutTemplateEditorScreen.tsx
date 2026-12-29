@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button } from 'heroui-native';
 import { AppView } from '@/components/layout/AppView';
 import { WorkoutTemplateEditor } from '@/features/template-editor/components/WorkoutTemplateEditor';
-import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
+import { useWorkoutTemplates } from '@/hooks/workouts/useWorkoutTemplates';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 
 type WorkoutTemplateEditorScreenProps = NativeStackScreenProps<

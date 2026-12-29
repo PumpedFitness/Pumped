@@ -78,3 +78,9 @@ export function resolveSetWeightReps(
   const fields = getSetTypeFieldDefs(set.setType);
   return weightAndReps(fields, set.fieldValues);
 }
+
+// Volume = weight × reps, resolved generically from the set type's fields.
+export function performedSetVolume(set: PerformedSet): number {
+  const { weight, reps } = resolveSetWeightReps(set);
+  return (weight ?? 0) * reps;
+}

@@ -13,7 +13,10 @@ import { AppShell } from '@/components/layout/AppShell';
 import { TabBarInsetSpacer } from '@/components/layout/TabBarInsetSpacer';
 import { SearchInput } from '@pumped/ui/forms/SearchInput';
 import { WorkoutHistoryList } from '@/features/workout-history/WorkoutHistoryList';
-import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
+import {
+  useHistorySummary,
+  useWorkoutHistory,
+} from '@/hooks/workouts/useWorkoutHistory';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 
 export function HistoryScreen() {
@@ -21,27 +24,23 @@ export function HistoryScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  const { workouts, deleteWorkout } = useWorkoutHistory();
+  const { total, earliest: oldest } = useHistorySummary();
   const [period, setPeriod] = useState<HistoryPeriod>(() => ({
     anchor: new Date(),
     months: 1,
   }));
-  const inPeriod = useMemo(() => {
-    const { start, end } = periodBounds(period);
-    return workouts.filter(
-      w => w.startedAt >= start.getTime() && w.startedAt < end.getTime(),
-    );
-  }, [period, workouts]);
-  const earliest = useMemo(() => {
-    const oldest = workouts[workouts.length - 1];
-    return oldest === undefined
+  const { start, end } = periodBounds(period);
+  const { workouts: inPeriod, deleteWorkout } = useWorkoutHistory({
+    from: start.getTime(),
+    until: end.getTime(),
+  });
+  const earliest =
+    oldest === null
       ? ''
-      : new Date(oldest.startedAt).toLocaleDateString(i18n.language, {
+      : new Date(oldest).toLocaleDateString(i18n.language, {
           month: 'long',
           year: 'numeric',
         });
-  }, [i18n.language, workouts]);
-
   const filteredWorkouts = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     const visible = period.day
@@ -79,10 +78,10 @@ export function HistoryScreen() {
         <IndexHeader
           title={t('history.title')}
           subtitle={
-            workouts.length === 0
+            total === 0
               ? t('history.headerEmpty')
               : t('history.headerState', {
-                  count: workouts.length,
+                  count: total,
                   since: earliest,
                 })
           }
@@ -115,7 +114,7 @@ export function HistoryScreen() {
 
         <WorkoutHistoryList
           deletable
-          hasPeriodFilter={workouts.length > 0}
+          hasPeriodFilter={total > 0}
           workouts={filteredWorkouts}
           hasSearchQuery={searchQuery.trim().length > 0}
           onWorkoutPress={workoutId =>

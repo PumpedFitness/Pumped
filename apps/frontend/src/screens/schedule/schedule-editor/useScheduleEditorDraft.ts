@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScheduleRecurrenceType } from '@/data/local/enums';
+import type { ScheduleRecurrenceType } from '@/types/enums';
 import type { Schedule, SaveScheduleInput } from '@/types/schedule';
 
 type ScheduleEditorDraft = {

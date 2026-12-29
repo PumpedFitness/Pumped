@@ -13,7 +13,7 @@ import {
 import { UsageBadge } from '@/components/feedback/UsageBadge';
 import { confirmUsageDelete } from '@/components/feedback/confirmUsageDelete';
 import type { UsageInfo } from '@/data/local/usageModel';
-import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
+import { useSetTypeLibrary } from '@/hooks/sets/useSetTypeLibrary';
 import { useUsage } from '@/hooks/useUsage';
 import type { SetTypeWithFields } from '@/types/setType';
 import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';

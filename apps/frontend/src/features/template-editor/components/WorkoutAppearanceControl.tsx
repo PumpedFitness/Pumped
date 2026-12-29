@@ -6,7 +6,7 @@ import {
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
-import type { WorkoutTemplateColor } from '@/data/local/enums';
+import type { WorkoutTemplateColor } from '@/types/enums';
 import { getWorkoutTemplateColor } from '@/components/workout/workoutTemplatePresentation';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon, type IconName } from '@pumped/ui/icons/ClayIcon';

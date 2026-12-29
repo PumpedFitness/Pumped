@@ -1,7 +1,7 @@
 import {
   HomeWidgetDataContext,
   useHomeWidgetSnapshot,
-} from '@/hooks/useHomeWidgetData';
+} from '@/features/dashboard/useHomeWidgetData';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';

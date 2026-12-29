@@ -58,7 +58,6 @@ function inspect(file: string, text: string) {
   const feature = file.match(/\/screens\/([^/]+)\//)?.[1];
   function visit(node: ts.Node) {
     if (
-      feature &&
       ts.isStringLiteralLike(node) &&
       (ts.isImportDeclaration(node.parent) ||
         ts.isExportDeclaration(node.parent) ||
@@ -73,7 +72,21 @@ function inspect(file: string, text: string) {
       const other = target.match(
         /^apps\/frontend\/src\/screens\/([^/]+)\//,
       )?.[1];
-      if (other && feature !== other)
+      if (
+        file.startsWith(root + '/domain/') &&
+        target.startsWith(root + '/') &&
+        /^(data|stores|application|hooks|features|navigation|components|screens)\//.test(
+          target.slice(root.length + 1),
+        )
+      ) {
+        report(node, 'Domain import from infrastructure or UI: ' + target);
+      }
+      if (
+        other &&
+        file.startsWith(root + '/') &&
+        !file.startsWith(root + '/navigation/') &&
+        feature !== other
+      )
         report(node, 'Cross-feature import: ' + target);
     }
     if (ts.isJsxText(node)) checkCopy(node);

@@ -5,7 +5,7 @@ import { SwipeToDelete } from '@pumped/ui/clay/SwipeToDelete';
 import { ExerciseBand } from '@/components/exercise/ExerciseBand';
 import { colors } from '@pumped/ui/theme/tokens';
 import { TemplateSetTable } from '@/components/exercise/set-table';
-import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
+import { useSetTypeLibrary } from '@/hooks/sets/useSetTypeLibrary';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useTemplateEditor } from '@/features/template-editor/templateEditorContext';
 import type { EditorExercise } from '@/features/template-editor/useEditorExercises';

@@ -6,7 +6,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SegmentedControl } from '@pumped/ui';
 import { AppView } from '@/components/layout/AppView';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
+import { useWorkoutHistory } from '@/hooks/workouts/useWorkoutHistory';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { TrendsHeader } from './components/TrendsHeader';
 import { TrendsMetricSummary } from './components/TrendsMetricSummary';
@@ -14,7 +14,7 @@ import { TrendsChartCard } from './components/TrendsChartCard';
 import { PersonalRecordsSection } from './components/PersonalRecordsSection';
 import { CalculationPanel } from './components/CalculationPanel';
 import { TrendsHistorySection } from './components/TrendsHistorySection';
-import { useTrendsData } from '@/hooks/useTrendsData';
+import { useTrendsData } from '@/hooks/analytics/useTrendsData';
 import { buildTrendSeries, type TrendMetric } from './trendsModel';
 
 const METRIC_ORDER: TrendMetric[] = ['strength', 'volume', 'bodyweight'];

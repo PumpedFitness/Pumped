@@ -232,6 +232,13 @@
       "when": 1798600000000,
       "tag": "0032_workout_draft",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1798700000000,
+      "tag": "0033_session_date",
+      "breakpoints": true
     }
   ]
 }

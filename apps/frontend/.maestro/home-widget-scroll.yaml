@@ -4,14 +4,11 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: 'Skip'
-    timeout: 60000
-- tapOn: 'Skip'
+- runFlow: subflows/skip-onboarding.yaml
 - waitForAnimationToEnd
 - assertVisible:
     id: 'screen-home'
-- assertVisible: 'recoveryFull widget position'
+- assertVisible: 'Today''s Session widget position'
 
 # Ordinary swipes stay below the widget long-press duration. Before the
 # regression fix, each failed pan finalized with the ScrollView delta and moved
@@ -29,54 +26,54 @@ appId: ${APP_ID}
           duration: 200
 - scrollUntilVisible:
     element:
-      text: 'recoveryFull widget position'
+      text: 'Today''s Session widget position'
     direction: UP
 - waitForAnimationToEnd
 
 # Visibility alone is insufficient: displaced widgets remained visible while
 # overlapping neighboring rows. Verify the default grid's vertical ordering.
 - assertVisible:
-    text: 'lastSessionFull widget position'
+    text: 'Quick Actions widget position'
     below:
-      text: 'recoveryFull widget position'
+      text: 'Today''s Session widget position'
 - assertVisible:
-    text: 'streakWide widget position'
+    text: 'Notifications widget position'
     below:
-      text: 'lastSessionFull widget position'
+      text: 'Quick Actions widget position'
 - assertVisible:
-    text: 'trendFull widget position'
+    text: 'Tonnage widget position'
     below:
-      text: 'streakWide widget position'
+      text: 'Notifications widget position'
 
-# Long-hold the compact weekly-volume widget, drag it into the first row, and
+# Long-hold the compact bodyweight widget, drag it into the first row, and
 # verify collision resolution moves every full row down without overlap.
-- longPressOn: 'weeklyVolumeCompact widget position'
+- longPressOn: 'Bodyweight widget position'
 # Edit mode still requires a brief hold before a tile grabs the gesture so an
 # ordinary swipe scrolls. Move slowly enough for that hold to activate before
 # crossing the pre-hold movement threshold, then complete the reorder.
 - swipe:
-    start: 82%, 63%
-    end: 82%, 28%
+    start: 82%, 81%
+    end: 82%, 21%
     duration: 8000
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
-      text: 'weeklyVolumeCompact widget position'
+      text: 'Bodyweight widget position'
     direction: UP
 - assertVisible:
-    text: 'recoveryFull widget position'
+    text: 'Today''s Session widget position'
     below:
-      text: 'weeklyVolumeCompact widget position'
+      text: 'Bodyweight widget position'
 - assertVisible:
-    text: 'lastSessionFull widget position'
+    text: 'Quick Actions widget position'
     below:
-      text: 'recoveryFull widget position'
+      text: 'Today''s Session widget position'
 
 # The reordered layout is persisted, not merely an in-memory drag preview.
 - launchApp
 - assertVisible:
     id: 'screen-home'
 - assertVisible:
-    text: 'recoveryFull widget position'
+    text: 'Today''s Session widget position'
     below:
-      text: 'weeklyVolumeCompact widget position'
+      text: 'Bodyweight widget position'

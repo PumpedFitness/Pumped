@@ -4,7 +4,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { IndexHeader } from '@pumped/ui/clay/IndexHeader';
 import { GroupedSearch } from '@/components/layout/GroupedSearch';
-import { useScheduleWeek } from '@/hooks/useScheduleWeek';
+import { useScheduleWeek } from '@/hooks/schedules/useScheduleWeek';
 import { weekCounts } from '@/domain/schedules/scheduleWeekModel';
 import { ActiveScheduleTab } from './components/ActiveScheduleTab';
 import { SchedulesTab } from './components/SchedulesTab';

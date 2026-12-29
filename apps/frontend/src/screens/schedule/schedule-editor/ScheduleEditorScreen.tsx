@@ -2,8 +2,8 @@ import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScheduleEditor } from './components/ScheduleEditor';
-import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import { useSchedules } from '@/hooks/useSchedules';
+import { useWorkoutTemplates } from '@/hooks/workouts/useWorkoutTemplates';
+import { useSchedules } from '@/hooks/schedules/useSchedules';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import type { Schedule } from '@/types/schedule';
 

@@ -1,5 +1,5 @@
 import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
-import type { SetFieldDataType, SetFieldUnit } from '@/data/local/enums';
+import type { SetFieldDataType, SetFieldUnit } from '@/types/enums';
 import type { SetTypeFieldConfig } from '@/types/setType';
 import { enumText, jsonObject } from './columns';
 import { setTypes } from './setType';

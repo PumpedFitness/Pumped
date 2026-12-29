@@ -10,7 +10,7 @@ import { OptionSelectorSheet } from '@pumped/ui/forms/OptionSelectorSheet';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
 import { i18n } from '@/i18n';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import { periodBounds, type HistoryPeriod } from './historyPeriod';
 
 type HistoryCalendarProps = {

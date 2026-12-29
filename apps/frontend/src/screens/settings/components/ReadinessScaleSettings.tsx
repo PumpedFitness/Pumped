@@ -5,7 +5,7 @@ import { ListRow } from '@pumped/ui/clay/ListRow';
 import { StepperField } from '@pumped/ui/clay/StepperField';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';
-import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
+import { useHealthSnapshot } from '@/hooks/health/useHealthSnapshot';
 import {
   SCALE_MAX,
   SCALE_MIN,

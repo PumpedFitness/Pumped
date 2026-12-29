@@ -1,5 +1,5 @@
 import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
-import type { SetTypeId, WorkoutTemplateColor } from '@/data/local/enums';
+import type { SetTypeId, WorkoutTemplateColor } from '@/types/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type { HistoricalSetField, SetFieldValue } from '@/types/workout';
 import { enumText, jsonArray } from './columns';
@@ -26,7 +26,10 @@ export const workoutSessions = sqliteTable(
     picture: text('picture'),
     importId: integer('import_id'),
   },
-  table => [index('idx_sessions_user_date').on(table.userId, table.startedAt)],
+  table => [
+    index('idx_sessions_date').on(table.startedAt, table.id),
+    index('idx_sessions_user_date').on(table.userId, table.startedAt),
+  ],
 );
 
 export const performedSets = sqliteTable(

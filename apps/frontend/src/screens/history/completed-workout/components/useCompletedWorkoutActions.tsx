@@ -12,9 +12,9 @@ import {
 import { ShareSheet } from '@/components/share/ShareSheet';
 import { buildWorkoutShare } from '@/data/local/share/exportShare';
 import { setWorkoutSessionTemplate } from '@/data/local/workouts/sessions';
-import { workoutSessionToTemplateInput } from '@/data/local/workouts/workoutTemplateConversion';
-import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import { workoutSessionToTemplateInput } from '@/domain/workouts/workoutTemplateConversion';
+import { useWorkoutTemplates } from '@/hooks/workouts/useWorkoutTemplates';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 
 type UseCompletedWorkoutActionsOptions = {

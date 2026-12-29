@@ -1,4 +1,4 @@
-import type { WorkoutTemplateColor } from '@/data/local/enums';
+import type { WorkoutTemplateColor } from '@/types/enums';
 
 type WorkoutTemplateColorLabelKey =
   | 'templateEditor.appearance.colors.terracotta'

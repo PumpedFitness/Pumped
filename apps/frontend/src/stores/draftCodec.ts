@@ -1,4 +1,4 @@
-import type { CurrentWorkout } from './currentWorkoutModel';
+import type { CurrentWorkout } from '@/domain/workouts/currentWorkoutModel';
 
 export function encodeDraft(workout: CurrentWorkout) {
   return JSON.stringify({ version: 1, workout }, (_, value: unknown) =>

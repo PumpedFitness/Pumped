@@ -6,7 +6,7 @@ import {
 import { randomUUID } from 'expo-crypto';
 import { and, desc, eq, isNull, type InferSelectModel } from 'drizzle-orm';
 import { i18n } from '@/i18n';
-import type { WorkoutSetType } from '@/data/local/enums';
+import type { WorkoutSetType } from '@/types/enums';
 import { buildCsvSetFields } from '@/data/local/sets/fieldValueSnapshots';
 import { loadSetFields } from '@/data/local/sets/loadSetFields';
 import { db } from '@/data/local/database';

@@ -1,5 +1,5 @@
 import type { PerformedSet } from '@/types/workout';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 
 export type CompletedExercise = {
   key: string;

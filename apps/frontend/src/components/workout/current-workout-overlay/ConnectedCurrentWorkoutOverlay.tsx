@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useExerciseOptions } from '@/hooks/useExerciseOptions';
+import { useExerciseOptions } from '@/hooks/exercises/useExerciseOptions';
 import { useCurrentWorkoutStore } from '@/stores/currentWorkoutStore';
-import { currentWorkoutElapsedMs } from '@/stores/currentWorkoutModel';
+import { currentWorkoutElapsedMs } from '@/domain/workouts/currentWorkoutModel';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { openCurrentWorkout } from '@/navigation/openCurrentWorkout';
 import { CurrentWorkoutOverlay } from './CurrentWorkoutOverlay';

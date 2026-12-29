@@ -11,8 +11,8 @@ import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { colors, motion } from '@pumped/ui/theme/tokens';
 import { ProfileAvatarButton } from '@/components/layout/ProfileAvatarButton';
 import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
-import { useHealthConnection } from '@/hooks/useHealthConnection';
-import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
+import { useHealthConnection } from '@/hooks/health/useHealthConnection';
+import { useHealthSnapshot } from '@/hooks/health/useHealthSnapshot';
 import {
   formatChartDate,
   formatMetric,

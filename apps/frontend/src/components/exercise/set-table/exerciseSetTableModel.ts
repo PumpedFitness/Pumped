@@ -1,12 +1,12 @@
 import { switchSetFields } from '@/data/local/sets/switchSetFields';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import type { SetTypeId } from '@/data/local/enums';
+import type { SetTypeId } from '@/types/enums';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
 import type {
   CurrentWorkoutSet,
   UpdateCurrentWorkoutSetInput,
-} from '@/stores/currentWorkoutModel';
+} from '@/domain/workouts/currentWorkoutModel';
 import type { EditableExerciseSet } from '@/types/exercise';
 import type { PerformedSet } from '@/types/workout';
 import type {

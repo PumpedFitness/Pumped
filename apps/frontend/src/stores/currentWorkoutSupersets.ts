@@ -1,3 +1,4 @@
+import { createCurrentWorkoutSet } from '@/stores/workoutDraft';
 // Superset-aware reducers for the live workout draft.
 //
 // A round is the unit inside a superset: adding one gives every member a set,
@@ -13,11 +14,10 @@ import {
   normalizeSupersets,
 } from '@/domain/workouts/supersets';
 import {
-  createCurrentWorkoutSet,
   normalizeCurrentWorkoutExercises,
   type CurrentWorkout,
   type CurrentWorkoutExercise,
-} from './currentWorkoutModel';
+} from '@/domain/workouts/currentWorkoutModel';
 
 function membersOf(
   workout: CurrentWorkout,

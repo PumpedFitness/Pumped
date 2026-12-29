@@ -1,3 +1,9 @@
+import {
+  createCurrentWorkoutExercise,
+  createCurrentWorkoutSet,
+  createTemplateSnapshot,
+  requireCurrentWorkout,
+} from '@/stores/workoutDraft';
 // Pure in-memory state machine for the in-progress workout draft.
 // All DB reads/writes happen in useCurrentWorkout — never here.
 
@@ -17,16 +23,12 @@ import {
   settleWorkoutSupersets,
 } from './currentWorkoutSupersets';
 import {
-  createCurrentWorkoutExercise,
-  createCurrentWorkoutSet,
-  createTemplateSnapshot,
   isCurrentWorkoutSetValid,
   normalizeCurrentWorkoutExercises,
-  requireCurrentWorkout,
   updateCurrentWorkoutExercise,
   type CurrentWorkout,
   type UpdateCurrentWorkoutSetInput,
-} from './currentWorkoutModel';
+} from '@/domain/workouts/currentWorkoutModel';
 
 type CurrentWorkoutState = {
   restDefaults: ReadonlyMap<string, number | null>;

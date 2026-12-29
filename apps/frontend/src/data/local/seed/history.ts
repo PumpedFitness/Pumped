@@ -1,5 +1,5 @@
 import type { InferInsertModel } from 'drizzle-orm';
-import type { WorkoutSetType } from '@/data/local/enums';
+import type { WorkoutSetType } from '@/types/enums';
 import type { performedSets, workoutSessions } from '@/data/local/schema';
 import { buildBuiltInFieldValues } from '@/data/local/builtins';
 import {

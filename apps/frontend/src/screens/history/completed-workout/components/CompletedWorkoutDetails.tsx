@@ -3,11 +3,11 @@ import { WorkoutMuscleVolume } from './WorkoutMuscleVolume';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { WeightUnit } from '@/data/local/schema/userProfile';
-import { useExerciseOptions } from '@/hooks/useExerciseOptions';
-import type { WorkoutHistoryItem } from '@/hooks/useWorkoutHistory';
+import { useExerciseOptions } from '@/hooks/exercises/useExerciseOptions';
+import type { WorkoutHistoryItem } from '@/domain/workouts/historyItem';
 import { formatVolume } from '@/components/exercise/exerciseStats';
 import { formatElapsedClock } from '@/utils/sessionTime';
-import { useSetTypeLibrary } from '@/hooks/useSetTypeLibrary';
+import { useSetTypes } from '@/hooks/sets/useSetTypes';
 import { CompletedWorkoutExercises } from './CompletedWorkoutExercises';
 import { CompletedWorkoutHeartRate } from './CompletedWorkoutHeartRate';
 import { previousSetsForExercise } from './completedWorkoutModel';
@@ -27,7 +27,7 @@ export function CompletedWorkoutDetails({
 }: CompletedWorkoutDetailsProps) {
   const { t } = useTranslation();
   const exerciseOptions = useExerciseOptions();
-  const { options: setTypeOptions, byId: setTypesById } = useSetTypeLibrary();
+  const { options: setTypeOptions, byId: setTypesById } = useSetTypes();
 
   if (!workout) {
     return (

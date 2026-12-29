@@ -7,7 +7,7 @@ import { randomUUID } from 'expo-crypto';
 import { colors } from '@pumped/ui/theme/tokens';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
-import type { SetFieldDataType, SetFieldUnit } from '@/data/local/enums';
+import type { SetFieldDataType, SetFieldUnit } from '@/types/enums';
 import type { DraftField } from './draft';
 
 type SetTypeFieldEditorSheetProps = {

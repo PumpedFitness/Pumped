@@ -55,6 +55,10 @@ appId: ${APP_ID}
     id: screen-home
 - tapOn: Library
 - tapOn:
+    id: search-filter
+- tapOn:
+    id: filter-workouts
+- tapOn:
     id: template-edit-sample:template-push
 - assertVisible: Edit workout
 - assertVisible:

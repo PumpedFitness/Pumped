@@ -4,7 +4,7 @@ import {
   SearchableLibrary,
   type SearchGroupProps,
 } from '@/components/layout/SearchableLibrary';
-import { usePeriodizations } from '@/hooks/usePeriodizations';
+import { usePeriodizations } from '@/hooks/schedules/usePeriodizations';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { usePeriodizationDesign } from './PeriodizationDesignContext';
 import { PeriodizationRow } from './PeriodizationRow';

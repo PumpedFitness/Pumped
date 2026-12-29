@@ -8,12 +8,12 @@ import {
   type SearchGroupProps,
 } from '@/components/layout/SearchableLibrary';
 import { useUndoToast } from '@/components/feedback/UndoToast';
-import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import { useWorkoutLauncher } from '@/hooks/useCurrentWorkout';
+import { useWorkoutTemplates } from '@/hooks/workouts/useWorkoutTemplates';
+import { useWorkoutLauncher } from '@/hooks/workouts/useWorkoutLauncher';
 import { useLocalFavorites } from '@/hooks/useLocalFavorites';
-import { useSchedules } from '@/hooks/useSchedules';
+import { useSchedules } from '@/hooks/schedules/useSchedules';
 import { useUsage } from '@/hooks/useUsage';
-import type { SaveWorkoutTemplateInput } from '@/data/local/workouts/templates';
+import type { SaveWorkoutTemplateInput } from '@/types/workoutTemplateInput';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import { openCurrentWorkout } from '@/navigation/openCurrentWorkout';
 import type { Schedule, SaveScheduleInput } from '@/types/schedule';

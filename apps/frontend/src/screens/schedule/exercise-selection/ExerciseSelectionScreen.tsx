@@ -3,7 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { randomUUID } from 'expo-crypto';
 import { AppView } from '@/components/layout/AppView';
 import { ExerciseSelectionList } from './components/ExerciseSelectionList';
-import { useExerciseOptions } from '@/hooks/useExerciseOptions';
+import { useExerciseOptions } from '@/hooks/exercises/useExerciseOptions';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 
 type ExerciseSelectionScreenProps = NativeStackScreenProps<

@@ -18,7 +18,7 @@ import { UsageBadge } from '@/components/feedback/UsageBadge';
 import { confirmUsageDelete } from '@/components/feedback/confirmUsageDelete';
 import { useRepository } from '@/data/local/useRepository';
 import { exercises, performedSets, workoutSessions } from '@/data/local/schema';
-import { useExerciseOptions } from '@/hooks/useExerciseOptions';
+import { useExerciseOptions } from '@/hooks/exercises/useExerciseOptions';
 import { useLocalFavorites } from '@/hooks/useLocalFavorites';
 import { useUsage } from '@/hooks/useUsage';
 import type { RootStackParamList } from '@/navigation/AppNavigator';

@@ -10,8 +10,8 @@ import { OptionSelectorSheet } from '@pumped/ui/forms/OptionSelectorSheet';
 import {
   useHealthConnection,
   type HealthSourceEntry,
-} from '@/hooks/useHealthConnection';
-import { useHealthSnapshot } from '@/hooks/useHealthSnapshot';
+} from '@/hooks/health/useHealthConnection';
+import { useHealthSnapshot } from '@/hooks/health/useHealthSnapshot';
 import { MODEL_IDS } from '@/lib/health/algorithms/models';
 import { useHealthSettingsStore } from '@/stores/healthSettingsStore';
 import { IndexRowChevron } from '@pumped/ui/clay/IndexRowChevron';

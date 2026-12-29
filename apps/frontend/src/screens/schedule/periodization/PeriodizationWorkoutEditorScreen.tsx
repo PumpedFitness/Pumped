@@ -1,9 +1,9 @@
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { SaveWorkoutTemplateInput } from '@/data/local/workouts/templates';
+import type { SaveWorkoutTemplateInput } from '@/types/workoutTemplateInput';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
-import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
+import { useWorkoutTemplates } from '@/hooks/workouts/useWorkoutTemplates';
 import { WorkoutTemplateEditor } from '@/features/template-editor/components/WorkoutTemplateEditor';
 import { ClayIcon } from '@pumped/ui/icons/ClayIcon';
 import { colors } from '@pumped/ui/theme/tokens';

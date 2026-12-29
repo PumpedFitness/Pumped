@@ -1,7 +1,7 @@
 import {
   canFinishCurrentWorkout,
   completedWorkoutSnapshot,
-} from '../currentWorkoutModel';
+} from '@/domain/workouts/currentWorkoutModel';
 import { useCurrentWorkoutStore } from '../currentWorkoutStore';
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'id' }));

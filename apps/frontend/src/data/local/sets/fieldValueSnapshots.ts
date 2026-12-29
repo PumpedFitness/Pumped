@@ -2,7 +2,7 @@ import {
   BUILT_IN_SET_TYPE_FIELDS,
   builtInSetFieldId,
 } from '@/data/local/builtins';
-import type { WorkoutSetType } from '@/data/local/enums';
+import type { WorkoutSetType } from '@/types/enums';
 import type { SetTypeFieldDef } from '@/types/setType';
 import type { HistoricalSetField, SetFieldValue } from '@/types/workout';
 

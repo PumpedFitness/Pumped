@@ -7,8 +7,8 @@
 import type {
   SaveWorkoutTemplateInput,
   WorkoutTemplateExerciseInput,
-} from '@/data/local/workouts/templates';
-import { workoutSessionToTemplateInput } from '@/data/local/workouts/workoutTemplateConversion';
+} from '@/types/workoutTemplateInput';
+import { workoutSessionToTemplateInput } from '@/domain/workouts/workoutTemplateConversion';
 import type {
   SharedPerformedSet,
   SharePayload,

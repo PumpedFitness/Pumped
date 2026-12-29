@@ -6,9 +6,9 @@ import {
 } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { randomUUID } from 'expo-crypto';
-import type { SaveWorkoutTemplateInput } from '@/data/local/workouts/templates';
+import type { SaveWorkoutTemplateInput } from '@/types/workoutTemplateInput';
 import { getWorkoutSession } from '@/data/local/workouts/sessions';
-import { workoutSessionToTemplateInput } from '@/data/local/workouts/workoutTemplateConversion';
+import { workoutSessionToTemplateInput } from '@/domain/workouts/workoutTemplateConversion';
 import type { ExerciseOption, ExerciseSelectionResult } from '@/types/exercise';
 import type { WorkoutTemplate } from '@/types/workout';
 import type { RootStackParamList } from '@/navigation/AppNavigator';

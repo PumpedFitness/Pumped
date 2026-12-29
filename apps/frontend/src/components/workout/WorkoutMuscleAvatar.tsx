@@ -3,7 +3,7 @@ import {
   MuscleMapThumbnail,
   muscleMapHighlights,
 } from '@/components/body/MuscleMapThumbnail';
-import { useExerciseOptions } from '@/hooks/useExerciseOptions';
+import { useExerciseOptions } from '@/hooks/exercises/useExerciseOptions';
 import { WorkoutAvatar } from './WorkoutAvatar';
 
 export type WorkoutMuscleVolumeEntry = { exerciseId: string; sets: number };

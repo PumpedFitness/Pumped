@@ -46,6 +46,8 @@ appId: ${APP_ID}
 - tapOn:
     id: 'template-start-sample:template-push'
 - assertVisible: '^Push Strength$'
+- tapOn: 'Mark set 1 complete'
+- assertVisible: 'Mark set 1 incomplete'
 - pressKey: Back
 - tapOn: 'Library'
 - tapOn:
@@ -56,6 +58,16 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'template-options-sample:template-push'
 
-# A process restart clears the temporary in-memory workout used above.
+# Restore the same draft after a process restart and clean up this test session.
 - stopApp
 - launchApp
+- extendedWaitUntil:
+    visible: '^Resume (extra )?workout$'
+    timeout: 60000
+- tapOn: '^Resume (extra )?workout$'
+- assertVisible: '^Push Strength$'
+- assertVisible: 'Mark set 1 incomplete'
+- tapOn: 'Discard workout'
+- tapOn: '^Discard$'
+- assertVisible:
+    id: screen-home

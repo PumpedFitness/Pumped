@@ -4,7 +4,11 @@
 // trusting the stored English `name`). User-created types/fields carry an
 // arbitrary uuid + their own stored name and are not listed here.
 
-import type { SetFieldDataType, SetFieldUnit, WorkoutSetType } from './enums';
+import type {
+  SetFieldDataType,
+  SetFieldUnit,
+  WorkoutSetType,
+} from '@/types/enums';
 import type { SetTypeColorName, SetTypeFieldConfig } from '@/types/setType';
 import type { SetFieldValue } from '@/types/workout';
 

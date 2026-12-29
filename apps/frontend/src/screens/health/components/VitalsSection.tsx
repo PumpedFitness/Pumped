@@ -3,7 +3,7 @@ import { Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SegmentedControl } from '@pumped/ui/clay/SegmentedControl';
 import { colors } from '@pumped/ui/theme/tokens';
-import type { HealthSnapshot } from '@/hooks/useHealthSnapshot';
+import type { HealthSnapshot } from '@/hooks/health/useHealthSnapshot';
 import { isAnnotatedAway } from '@/lib/health/algorithms/annotations';
 import { formatChartDate } from '@/utils/formatMetric';
 import { VitalCard } from './VitalCard';

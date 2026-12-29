@@ -1,4 +1,4 @@
-import type { SetFieldDataType, SetFieldUnit } from '@/data/local/enums';
+import type { SetFieldDataType, SetFieldUnit } from '@/types/enums';
 import type { SetTypeFieldConfig, SetTypeWithFields } from '@/types/setType';
 
 /** A field being edited in the set-type editor. `id` is set for persisted

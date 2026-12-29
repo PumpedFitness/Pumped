@@ -1,5 +1,5 @@
 import { randomUUID } from 'expo-crypto';
-import type { SaveWorkoutTemplateInput } from '@/data/local/workouts/templates';
+import type { SaveWorkoutTemplateInput } from '@/types/workoutTemplateInput';
 import type {
   PeriodizationDraft,
   PeriodizationPhase,

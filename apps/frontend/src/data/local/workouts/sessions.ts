@@ -5,17 +5,21 @@
 import { randomUUID } from 'expo-crypto';
 import {
   asc,
+  or,
+  exists,
   gte,
   lt,
   and,
   inArray,
   countDistinct,
+  count,
+  min,
   desc,
   eq,
   isNotNull,
 } from 'drizzle-orm';
 import { i18n } from '@/i18n';
-import type { SetTypeId, WorkoutTemplateColor } from '@/data/local/enums';
+import type { SetTypeId, WorkoutTemplateColor } from '@/types/enums';
 import type { IconName } from '@pumped/ui/icons/ClayIcon';
 import type {
   PerformedSet,
@@ -29,10 +33,10 @@ import { notifyTableChanged } from '@/data/local/tableVersions';
 import { performedSets, workoutSessions } from '@/data/local/schema';
 import { LOCAL_USER_ID, requireText } from './validation';
 import { workoutDraft } from '../schema/workoutDraft';
+import type { SaveWorkoutTemplateInput } from '@/types/workoutTemplateInput';
 import {
   WORKOUT_TEMPLATE_TABLES,
   writeWorkoutTemplate,
-  type SaveWorkoutTemplateInput,
   assertTemplateExists,
 } from './templates';
 
@@ -155,44 +159,136 @@ export function weekCompletions(from: number, until: number) {
 export function latestExerciseSets(ids: string[]) {
   const latest = new Map<string, PerformedSet[]>();
   if (!ids.length) return latest;
+  // The date index lets SQLite stop at the first matching completed workout.
   const rows = db
-    .select({ set: performedSets })
+    .select()
     .from(performedSets)
-    .innerJoin(
-      workoutSessions,
-      eq(workoutSessions.id, performedSets.workoutSessionId),
-    )
     .where(
-      and(
-        isNotNull(workoutSessions.endedAt),
-        inArray(performedSets.exerciseId, ids),
+      or(
+        ...[...new Set(ids)].map(id => {
+          const containing = db
+            .select({ id: performedSets.id })
+            .from(performedSets)
+            .where(
+              and(
+                eq(performedSets.workoutSessionId, workoutSessions.id),
+                eq(performedSets.exerciseId, id),
+              ),
+            );
+          const last = db
+            .select({ id: workoutSessions.id })
+            .from(workoutSessions)
+            .where(and(isNotNull(workoutSessions.endedAt), exists(containing)))
+            .orderBy(desc(workoutSessions.startedAt), desc(workoutSessions.id))
+            .limit(1);
+          return and(
+            eq(performedSets.exerciseId, id),
+            eq(performedSets.workoutSessionId, last),
+          );
+        }),
       ),
     )
     .orderBy(
-      desc(workoutSessions.startedAt),
       asc(performedSets.exercisePosition),
       asc(performedSets.setPosition),
     )
     .all();
-  for (const { set } of rows) {
+  for (const set of rows) {
     const sets = latest.get(set.exerciseId);
-    if (!sets) latest.set(set.exerciseId, [set]);
-    else if (sets[0]?.workoutSessionId === set.workoutSessionId) sets.push(set);
+    if (sets) sets.push(set);
+    else latest.set(set.exerciseId, [set]);
   }
   return latest;
 }
 
-export function listCompletedWorkouts(): WorkoutSessionDetails[] {
+// A first calendar visit still needs prior records. Fetch just the fields
+// used in the comparison, bounding decoded JSON to one batch at a time.
+export function* recordInputs() {
+  const headers = db
+    .select({
+      id: workoutSessions.id,
+      startedAt: workoutSessions.startedAt,
+      endedAt: workoutSessions.endedAt,
+    })
+    .from(workoutSessions)
+    .where(isNotNull(workoutSessions.endedAt))
+    .all();
+  headers.sort((a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id));
+  const batchSize = 256;
+  for (let i = 0; i < headers.length; i += batchSize) {
+    const page = headers.slice(i, i + batchSize);
+    const rows = db
+      .select({
+        id: performedSets.id,
+        workoutSessionId: performedSets.workoutSessionId,
+        exerciseId: performedSets.exerciseId,
+        setType: performedSets.setType,
+        fieldValues: performedSets.fieldValues,
+      })
+      .from(performedSets)
+      .where(
+        inArray(
+          performedSets.workoutSessionId,
+          page.map(row => row.id),
+        ),
+      )
+      .orderBy(
+        asc(performedSets.workoutSessionId),
+        asc(performedSets.exercisePosition),
+        asc(performedSets.setPosition),
+      )
+      .all();
+    const bySession = new Map<string, typeof rows>();
+    for (const row of rows) {
+      const list = bySession.get(row.workoutSessionId);
+      if (list) list.push(row);
+      else bySession.set(row.workoutSessionId, [row]);
+    }
+    for (const header of page)
+      yield { ...header, sets: bySession.get(header.id) ?? [] };
+  }
+}
+
+export type HistoryWindow = { from: number; until: number };
+
+export function historySummary() {
+  return db
+    .select({ total: count(), earliest: min(workoutSessions.startedAt) })
+    .from(workoutSessions)
+    .where(isNotNull(workoutSessions.endedAt))
+    .get()!;
+}
+
+export function listCompletedWorkouts(
+  range?: HistoryWindow,
+): WorkoutSessionDetails[] {
+  const predicate = and(
+    isNotNull(workoutSessions.endedAt),
+    range && gte(workoutSessions.startedAt, range.from),
+    range && lt(workoutSessions.startedAt, range.until),
+  );
   const sessions = db
     .select()
     .from(workoutSessions)
-    .where(isNotNull(workoutSessions.endedAt))
+    .where(predicate)
     .orderBy(desc(workoutSessions.startedAt))
     .all();
+  if (!sessions.length) return [];
   const grouped = new Map<string, PerformedSet[]>();
   const rows = db
     .select()
     .from(performedSets)
+    .where(
+      range
+        ? inArray(
+            performedSets.workoutSessionId,
+            db
+              .select({ id: workoutSessions.id })
+              .from(workoutSessions)
+              .where(predicate),
+          )
+        : undefined,
+    )
     .orderBy(
       asc(performedSets.workoutSessionId),
       asc(performedSets.exercisePosition),
